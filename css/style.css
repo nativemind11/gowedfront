@@ -445,3 +445,25 @@ body[data-route="staff-login"] #hd,body[data-route="staff-login"] #ft,body[data-
 @media(prefers-reduced-motion:reduce){.ann,.ann.out{animation:none}}
 @media(max-width:600px){#ann{top:76px;right:.75rem;inline-size:calc(100vw - 1.5rem)}}
 @media print{#ann{display:none}}
+
+/* ===== Announcements: nicer look (dashboard form + list + visitor notice) ===== */
+/* dashboard: new-notice form */
+form[data-form=ann]{max-inline-size:760px;background:linear-gradient(180deg,#C9A96E0f,#ffffff05);border:1px solid var(--line2);border-block-start:2px solid var(--gold);border-radius:4px;padding:1.6rem 1.8rem 1.8rem;margin-block:1.4rem 2.4rem}
+form[data-form=ann] .h2s{margin:0 0 1rem;font-size:1.5rem;color:var(--gold)}
+form[data-form=ann] label{display:block;margin-block:1.1rem 0;font:600 .86rem var(--sans);letter-spacing:.03em;color:var(--gold)}
+form[data-form=ann] input,form[data-form=ann] textarea{margin-block-start:.45rem;background:#05060A;color:var(--ivory);border-color:#ffffff30;border-radius:3px;font-weight:400}
+form[data-form=ann] textarea{min-block-size:7.5rem;line-height:1.6;resize:vertical}
+form[data-form=ann] .btn.p{min-inline-size:9rem;margin-block-start:1.4rem;border-radius:3px}
+/* dashboard: list of notices */
+.ann-row{position:relative;border:1px solid var(--line2);border-radius:4px;background:#0B0E17;padding:1.2rem 1.4rem 1.2rem 1.6rem;margin-block:.9rem;border-inline-start:3px solid var(--steel)}
+.ann-row:has(.pill.active,.pill.ok){border-inline-start-color:var(--gold)}
+.ann-row h3{font:500 1.35rem/1.3 var(--serif);color:var(--gold);margin:.5rem 0 .4rem}
+.ann-row .tm-pre{color:#ece7dc;font-size:1rem;line-height:1.7}
+.ann-row .note{color:var(--steel);font-size:.84rem}
+.ann-row>p:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;margin:0}
+.ann-row .btn{margin-block-start:.9rem;padding:.5rem 1.2rem;min-block-size:38px;font-size:.86rem}
+/* visitor notice (top right of the site) */
+.ann{border-radius:4px;padding:1.15rem 2.8rem 1.15rem 1.3rem;background:linear-gradient(180deg,#141829f5,#0B0E17f5);border-color:#C9A96E55;border-block-start:3px solid var(--gold)}
+.ann h2{font:600 1.3rem/1.3 var(--serif);color:var(--gold);margin:0 0 .5rem}
+.ann p{font-size:.98rem;line-height:1.65;color:#f1ece1}
+[dir=rtl] .ann{padding:1.15rem 1.3rem 1.15rem 2.8rem}
