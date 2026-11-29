@@ -7,7 +7,7 @@
    Every read and write uses the signed-in user's own token, so access rules decides what each role can see and do
    (Partner and Director read through the read-only views of update 07); this page only hides buttons that would be refused. People management that needs the service key (invite, suspend, delete) goes
    through the API (/api/admin), which checks the role again on the server. All strings live in L.tm.
-   Phase 2 (Project Manager only): the conversation with each client (reply + optional price + "suggest a meeting"), confirming a call with a Teams link
+   Phase 2 (Project Manager only): the conversation with each client (reply + optional price) and the invitation to a call (Phase 3: only the Project Manager starts a call), confirming a call with a Teams link
    pasted by hand, the public (visitor) briefs with an email-only reply. Every write goes through POST /api/reply with a fresh req_id per press.
    Partner and Director never ask for, and never see, any message, price or link (those tables are not readable by them). */
 (()=>{
@@ -64,7 +64,7 @@ const EMPTY={ok:true,rows:[]},pbq=()=>rd('playbook?select=key,sort,title,body&or
 let people=pr.rows,pa,cl,br,ms,iv,pb,rq,types=null,ex=null;
 if(me.role==='founder'){
 [pa,cl,br,ms,iv,pb,rq]=await Promise.all([rd('partners?select=profile_id,code,director_id,active&limit='+CAP),rd('clients?select=profile_id,partner_id,code_used,company,country,phone,created_at&limit='+CAP),
-rd('client_briefs?select=id,ref,client_id,status,locale,selected_types,created_at,updated_at,submitted_at&order=updated_at.desc&limit='+CAP),rd('meetings?select=id,brief_id,client_id,starts_at,timezone,duration_min,status,note&order=starts_at.desc&limit='+CAP),
+rd('client_briefs?select=id,ref,client_id,status,locale,selected_types,created_at,updated_at,submitted_at&order=updated_at.desc&limit='+CAP),rd('meetings?select=id,brief_id,client_id,starts_at,timezone,duration_min,status,note,answered_at&order=starts_at.desc&limit='+CAP),
 rd('invitations?select=id,email,role,director_id,invited_by,expires_at,accepted_at,created_at&accepted_at=is.null&order=created_at.desc&limit=200'),
 pbq(),Promise.resolve(EMPTY)]);
 const [xm,xv,xp,xt,xj]=await Promise.all([rd('brief_messages?select=id,brief_id,client_id,sender,kind,body,price_text,proposes_meeting,meeting_id,email_status,email_at,created_at&order=created_at.asc&limit='+CAP),
@@ -107,7 +107,7 @@ for(const x of D.ex.tu||[])D.tu.set(x.id,x.teams_url)}
 fIndex()}
 /* files by brief reference (BR-… for a visitor's brief, CB-… for a client's) */
 function fIndex(){D.fb=new Map();if(!D.ex||!D.ex.files)return;const rb=new Map(D.briefs.map(b=>[b.id,b.ref]));for(const x of D.ex.files){const k=x.public_ref||rb.get(x.client_brief_id);if(!k)continue;(D.fb.get(k)||D.fb.set(k,[]).get(k)).push(x)}}
-const callOf=cid=>{const a=D.mc.get(cid)||[];return a.filter(m=>m.status==='requested'||m.status==='confirmed').sort((x,y)=>String(x.starts_at).localeCompare(String(y.starts_at)))[0]||a.find(m=>m.status==='done')||null};
+const callOf=cid=>{const a=D.mc.get(cid)||[];return a.filter(m=>m.status==='invited'||m.status==='confirmed').sort((x,y)=>String(x.starts_at).localeCompare(String(y.starts_at)))[0]||a.find(m=>m.status==='done')||null};
 const amtCell=c=>c.stage==='delivered'&&c.amt!=null?`<b dir="ltr" class="tm-amt">${esc(usd(c.amt))}</b><br><span class="note">${esc(isDir()?T.amtToYou:T.amtToDir)}</span>`:'—';
 const projOf=cid=>D.types?(D.types.get(cid)||[]):((D.lb.get(cid)||{}).selected_types||[]);
 const projText=a=>(a||[]).map(x=>{const t=G().S[x];return t?t.name:x}).join(', ');
@@ -123,12 +123,11 @@ if(S.state==='paused'){box.innerHTML=`<p role="alert">${esc(T.paused)}</p><p><bu
 if(S.state!=='ok')return;
 const tabs=TABS[role()];if(!tabs.includes(S.tab))S.tab='overview';
 box.innerHTML=`<p class="lead-p">${esc(fill(T.hi,{name:nm(S.me)}))} <span class="pill active">${esc(A.roles[role()]||role())}</span></p>${D.cap?`<p class="note">${esc(T.cap)}</p>`:''}
-<div class="tm-tabs" role="tablist" aria-label="${esc(T.title)}">${tabs.map(t=>`<button type="button" role="tab" id="tt-${t}" aria-selected="${S.tab===t}" aria-controls="tmbody" tabindex="${S.tab===t?0:-1}" data-tm="tab" data-v="${t}">${esc(t==='public'?T.rp.tabPublic:T.tabs[t])}${t==='meetings'&&isF()&&calls().length?` <span class="pill requested" aria-label="${esc(T.stCalls)}">${calls().length}</span>`:''}</button>`).join('')}</div>
+<div class="tm-tabs" role="tablist" aria-label="${esc(T.title)}">${tabs.map(t=>`<button type="button" role="tab" id="tt-${t}" aria-selected="${S.tab===t}" aria-controls="tmbody" tabindex="${S.tab===t?0:-1}" data-tm="tab" data-v="${t}">${esc(t==='public'?T.rp.tabPublic:T.tabs[t])}</button>`).join('')}</div>
 <p id="tmmsg" role="status" aria-live="polite" class="note"></p><div id="tmbody" role="tabpanel" aria-labelledby="tt-${S.tab}" tabindex="-1">${body()}</div>
 <p style="margin-block-start:2.5rem"><button class="btn" type="button" data-tm="signout">${esc(T.signOut)}</button></p>`;
 say(S.msg,S.ok);fWake();if(S.tab==='audit'&&!S.open&&!S.aud)loadAudit()}
 const paintBody=()=>{const b=$('#tmbody');if(b){b.innerHTML=body();fWake()}};
-const calls=()=>D.meetings.filter(m=>m.status==='requested');
 function body(){if(S.open&&S.open.k==='pub'&&isF())return pubView(S.open.id);if(S.open&&S.open.k==='client')return clientView(S.open.id);if(S.open&&S.open.k==='user')return userView(S.open.id);
 return({overview,clients:clientsTab,meetings:meetingsTab,team:teamTab,requests:requestsTab,announcements:annTab,audit:auditTab,playbook:playbookTab,public:publicTab}[S.tab]||overview)()}
 /* ---------- overview ---------- */
@@ -142,9 +141,9 @@ const bs={};let nb=0;for(const c of cl){const b=D.lb.get(c.profile_id);if(!b)nb+
 const week=cl.filter(c=>Date.now()-new Date(c.created_at).getTime()<WEEK).length;
 h+=`<h2 class="h2s">${esc(T.statsH)}</h2><div class="tm-cards">${stat(cl.length,T.stClients)}${stat(week,T.stNew)}${stat(nb,T.stNoBrief)}${['draft',...BST].map(k=>stat(bs[k]||0,A.st[k])).join('')}</div>`;
 if(isDir())h+=`<div class="tm-cards">${stat(D.partners.filter(p=>p.profile_id!==S.me.id).length,T.stPartners)}</div>`;
-if(canManage()){const parts=D.partners.filter(p=>p.profile_id!==S.me.id);h+=`<div class="tm-cards">${stat(parts.length,T.stPartners)}${stat(D.inv.length,T.stInv)}${stat(calls().length,T.stCalls)}</div>`;
-const sub=cl.filter(c=>{const b=D.lb.get(c.profile_id);return b&&b.status==='submitted'}),req=calls();
-h+=`<h2 class="h2s">${esc(T.todoH)}</h2>`+(sub.length||req.length?`<ul class="tm-list">${sub.slice(0,6).map(c=>`<li>${esc(T.todoBrief)}: <b>${esc(nm(D.pm.get(c.profile_id)))}</b> <button class="btn" type="button" data-tm="openc" data-id="${esc(c.profile_id)}">${esc(T.open)}</button></li>`).join('')}${req.slice(0,6).map(m=>`<li>${esc(T.todoCall)}: <b>${esc(nm(D.pm.get(m.client_id)))}</b> (${esc(when(m.starts_at,tz(),true))}) <button class="btn" type="button" data-tm="openc" data-id="${esc(m.client_id)}">${esc(T.open)}</button></li>`).join('')}</ul>`:`<p>${esc(T.todoNone)}</p>`)}
+if(canManage()){const parts=D.partners.filter(p=>p.profile_id!==S.me.id);h+=`<div class="tm-cards">${stat(parts.length,T.stPartners)}${stat(D.inv.length,T.stInv)}</div>`;
+const sub=cl.filter(c=>{const b=D.lb.get(c.profile_id);return b&&b.status==='submitted'});
+h+=`<h2 class="h2s">${esc(T.todoH)}</h2>`+(sub.length?`<ul class="tm-list">${sub.slice(0,6).map(c=>`<li>${esc(T.todoBrief)}: <b>${esc(nm(D.pm.get(c.profile_id)))}</b> <button class="btn" type="button" data-tm="openc" data-id="${esc(c.profile_id)}">${esc(T.open)}</button></li>`).join('')}</ul>`:`<p>${esc(T.todoNone)}</p>`)}
 return h}
 /* ---------- clients ---------- */
 function filtered(){const q=S.f.q.trim().toLowerCase();return D.clients.filter(c=>{const p=D.pm.get(c.profile_id),b=D.lb.get(c.profile_id);
@@ -187,30 +186,40 @@ return h+`<form class="cform tmform" novalidate data-form="proj" data-id="${esc(
 function acctActions(id,p){const st=p&&p.status;let h=`<h2 style="margin-block-start:1.4rem">${esc(T.accountH)}</h2>`;
 if(S.ask&&S.ask.id===id)return h+`<p role="alert">${esc(S.ask.act==='delete'?T.askDelete:T.askSuspend)}</p><p><button class="btn p" type="button" data-tm="confirm">${esc(T.confirm)}</button> <button class="btn" type="button" data-tm="noask">${esc(T.cancel)}</button></p>`;
 return h+`<p>${st==='suspended'?`<button class="btn" type="button" data-tm="restore" data-id="${esc(id)}">${esc(T.restore)}</button>`:`<button class="btn" type="button" data-tm="suspend" data-id="${esc(id)}">${esc(T.suspend)}</button>`} <button class="btn" type="button" data-tm="delete" data-id="${esc(id)}">${esc(T.delete)}</button></p>`}
-function meetCard(m,full){const c=D.cm.get(m.client_id),b=D.briefs.find(x=>x.id===m.brief_id),act=m.status==='requested'||m.status==='confirmed';
+function meetCard(m,full){const c=D.cm.get(m.client_id),b=D.briefs.find(x=>x.id===m.brief_id),act=m.status==='invited'||m.status==='confirmed';
 return `<div class="tm-meet"><p>${mpill(m.status)} ${esc(fill(T.min,{n:m.duration_min}))}${full?` · <b>${esc(nm(D.pm.get(m.client_id)))}</b>`:''}${b?` · <span dir="ltr">${esc(b.ref)}</span>`:''}</p>
 <div class="zn"><div><span class="note">${esc(T.yourTime)}</span><b>${esc(when(m.starts_at,tz()))}</b><span class="note" dir="ltr">${esc(tz())}</span></div><div><span class="note">${esc(T.studioTime)}</span><b>${esc(when(m.starts_at,studio()))}</b><span class="note" dir="ltr">${esc(zl(m.starts_at))}</span></div></div>
 <p class="note">${esc(T.clientZone)}: <span dir="ltr">${esc(m.timezone)}</span> — ${esc(when(m.starts_at,m.timezone))}</p>${m.note?`<p class="tm-pre">${esc(m.note)}</p>`:''}${isF()?teamsLine(D.tu.get(m.id)):''}
-${canManage()&&act?`<p>${m.status==='requested'?``:`<button class="btn p" type="button" data-tm="mset" data-id="${esc(m.id)}" data-v="done">${esc(T.doneCall)}</button> `}<button class="btn" type="button" data-tm="mset" data-id="${esc(m.id)}" data-v="cancelled">${esc(T.cancelCall)}</button>${full&&c?` <button class="btn" type="button" data-tm="openc" data-id="${esc(m.client_id)}">${esc(T.open)}</button>`:''}</p>`:(full&&c?`<p><button class="btn" type="button" data-tm="openc" data-id="${esc(m.client_id)}">${esc(T.open)}</button></p>`:'')}${canManage()&&act?confirmForm(m):''}</div>`}
+${canManage()&&act?`<p>${m.status==='invited'?``:`<button class="btn p" type="button" data-tm="mset" data-id="${esc(m.id)}" data-v="done">${esc(T.doneCall)}</button> `}<button class="btn" type="button" data-tm="mset" data-id="${esc(m.id)}" data-v="cancelled">${esc(m.status==='invited'?T.rp.cancelInv:T.cancelCall)}</button>${full&&c?` <button class="btn" type="button" data-tm="openc" data-id="${esc(m.client_id)}">${esc(T.open)}</button>`:''}</p>`:(full&&c?`<p><button class="btn" type="button" data-tm="openc" data-id="${esc(m.client_id)}">${esc(T.open)}</button></p>`:'')}${canManage()&&act?confirmForm(m):''}</div>`}
 /* ---------- Phase 2: conversation with the client, confirming a call, public briefs (Project Manager only) ---------- */
 const teamsLine=u=>typeof u==='string'&&HTTPS.test(u)?`<p><b>${esc(T.rp.teamsLink)}:</b> <a href="${esc(u)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(u)}</a></p>`:'';
 const mailPill=st=>st?pill(st==='sent'?'won':st==='failed'?'lost':'requested',T.rp.mail[st]||st):'';
 const canResend=m=>m.email_status==='failed'||m.email_status==='skipped'||(m.email_status==='sending'&&Date.now()-new Date(m.email_at).getTime()>5*60*1000);
 function msgLine(m,ref){const mine=m.sender==='founder',mt=m.meeting_id?D.meetings.find(x=>x.id===m.meeting_id):null;
 return `<div class="cvm${mine?' me':''}"><div class="cvh"><b>${esc(mine?T.rp.you:T.rp.client)}</b><span class="note">${esc(when(m.created_at,tz(),false))}</span></div>`
-+(m.kind==='meeting_confirmed'?`<p>${pill('confirmed',T.rp.confirmedH)}${mt?` <span class="note">${esc(fill(T.rp.callAt,{t:when(mt.starts_at,tz())}))}</span>`:''}</p>`:(mt&&!mine?`<p class="note">${esc(fill(T.rp.suggested,{t:when(mt.starts_at,tz())}))}</p>`:''))
-+(m.body?`<p class="cvb">${esc(m.body)}</p>`:'')+(m.price_text?`<p><b>${esc(T.rp.priceL)}:</b> ${esc(m.price_text)}</p>`:'')+(m.proposes_meeting?`<p>${pill('requested',T.rp.proposes)}</p>`:'')
++(m.kind==='meeting_confirmed'?`<p>${pill('confirmed',T.rp.confirmedH)}${mt?` <span class="note">${esc(fill(T.rp.callAt,{t:when(mt.starts_at,tz())}))}</span>`:''}</p>`:(m.kind==='meeting_invited'?`<p>${pill('invited',T.rp.invitedH)}${mt?` <span class="note">${esc(fill(T.rp.callAt,{t:when(mt.starts_at,tz())}))}</span> ${mpill(mt.status)}`:''}</p>`:''))
++(m.body?`<p class="cvb">${esc(m.body)}</p>`:'')+(m.price_text?`<p><b>${esc(T.rp.priceL)}:</b> ${esc(m.price_text)}</p>`:'')
 +(mine?`<p class="note">${mailPill(m.email_status)}${canResend(m)?` <button class="btn" type="button" data-tm="resend" data-id="${esc(m.id)}" data-ref="${esc(ref)}">${esc(T.rp.resend)}</button>`:''}</p>`:'')+`</div>`}
 function replyForm(id,ref,k){const vis=k==='vreply';
 return `<form class="cform tmform" novalidate data-form="${k}" data-id="${esc(id)}" data-ref="${esc(ref)}"><h3>${esc(vis?T.rp.replyVisH:T.rp.replyH)}</h3>${vis?`<p class="note">${esc(T.rp.visNote)}</p>`:''}
 <label>${esc(T.rp.msgL)}<textarea name="rb" rows="5" maxlength="4000"></textarea></label>
 <label>${esc(T.rp.priceOpt)}<input name="rp" maxlength="120" autocomplete="off" placeholder="${esc(T.rp.pricePh)}"></label>
-<label style="display:flex;gap:.6rem;align-items:center"><input type="checkbox" name="rpm" style="inline-size:auto"> <span>${esc(T.rp.propose)}</span></label>
 <p><button class="btn p" type="submit">${esc(T.rp.send)}</button></p></form>`}
 function convBlock(b){const ok=D.ex&&D.ex.msgs,list=ok?(D.mm.get(b.id)||[]):[];
 let h=`<h2 class="h2s">${esc(T.rp.convH)}</h2><p class="note">${esc(T.rp.convLead)}</p>`;
 if(!ok)return h+`<p role="alert">${esc(T.rp.msgsErr)}</p>`;
-return h+`<div class="cvl" id="tmconv">${list.length?list.map(m=>msgLine(m,b.ref)).join(''):`<p class="note">${esc(T.rp.convNone)}</p>`}</div>`+replyForm(b.client_id,b.ref,'reply')}
+return h+`<div class="cvl" id="tmconv">${list.length?list.map(m=>msgLine(m,b.ref)).join(''):`<p class="note">${esc(T.rp.convNone)}</p>`}</div>`+replyForm(b.client_id,b.ref,'reply')+inviteForm(b)}
+/* The Project Manager invites an ACCOUNT client to a call: time, length, https link, optional note. He types the time in his own time zone;
+   the client sees it in his. One open invitation per brief: a new one replaces it; a confirmed call has to be cancelled or finished first. */
+function inviteForm(b){const open=D.meetings.find(m=>m.brief_id===b.id&&(m.status==='invited'||m.status==='confirmed'));
+let h=`<h2 class="h2s">${esc(T.rp.inviteH)}</h2><p class="note">${esc(T.rp.inviteLead)}</p>`;
+if(!D.ex||!D.ex.msgs)return h+`<p role="alert">${esc(T.rp.msgsErr)}</p>`;
+if(open&&open.status==='confirmed')return h+`<p class="note">${esc(T.rp.inviteConfirmed)}</p>`;
+const pad=n=>String(n).padStart(2,'0'),lt=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+return h+(open?`<p class="note" role="status">${esc(T.rp.inviteReplace)}</p>`:'')+`<form class="cform tmform" novalidate data-form="callinv" data-ref="${esc(b.ref)}"><div class="three"><label><span>${esc(T.rp.ivWhen)}</span><input name="ivt" type="datetime-local" dir="ltr" min="${lt(Date.now()+6*6e4)}" max="${lt(Date.now()+399*864e5)}"></label><label><span>${esc(T.rp.ivLen)}</span><select name="ivd" dir="ltr">${[15,30,45].map(v=>`<option value="${v}"${v===30?' selected':''}>${esc(fill(T.min,{n:v}))}</option>`).join('')}</select></label></div><p class="note">${esc(fill(T.rp.ivHint,{tz:tz()}))}</p>
+<label>${esc(T.rp.teamsL)}<input name="ivl" type="url" dir="ltr" autocomplete="off" maxlength="500" placeholder="https://"></label>
+<label>${esc(T.rp.noteL)}<textarea name="ivn" rows="3" maxlength="1000"></textarea></label>
+<p><button class="btn p" type="submit">${esc(open?T.rp.ivReplaceBtn:T.rp.ivSend)}</button></p></form>`}
 function confirmForm(m){const b=D.briefs.find(x=>x.id===m.brief_id);if(!b||!D.ex||!D.ex.msgs)return '';const cf=m.status==='confirmed';
 return `<details class="tm-cf"><summary>${esc(cf?T.rp.updateCall:T.rp.confirmCall)}</summary><form class="cform tmform" novalidate data-form="confirm" data-id="${esc(m.id)}" data-ref="${esc(b.ref)}">
 <label>${esc(T.rp.teamsL)}<input name="tl" type="url" dir="ltr" maxlength="500" autocomplete="off" placeholder="https://" value="${esc(D.tu.get(m.id)||'')}"></label>
@@ -244,7 +253,7 @@ const b=D.lb.get(id),[an,nt]=await Promise.all([b?rd((isF()?'client_briefs':'dir
 if(!S.open||S.open.id!==id)return;S.det={id,answers:an.ok&&an.rows[0]?an.rows[0].answers||{}:(an.ok?{}:null),notes:nt.ok?nt.rows:[]};
 const a=$('#tmans');if(a)a.innerHTML=S.det.answers===null?`<p role="alert">${esc(T.err.generic)}</p>`:answers(S.det.answers,b);const n=$('#tmnotes');if(n)n.innerHTML=notes(S.det.notes)}
 /* ---------- calls ---------- */
-function meetList(){const all=S.f.ms==='all',rows=D.meetings.filter(m=>all||m.status==='requested'||m.status==='confirmed').sort((a,b)=>all?String(b.starts_at).localeCompare(String(a.starts_at)):String(a.starts_at).localeCompare(String(b.starts_at)));
+function meetList(){const all=S.f.ms==='all',rows=D.meetings.filter(m=>all||m.status==='invited'||m.status==='confirmed').sort((a,b)=>all?String(b.starts_at).localeCompare(String(a.starts_at)):String(a.starts_at).localeCompare(String(b.starts_at)));
 return rows.length?rows.slice(0,S.lim).map(m=>meetCard(m,true)).join('')+(rows.length>S.lim?`<p><button class="btn" type="button" data-tm="more">${esc(T.more)}</button></p>`:''):`<p>${esc(T.meetNone)}</p>`}
 function meetingsTab(){return `<div class="tmf"><label>${esc(T.meetFilter)}<select data-f="ms"><option value="active"${S.f.ms==='active'?' selected':''}>${esc(T.meetActive)}</option><option value="all"${S.f.ms==='all'?' selected':''}>${esc(T.meetAll)}</option></select></label></div>${isF()?exportBar('meetings'):''}<div id="tmlist">${meetList()}</div>`}
 /* ---------- team: people and invitations ---------- */
@@ -388,7 +397,7 @@ const br=D.lb.get(id),r=await mut('notes',{client_id:id,...(br?{brief_id:br.id}:
 S.det.notes=[r.rows[0],...(S.det.notes||[])];$('#nb').value='';say(T.saved,true);const n=$('#tmnotes');if(n)n.innerHTML=notes(S.det.notes)});
 else if((k==='reply'||k==='vreply')&&isF())await run(async()=>{const el=f.elements,body=el.rb.value.trim(),price=el.rp.value.trim(),vis=k==='vreply';
 if(!body||body.length>4000)return say(T.rp.err.body);if(price.length>120)return say(T.rp.err.price);const rid=uuid();if(!rid)return say(T.err.generic);
-const r=await rpl('reply',{ref:f.dataset.ref,body,...(price?{price}:{}),propose_meeting:!!el.rpm.checked,req_id:rid});if(!r.ok)return say(rwhy(r));
+const r=await rpl('reply',{ref:f.dataset.ref,body,...(price?{price}:{}),req_id:rid});if(!r.ok)return say(rwhy(r));
 const e=r.data&&r.data.email,txt=r.data&&r.data.already?T.rp.already:(vis?T.rp.vsent:T.rp.sent)[e]||T.rp.sent.failed;say(txt,!!(r.data&&r.data.already)||e==='sent');await refresh()});
 else if(k==='confirm'&&isF())await run(async()=>{const el=f.elements,link=el.tl.value.trim(),note=el.nt.value.trim(),st=el.st.value;
 let okl=HTTPS.test(link)&&link.length>=12&&link.length<=500;if(okl){try{okl=new URL(link).protocol==='https:'}catch(x){okl=false}}if(!okl)return say(T.rp.err.teams_url);
@@ -397,6 +406,14 @@ if(note.length>4000)return say(T.rp.err.body);const rid=uuid();if(!rid)return sa
 const r=await rpl('confirm',{ref:f.dataset.ref,meeting_id:id,teams_url:link,...(note?{body:note}:{}),...(iso?{starts_at:iso}:{}),req_id:rid});
 if(!r.ok){say(rwhy(r));if(r.data&&r.data.code==='message_not_saved')await refresh();return}
 const e=r.data&&r.data.email;say(r.data&&r.data.already?T.rp.already:T.rp.cf[e]||T.rp.cf.failed,!!(r.data&&r.data.already)||e==='sent');await refresh()});
+else if(k==='callinv'&&isF())await run(async()=>{const el=f.elements,t=new Date(el.ivt.value).getTime(),link=el.ivl.value.trim(),note=el.ivn.value.trim(),dur=Number(el.ivd.value);
+if(!el.ivt.value||!Number.isFinite(t)||t<Date.now()+5*6e4||t>Date.now()+400*864e5)return say(T.rp.err.starts_at);
+if(![15,30,45].includes(dur))return say(T.rp.err.duration);
+let okl=HTTPS.test(link)&&link.length>=12&&link.length<=500;if(okl){try{okl=new URL(link).protocol==='https:'}catch(x){okl=false}}if(!okl)return say(T.rp.err.teams_url);
+if(note.length>1000)return say(T.rp.err.note);const rid=uuid();if(!rid)return say(T.err.generic);
+const r=await rpl('invite',{ref:f.dataset.ref,starts_at:new Date(t).toISOString(),timezone:tz(),duration:dur,link,...(note?{note}:{}),req_id:rid});
+if(!r.ok){say(rwhy(r));if(r.data&&r.data.code==='message_not_saved')await refresh();return}
+const e=r.data&&r.data.email;say(r.data&&r.data.already?T.rp.already:T.rp.iv[e]||T.rp.iv.failed,!!(r.data&&r.data.already)||e==='sent');await refresh()});
 else if(k==='proj'&&isF())await run(async()=>{const st=($('#pjs')||{}).value;if(!PST.includes(st))return;let amt=null;
 if(st==='delivered'){const raw=(($('#pja')||{}).value||'').trim().replace(/,/g,'');if(!/^\d{1,9}(\.\d{1,2})?$/.test(raw))return say(T.amtErr);amt=Number(raw)}
 const r=await mut('client_projects?on_conflict=profile_id',{profile_id:id,stage:st,amount_usd:amt},'POST','resolution=merge-duplicates,return=representation');

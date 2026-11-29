@@ -45,7 +45,7 @@ async function signOut(){const s=read();st.del(SK);st.del('culmera.brief');st.de
 async function exchange(){const p=pending;pending=null;const v=st.get(PK);if(!p||!p.code||!v)return{ok:false};
 const r=await api('/auth/v1/token?grant_type=pkce',{method:'POST',body:{auth_code:p.code,code_verifier:v}});st.del(PK);if(r.ok&&r.data.access_token){setS(r.data);return{ok:true}}return{ok:false}}
 /* ---------- notifications (Phase 5): the server sends the emails, never the browser ----------
-   After a real event (first sign-in of a new account, brief submitted, meeting requested / moved / cancelled) the page tells
+   After a real event (first sign-in of a new account, brief submitted, the client accepted / declined an invitation or cancelled a call) the page tells
    /api/notify, which re-reads the record and decides. A small queue in localStorage (ids only, no personal data) retries when the
    network or the server was down, so closing the tab right after a click does not lose the email. Never blocks the page. */
 const NQ='culmera.notify',nUrl=()=>String(C().api||'').replace(/\/brief\/?$/,'/notify'),regKey=u=>'culmera.reg.'+u;
@@ -102,7 +102,7 @@ if(pr.role!=='client'){location.replace('#/team');return}
 notify('registered');
 const name=pr.full_name||pr.email||'';let h=`<p class="lead-p">${esc(fill(A.hi,{name}))}</p>`;
 if(pr.role!=='client'){h+=`<p>${esc(fill(A.staff,{role:A.roles[pr.role]||pr.role}))}</p>`}
-else{const cl=c.ok&&c.data[0]||{},[b,m]=await Promise.all([rest('client_briefs?select=ref,status,updated_at&order=updated_at.desc&limit=1',s),rest('meetings?select=id,starts_at,timezone,duration_min,status,teams_url&status=neq.cancelled&order=starts_at.desc&limit=1',s)]);if(!$('#acct'))return;
+else{const cl=c.ok&&c.data[0]||{},[b,m]=await Promise.all([rest('client_briefs?select=ref,status,updated_at&order=updated_at.desc&limit=1',s),rest('meetings?select=id,starts_at,timezone,duration_min,status,teams_url&status=in.(invited,confirmed,done)&order=starts_at.desc&limit=1',s)]);if(!$('#acct'))return;
 const br=b.ok&&b.data[0],mt=m.ok&&m.data[0],PT=window.CulmeraPortal;
 h+=`<div class="acct"><div><h2>${esc(A.briefH)}</h2>${br?`<p><span dir="ltr">${esc(br.ref)}</span> · ${esc(A.st[br.status]||br.status)}</p>`:`<p>${esc(A.briefNone)}</p>`}<p><a class="btn p" href="#/brief">${esc(br?A.briefOpen:A.briefStart)}</a></p></div>${PT?PT.card(mt,br):''}<div><h2>${esc(A.detailsH)}</h2><p>${esc(cl.company||'')}${cl.company&&cl.country?' · ':''}${esc(cl.country||'')}</p><p dir="ltr" style="text-align:start">${esc(pr.email||'')}</p><p class="note">${esc(cl.code_used?fill(A.refBy,{code:cl.code_used}):A.direct)}</p></div></div>${!br||br.status==='draft'?`<h2 style="margin-block-start:2.5rem">${esc(A.nextH)}</h2><ol>${A.next.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${PT?PT.extras(br):`<p class="note">${esc(A.pricing)}</p>`}`}
 h+=`<p style="margin-block-start:2rem"><button class="btn" type="button" data-so>${esc(A.signOut)}</button></p>`;$('#acct').innerHTML=(ok?'':`<p role="alert">${esc(notice)}</p>`)+h;notice='';hdr();window.CulmeraPortal&&pr.role==='client'&&(CulmeraPortal.rights(),CulmeraPortal.convo&&CulmeraPortal.convo())}
