@@ -15,8 +15,8 @@ const T=L.tm,A=L.auth,M=L.mt,$=s=>document.querySelector(s),G=()=>window.GW,C=()
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,CAP=1000,WEEK=7*864e5;
 const PST=['pending','building','delivered'];
 const BST=['submitted','in_review','scheduled','in_discussion','won','lost','archived'];
-const TABS={partner:['overview','clients','playbook'],director:['overview','clients','meetings','team','playbook'],founder:['overview','clients','public','meetings','team','announcements','audit','playbook']};
-const fresh=()=>({me:null,tab:'overview',open:null,ask:null,f:{q:'',st:'',p:'',ms:'active',tb:'',lk:'home'},lim:100,det:null,aud:null,audLim:200,state:'load',msg:'',ok:false});
+const TABS={partner:['overview','clients','playbook'],director:['overview','clients','meetings','team','playbook'],founder:['overview','clients','public','meetings','team','requests','announcements','audit','playbook']};
+const fresh=()=>({me:null,tab:'overview',open:null,ask:null,f:{q:'',st:'',p:'',ms:'active',tb:'',lk:'home'},lim:100,det:null,aud:null,audLim:200,state:'load',msg:'',ok:false,fs:{}});
 let S=fresh(),D=null;
 /* ---------- helpers ---------- */
 const tz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){return 'UTC'}};
@@ -72,7 +72,9 @@ rd('visitor_replies?select=id,brief_ref,body,price_text,proposes_meeting,email_s
 rd('briefs?select=ref,created_at,name,email,company,country,timezone,items_count,payload,status&order=created_at.desc&limit=300'),
 rd('meetings?select=id,teams_url&teams_url=not.is.null&limit='+CAP),rd('client_projects?select=profile_id,stage,amount_usd&limit='+CAP)]);
 const xa=await rd('announcements?select=id,title,body,starts_at,expires_at,created_at&order=created_at.desc&limit=200');
-ex={ann:xa.ok?xa.rows:null,msgs:xm.ok?xm.rows:null,vis:xv.ok?xv.rows:null,pub:xp.ok?xp.rows:null,tu:xt.ok?xt.rows:null,proj:xj.ok?xj.rows:null}}
+/* Phase 2: which briefs have a logo or pictures (metadata only: no path, no link). null when migration 012 is not applied. */
+const xf=await rd('brief_files?select=id,public_ref,client_brief_id,client_id,kind,mime,bytes,width,height,created_at&order=created_at.asc&limit='+CAP);
+ex={files:xf.ok?xf.rows:null,ann:xa.ok?xa.rows:null,msgs:xm.ok?xm.rows:null,vis:xv.ok?xv.rows:null,pub:xp.ok?xp.rows:null,tu:xt.ok?xt.rows:null,proj:xj.ok?xj.rows:null}}
 else if(me.role==='director'){
 /* read-only views of update 07: names only, no contact details, no notes */
 const [p1,tm,c1,b1,m1,pb1]=await Promise.all([rd('partners?select=profile_id,code,director_id,active&limit='+CAP),rd('director_team?select=profile_id,full_name,director_id,active,created_at&limit='+CAP),
@@ -101,7 +103,10 @@ if(D.ex){const pj=new Map((D.ex.proj||[]).map(x=>[x.profile_id,x]));for(const c 
 D.mm=new Map();D.vm=new Map();D.tu=new Map();
 if(D.ex){for(const x of D.ex.msgs||[]){(D.mm.get(x.brief_id)||D.mm.set(x.brief_id,[]).get(x.brief_id)).push(x)}
 for(const x of D.ex.vis||[]){(D.vm.get(x.brief_ref)||D.vm.set(x.brief_ref,[]).get(x.brief_ref)).push(x)}
-for(const x of D.ex.tu||[])D.tu.set(x.id,x.teams_url)}}
+for(const x of D.ex.tu||[])D.tu.set(x.id,x.teams_url)}
+fIndex()}
+/* files by brief reference (BR-… for a visitor's brief, CB-… for a client's) */
+function fIndex(){D.fb=new Map();if(!D.ex||!D.ex.files)return;const rb=new Map(D.briefs.map(b=>[b.id,b.ref]));for(const x of D.ex.files){const k=x.public_ref||rb.get(x.client_brief_id);if(!k)continue;(D.fb.get(k)||D.fb.set(k,[]).get(k)).push(x)}}
 const callOf=cid=>{const a=D.mc.get(cid)||[];return a.filter(m=>m.status==='requested'||m.status==='confirmed').sort((x,y)=>String(x.starts_at).localeCompare(String(y.starts_at)))[0]||a.find(m=>m.status==='done')||null};
 const amtCell=c=>c.stage==='delivered'&&c.amt!=null?`<b dir="ltr" class="tm-amt">${esc(usd(c.amt))}</b><br><span class="note">${esc(isDir()?T.amtToYou:T.amtToDir)}</span>`:'—';
 const projOf=cid=>D.types?(D.types.get(cid)||[]):((D.lb.get(cid)||{}).selected_types||[]);
@@ -121,8 +126,8 @@ box.innerHTML=`<p class="lead-p">${esc(fill(T.hi,{name:nm(S.me)}))} <span class=
 <div class="tm-tabs" role="tablist" aria-label="${esc(T.title)}">${tabs.map(t=>`<button type="button" role="tab" id="tt-${t}" aria-selected="${S.tab===t}" aria-controls="tmbody" tabindex="${S.tab===t?0:-1}" data-tm="tab" data-v="${t}">${esc(t==='public'?T.rp.tabPublic:T.tabs[t])}${t==='meetings'&&isF()&&calls().length?` <span class="pill requested" aria-label="${esc(T.stCalls)}">${calls().length}</span>`:''}</button>`).join('')}</div>
 <p id="tmmsg" role="status" aria-live="polite" class="note"></p><div id="tmbody" role="tabpanel" aria-labelledby="tt-${S.tab}" tabindex="-1">${body()}</div>
 <p style="margin-block-start:2.5rem"><button class="btn" type="button" data-tm="signout">${esc(T.signOut)}</button></p>`;
-say(S.msg,S.ok);if(S.tab==='audit'&&!S.open&&!S.aud)loadAudit()}
-const paintBody=()=>{const b=$('#tmbody');if(b){b.innerHTML=body();}};
+say(S.msg,S.ok);fWake();if(S.tab==='audit'&&!S.open&&!S.aud)loadAudit()}
+const paintBody=()=>{const b=$('#tmbody');if(b){b.innerHTML=body();fWake()}};
 const calls=()=>D.meetings.filter(m=>m.status==='requested');
 function body(){if(S.open&&S.open.k==='pub'&&isF())return pubView(S.open.id);if(S.open&&S.open.k==='client')return clientView(S.open.id);if(S.open&&S.open.k==='user')return userView(S.open.id);
 return({overview,clients:clientsTab,meetings:meetingsTab,team:teamTab,requests:requestsTab,announcements:annTab,audit:auditTab,playbook:playbookTab,public:publicTab}[S.tab]||overview)()}
@@ -173,6 +178,7 @@ h+=`</div><div><h2>${esc(T.callsH)}</h2>`+(ml.length?ml.map(m=>meetCard(m)).join
 if(isF())h+=projBlock(id,c);
 if(isF()&&b&&b.status!=='draft')h+=convBlock(b);
 if(b)h+=`<h2 class="h2s">${esc(T.answersH)}</h2><div class="tm-box" id="tmans">${dt&&dt.answers!==undefined?answers(dt.answers,b):`<p class="note">${esc(T.answersLoad)}</p>`}</div>`;
+if(isF()&&b)h+=clientFiles(bl,b);
 if(isF())h+=`<h2 class="h2s">${esc(T.notesH)}</h2><p class="note">${esc(T.notesHint)}</p><form class="cform tmform" novalidate data-form="note" data-id="${esc(id)}"><label>${esc(T.noteLabel)}<textarea id="nb" rows="3" maxlength="4000"></textarea></label><p><button class="btn p" type="submit">${esc(T.noteAdd)}</button></p></form><div id="tmnotes">${dt&&dt.notes?notes(dt.notes):''}</div>`;
 return h}
 function projBlock(id,c){const st=c.stage||'pending';let h=`<h2 class="h2s">${esc(T.projH)}</h2><p class="note">${esc(T.projLead)}</p>`;
@@ -214,7 +220,7 @@ return `<details class="tm-cf"><summary>${esc(cf?T.rp.updateCall:T.rp.confirmCal
 /* public (visitor) briefs: read with the Project Manager's own token, answered by email only */
 function publicList(){const P=(D.ex&&D.ex.pub)||[];if(!P.length)return `<p>${esc(T.rp.pubNone)}</p>`;
 return `<div class="tw"><table class="tm"><caption class="sr">${esc(T.rp.tabPublic)}</caption><thead><tr><th scope="col">${esc(T.rp.colRef)}</th><th scope="col">${esc(T.colName)}</th><th scope="col">${esc(T.rp.colCompany)}</th><th scope="col">${esc(T.rp.colReplies)}</th><th scope="col">${esc(T.colWhen)}</th><th scope="col"><span class="sr">${esc(T.colAction)}</span></th></tr></thead><tbody>${P.slice(0,S.lim).map(b=>`<tr><th scope="row" dir="ltr">${esc(b.ref)}</th><td>${esc(b.name)}</td><td>${esc(b.company)}</td><td>${(D.vm.get(b.ref)||[]).length}</td><td>${esc(when(b.created_at,undefined,true))}</td><td><button class="btn" type="button" data-tm="openp" data-id="${esc(b.ref)}">${esc(T.open)}</button></td></tr>`).join('')}</tbody></table></div>${P.length>S.lim?`<p><button class="btn" type="button" data-tm="more">${esc(T.more)} (${P.length-S.lim})</button></p>`:''}`}
-function publicTab(){if(!isF())return '';if(!D.ex||!D.ex.pub)return `<p role="alert">${esc(T.rp.pubErr)}</p>`;return `<p class="note">${esc(T.rp.pubLead)}</p><div id="tmlist">${publicList()}</div>`}
+function publicTab(){if(!isF())return '';if(!D.ex||!D.ex.pub)return `<p role="alert">${esc(T.rp.pubErr)}</p>`;return `<p class="note">${esc(T.rp.pubLead)}</p><div id="tmlist">${publicList()}</div>${D.ex.files?exportBar('files'):''}`}
 function pubView(ref){const back=`<p><button class="btn" type="button" data-tm="back">${esc(T.back)}</button></p>`,b=((D.ex&&D.ex.pub)||[]).find(x=>x.ref===ref);if(!b)return `<p>${esc(T.none)}</p>`+back;
 const p=b.payload&&typeof b.payload==='object'?b.payload:{},pr=p.project&&typeof p.project==='object'?p.project:{};
 const kv=o=>Object.entries(o||{}).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>`<dt>${esc(lab(k))}</dt><dd class="tm-pre">${esc(val(v))}</dd>`).join('');
@@ -222,6 +228,7 @@ const items=(Array.isArray(p.items)?p.items:[]).filter(i=>i&&typeof i==='object'
 const rl=D.vm.get(b.ref)||[];
 return back+`<h2 class="h2s" id="tmh" tabindex="-1">${esc(b.name)} <span class="note" dir="ltr">${esc(b.ref)}</span></h2><div class="acct"><div><h2>${esc(T.infoH)}</h2><dl class="tm-dl"><dt>${esc(T.email)}</dt><dd dir="ltr"><a href="mailto:${esc(b.email)}">${esc(b.email)}</a></dd><dt>${esc(T.company)}</dt><dd>${esc(b.company||'—')}</dd><dt>${esc(T.country)}</dt><dd>${esc(b.country||'—')}</dd><dt>${esc(T.phone)}</dt><dd dir="ltr">${esc(p.phone||'—')}</dd><dt>${esc(T.rp.roleL)}</dt><dd>${esc(p.role||'—')}</dd><dt>${esc(T.rp.tzL)}</dt><dd dir="ltr">${esc(b.timezone||'—')}</dd><dt>${esc(T.lang)}</dt><dd>${esc(p.locale||'—')}</dd><dt>${esc(T.joined)}</dt><dd>${esc(when(b.created_at,undefined,true))}</dd></dl></div></div>`
 +`<h2 class="h2s">${esc(T.answersH)}</h2><div class="tm-box"><dl class="tm-dl">${kv(pr)}</dl>${items?`<h3>${esc(T.ans.packs)}</h3>${items}`:''}</div>`
++`<h2 class="h2s">${esc(T.fl.h)}</h2><div class="tm-box" data-flbox="${esc(b.ref)}">${fBox(b.ref)}</div>`
 +`<h2 class="h2s">${esc(T.rp.repliesH)}</h2>`+(D.ex.vis?`<div class="cvl">${rl.length?rl.map(v=>msgLine({...v,sender:'founder',kind:'reply'},b.ref)).join(''):`<p class="note">${esc(T.rp.convNone)}</p>`}</div>`+replyForm(b.ref,b.ref,'vreply'):`<p role="alert">${esc(T.rp.msgsErr)}</p>`)}
 /* answers are untrusted text: everything is escaped, nothing is rendered as HTML */
 const lab=k=>T.ans[k]||k;
@@ -297,13 +304,42 @@ if(!Number.isInteger(d)||d<1||d>365)return say(a.errDays);
 const now=Date.now(),r=await mut('announcements',{title:t,body:b,starts_at:new Date(now).toISOString(),expires_at:new Date(now+d*864e5).toISOString()},'POST');
 if(!r.ok||!r.n)return say(r.ok?T.rowsNone:T.err.generic);say(a.saved,true);await refresh()}
 async function annDel(id){const a=AN(),r=await mut('announcements?id=eq.'+enc(id),null,'DELETE');if(!r.ok)return say(T.err.generic);if(!r.n)return stale();S.ask=null;say(a.gone,true);await refresh()}
+/* ---------- logo and pictures of a brief (Project Manager only) ----------
+   Which briefs have files comes from brief_files (read with his own token). The pictures themselves are fetched ONLY when he presses "Show pictures", through
+   /api/upload (signed links that work 5 minutes, renewed before they run out). No picture address is stored anywhere; every <img> and link has no referrer. */
+const REFOK=/^(BR-[A-Z0-9]{6}|CB-[A-Z0-9]{8})$/,FTTL=240000;
+const kb=n=>Math.max(1,Math.round(Number(n)/1024))+' KB';
+function fBox(ref){const f=T.fl;if(!isF()||!REFOK.test(ref))return '';if(!D.ex||!D.ex.files)return `<p role="alert">${esc(f.err)}</p>`;
+const rows=D.fb.get(ref)||[];if(!rows.length)return `<p class="note">${esc(f.none)}</p>`;
+const st=S.fs[ref],on=!!(st&&st.on);
+return `<p>${esc(fill(f.n,{n:rows.length}))} <button class="btn" type="button" data-tm="fshow" data-ref="${esc(ref)}" aria-expanded="${on}">${esc(on?f.hide:f.show)}</button></p>`+(on?fInner(ref,st)+`<p class="note">${esc(f.note)}</p>`:'')}
+function fInner(ref,st){const f=T.fl;if(st.st==='load')return `<p class="note" role="status">${esc(f.load)}</p>`;if(st.st==='err')return `<p role="alert">${esc(f.err)}</p>`;
+let n=0;return `<ul class="flgrid">${(st.files||[]).map(x=>{const lg=x.kind==='logo',name=lg?f.logo:f.img+' '+(++n),ask=S.ask&&S.ask.act==='file'&&S.ask.id===x.id,ok=typeof x.url==='string'&&/^https:\/\//.test(x.url);
+return `<li class="fli"><figure class="flf">${ok?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><img data-fimg="${esc(ref)}" src="${esc(x.url)}" alt="${esc(name)}" referrerpolicy="no-referrer" loading="lazy" decoding="async"></a>`:`<span class="note">—</span>`}<figcaption><b>${esc(name)}</b><br><span class="note" dir="ltr">${esc(kb(x.bytes))} · ${esc(String(x.width))}×${esc(String(x.height))}</span></figcaption></figure>`
++(ask?`<p class="note" role="alert">${esc(f.delAsk)}</p><p><button class="btn p" type="button" data-tm="fyes" data-id="${esc(x.id)}" data-ref="${esc(ref)}">${esc(f.yes)}</button> <button class="btn" type="button" data-tm="fno" data-ref="${esc(ref)}">${esc(T.cancel)}</button></p>`:`<p><button class="btn" type="button" data-tm="fdel" data-id="${esc(x.id)}" data-ref="${esc(ref)}" aria-label="${esc(f.del+': '+name)}">${esc(f.del)}</button></p>`)+`</li>`}).join('')}</ul>`}
+/* a client page shows every brief that has files; with none, the newest brief says there are none */
+function clientFiles(bl,b){if(!D.ex)return '';const withF=bl.filter(x=>(D.fb.get(x.ref)||[]).length),list=withF.length?withF:[b];
+return list.map(x=>`<h2 class="h2s">${esc(T.fl.h)}${list.length>1?` <span class="note" dir="ltr">${esc(x.ref)}</span>`:''}</h2><div class="tm-box" data-flbox="${esc(x.ref)}">${fBox(x.ref)}</div>`).join('')}
+/* only the box of that brief is redrawn: whatever is typed in a form on the page stays */
+function paintFiles(ref){if(!REFOK.test(ref))return;const el=document.querySelector('[data-flbox="'+ref+'"]');if(el)el.innerHTML=fBox(ref);return el}
+async function fload(ref,quiet){if(!isF()||!REFOK.test(ref))return;const old=S.fs[ref];if(old&&old.t)clearTimeout(old.t);const st=S.fs[ref]={on:true,st:quiet&&old&&old.st==='ok'?'ok':'load',files:quiet&&old?old.files:[],at:quiet&&old?old.at:0,t:0};if(!quiet)paintFiles(ref);
+const s=await AU().session(),r=s&&window.CulmeraFiles?await window.CulmeraFiles.list({bearer:s.access_token},ref):{ok:false};if(S.fs[ref]!==st||!$('#tm'))return;
+if(r.ok&&Array.isArray(r.j.files)){st.st='ok';st.files=r.j.files;st.at=Date.now();st.t=setTimeout(()=>{if(S.fs[ref]===st&&st.on&&$('#tm')&&document.querySelector('[data-flbox="'+ref+'"]'))fload(ref,true)},FTTL)}
+else if(!quiet||st.st!=='ok'){st.st='err';st.files=[]}
+paintFiles(ref)}
+/* after a redraw: a shown box whose links have run out gets fresh ones (quietly: the pictures stay on screen meanwhile) */
+function fWake(){if(!isF())return;for(const ref of Object.keys(S.fs)){const st=S.fs[ref];if(st&&st.on&&st.st==='ok'&&Date.now()-st.at>FTTL&&document.querySelector('[data-flbox="'+ref+'"]'))fload(ref,true)}}
+async function fileDel(id,ref){const f=T.fl;if(!UUID.test(id)||!REFOK.test(ref))return;const s=await AU().session();if(!s||!window.CulmeraFiles)return say(f.delErr);
+const r=await window.CulmeraFiles.remove({bearer:s.access_token},id,/^CB-/.test(ref)?ref:undefined);if(!r.ok&&r.status!==404){S.ask=null;paintFiles(ref);return say(f.delErr)}
+S.ask=null;if(D.ex&&D.ex.files)D.ex.files=D.ex.files.filter(x=>x.id!==id);fIndex();const st=S.fs[ref];if(st&&st.files)st.files=st.files.filter(x=>x.id!==id);say(f.deleted,true);paintFiles(ref)}
 /* ---------- CSV (Project Manager). Cells that could run as spreadsheet formulas are neutralised. ---------- */
-function exportBar(only){const b=k=>`<button class="btn" type="button" data-tm="csv" data-v="${k}">${esc(T['export'+k[0].toUpperCase()+k.slice(1)])}</button>`;
-return `<div class="tm-box"><p class="note">${esc(T.exportH)}: ${only?b(only):b('clients')+' '+b('briefs')+' '+b('meetings')}</p><p class="note">${esc(T.exportNote)}</p></div>`}
+function exportBar(only){const b=k=>`<button class="btn" type="button" data-tm="csv" data-v="${k}">${esc(k==='files'?T.fl.csv:T['export'+k[0].toUpperCase()+k.slice(1)])}</button>`;
+return `<div class="tm-box"><p class="note">${esc(T.exportH)}: ${only?b(only):b('clients')+' '+b('briefs')+' '+b('meetings')+(D.ex&&D.ex.files?' '+b('files'):'')}</p><p class="note">${esc(T.exportNote)}</p></div>`}
 const cell=v=>{let s=v==null?'':Array.isArray(v)?v.join('; '):String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
 function csv(kind){let head,rows;
 if(kind==='clients'){head=['name','email','company','country','phone','owner','code_used','brief_ref','brief_status','call_status','call_start_utc','joined'];rows=D.clients.map(c=>{const p=D.pm.get(c.profile_id)||{},b=D.lb.get(c.profile_id)||{},m=callOf(c.profile_id)||{};return [p.full_name,p.email,c.company,c.country,c.phone,c.partner_id?nm(D.pm.get(c.partner_id)):'direct',c.code_used,b.ref,b.status,m.status,m.starts_at,c.created_at]})}
 else if(kind==='briefs'){head=['ref','client','email','status','language','services','created','submitted','updated'];rows=D.briefs.map(b=>{const p=D.pm.get(b.client_id)||{};return [b.ref,p.full_name,p.email,b.status,b.locale,b.selected_types,b.created_at,b.submitted_at,b.updated_at]})}
+else if(kind==='files'){/* metadata only: never a path, a link or a picture */head=['brief_ref','kind','bytes','created_utc'];const rb=new Map(D.briefs.map(b=>[b.id,b.ref]));rows=((D.ex&&D.ex.files)||[]).map(x=>[x.public_ref||rb.get(x.client_brief_id)||'',x.kind,x.bytes,x.created_at])}
 else{head=['client','email','brief_ref','status','start_utc','minutes','client_timezone'];rows=D.meetings.map(m=>{const p=D.pm.get(m.client_id)||{},b=D.briefs.find(x=>x.id===m.brief_id)||{};return [p.full_name,p.email,b.ref,m.status,m.starts_at,m.duration_min,m.timezone]})}
 const txt='\ufeff'+[head,...rows].map(r=>r.map(cell).join(',')).join('\r\n');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download='culmera-'+kind+'-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -336,6 +372,10 @@ else if(a==='suspend'||a==='delete'){if(isF()){S.ask={act:a,id};paintBody()}}
 else if(a==='restore'&&isF())await lock(()=>setStatus(id,'active'));
 else if(a==='noask'){S.ask=null;paintBody()}
 else if(a==='anndel'&&isF()){S.ask={act:'ann',id};paintBody()}
+else if(a==='fshow'&&isF()){const r=el.dataset.ref,st=S.fs[r];if(st&&st.on){if(st.t)clearTimeout(st.t);S.fs[r]={on:false};S.ask=null;paintFiles(r)}else await lock(()=>fload(r))}
+else if(a==='fdel'&&isF()&&UUID.test(id||'')){S.ask={act:'file',id};paintFiles(el.dataset.ref)}
+else if(a==='fno'&&isF()){S.ask=null;paintFiles(el.dataset.ref)}
+else if(a==='fyes'&&isF()&&S.ask&&S.ask.act==='file'&&S.ask.id===id)await lock(()=>fileDel(id,el.dataset.ref));
 else if(a==='confirm'&&isF()&&S.ask&&S.ask.act==='ann')await lock(()=>annDel(S.ask.id));
 else if(a==='confirm'&&isF()&&S.ask)await lock(()=>S.ask.act==='delete'?delUser(S.ask.id):setStatus(S.ask.id,'suspended'));
 else if(a==='revoke'&&canManage())await lock(async()=>{const r=await admin('revoke_invite',{id});if(!r.ok)return say(why(r));say(T.invRevoked,true);await refresh()});
@@ -376,6 +416,8 @@ document.addEventListener('input',e=>{const f=e.target.closest('[data-f]');if(f&
 document.addEventListener('change',e=>{if(!$('#tm'))return;const f=e.target.closest('[data-f]');if(f&&f.tagName==='SELECT'){S.f[f.dataset.f]=f.value;S.lim=100;if(f.dataset.f==='tb')paintBody();else paintList();return}
 if(e.target.id==='pjs'){const w=$('#pjw');if(w)w.hidden=e.target.value!=='delivered';return}
 if(e.target.id==='lnkp'){S.f.lk=e.target.value;const i=$('#lnk');if(i)i.value=linkFor()}});
+/* a picture whose link ran out (or a sleeping tab): ask for fresh links, at most once every 15 seconds */
+document.addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG'||!i.dataset||!i.dataset.fimg||!$('#tm'))return;const st=S.fs[i.dataset.fimg];if(st&&st.on&&st.st==='ok'&&Date.now()-st.at>15000)fload(i.dataset.fimg,true)},true);
 /* roving keys for the tab list */
 document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[role=tab]');if(!t||!$('#tm'))return;const tabs=[...document.querySelectorAll('.tm-tabs [role=tab]')],i=tabs.indexOf(t),rtl=document.documentElement.dir==='rtl';
 const n={ArrowRight:rtl?-1:1,ArrowLeft:rtl?1:-1}[e.key];if(n){e.preventDefault();tabs[(i+n+tabs.length)%tabs.length].focus()}else if(e.key==='Home'){e.preventDefault();tabs[0].focus()}else if(e.key==='End'){e.preventDefault();tabs[tabs.length-1].focus()}});

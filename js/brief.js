@@ -3,7 +3,8 @@ const T0=Date.now(),G=()=>window.GW,C=()=>G().C,$=s=>document.querySelector(s),e
 const STEPS=BL.steps;
 const LANGS="Arabic,English,French,Spanish,German,Italian,Portuguese,Russian,Turkish,Chinese (Simplified),Chinese (Traditional),Japanese,Korean,Hindi,Urdu,Bengali,Persian,Hebrew,Dutch,Swedish,Norwegian,Danish,Finnish,Polish,Czech,Slovak,Hungarian,Romanian,Bulgarian,Greek,Ukrainian,Serbian,Croatian,Slovenian,Lithuanian,Latvian,Estonian,Indonesian,Malay,Thai,Vietnamese,Filipino,Swahili,Amharic,Hausa,Yoruba,Zulu,Afrikaans,Tamil,Telugu,Marathi,Gujarati,Punjabi,Nepali,Sinhala,Kurdish,Pashto,Azerbaijani,Kazakh,Uzbek,Armenian,Georgian,Catalan,Icelandic,Irish,Albanian,Macedonian,Maltese".split(',');
 const B=()=>G().B,ico=(n,w)=>G().ico(n,w);
-let acct=null,sent=null,AUTO=null,OPEN={},banner=!!(()=>{try{const b=B();return Object.keys(b.items||{}).length||b.you||b.project}catch(e){return 0}})(),busy=false,errs=[],ferr={};
+const BF=BL.files,CF=()=>window.CulmeraFiles;
+let FILES={logo:null,imgs:[]},FMSG='',FSEQ=0,FUP=false,acct=null,sent=null,AUTO=null,OPEN={},banner=!!(()=>{try{const b=B();return Object.keys(b.items||{}).length||b.you||b.project}catch(e){return 0}})(),busy=false,errs=[],ferr={};
 const ens=()=>{const b=B();b.project=b.project||{};b.you=b.you||{};b.refine=b.refine||{};};
 const get=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],B()),val=p=>get(p)??'';
 const setP=(p,v)=>{const k=p.split('.'),l=k.pop();let o=B();for(const x of k){if(o[x]==null||typeof o[x]!=='object')o[x]={};o=o[x]}o[l]=v;G().save()};
@@ -53,7 +54,7 @@ const mkL=o=>{if(o.none)return 'No fixed timeline';const n=v=>{v=parseInt(v,10);
 const durUI=()=>{const o=parseL(val('project.launch')),d=o.none?' disabled':'';return `<fieldset class="dur"><legend>${BL.launch}</legend><p class="note">${L.pref}</p><div class="durrow"><label><span>${BL.durFrom}</span><input data-dur="from" type="number" inputmode="numeric" min="1" max="999" step="1" dir="ltr" value="${esc(o.from)}"${d}></label><label><span>${BL.durTo}</span><input data-dur="to" type="number" inputmode="numeric" min="1" max="999" step="1" dir="ltr" value="${esc(o.to)}"${d}></label><label><span>${BL.durUnit}</span><select data-dur="unit"${d}>${DUS.map(u=>`<option value="${u}" ${o.unit===u?'selected':''}>${esc(BL.durU[u])}</option>`).join('')}</select></label></div><label class="chk"><input type="checkbox" data-dur="none" ${o.none?'checked':''}> <span>${BL.durNone}</span></label></fieldset>`};
 function durSync(){const g=k=>document.querySelector('[data-dur="'+k+'"]'),none=g('none').checked;for(const k of ['from','to','unit'])g(k).disabled=none;const v=mkL({none,from:g('from').value,to:g('to').value,unit:g('unit').value});setP('project.launch',v);return v}
 /* ---------- section 2: the project ---------- */
-const z2=()=>{ens();const gx=BL.goalEx[B().project.intent]||BL.goalEx.none;return `<label><span>${unsure()?L.x.notesPh:BL.goalLabel}${star('project.goal')}</span><textarea data-p="project.goal" rows="4" maxlength="2000" aria-describedby="gex" ${bad('project.goal')} placeholder="${esc(BL.goalPh)}">${esc(val('project.goal'))}</textarea>${fe('project.goal')}</label><p class="note ex" id="gex">${esc(gx)}</p>${durUI()}<details class="more" data-t="_more" ${OPEN._more?'open':''}><summary>${BL.adv}</summary><p class="note">${BL.advP}</p><div class="two">${inp('project.industry',BL.industry,'text','',160)}${inp('project.success',BL.success,'text',`placeholder="${esc(BL.successPh)}"`,400)}</div><div class="two">${inp('project.systems',BL.systems,'text','',400)}${inp('project.stake',BL.stake,'number','min="1" max="999"')}</div><h3>${BL.perType}</h3>${types()}</details>`};
+const z2=()=>{ens();const gx=BL.goalEx[B().project.intent]||BL.goalEx.none;return `<label><span>${unsure()?L.x.notesPh:BL.goalLabel}${star('project.goal')}</span><textarea data-p="project.goal" rows="4" maxlength="2000" aria-describedby="gex" ${bad('project.goal')} placeholder="${esc(BL.goalPh)}">${esc(val('project.goal'))}</textarea>${fe('project.goal')}</label><p class="note ex" id="gex">${esc(gx)}</p>${durUI()}${filesBox()}<details class="more" data-t="_more" ${OPEN._more?'open':''}><summary>${BL.adv}</summary><p class="note">${BL.advP}</p><div class="two">${inp('project.industry',BL.industry,'text','',160)}${inp('project.success',BL.success,'text',`placeholder="${esc(BL.successPh)}"`,400)}</div><div class="two">${inp('project.systems',BL.systems,'text','',400)}${inp('project.stake',BL.stake,'number','min="1" max="999"')}</div><h3>${BL.perType}</h3>${types()}</details>`};
 /* ---------- section 3: you (visitors only; a signed-in client's details come from the account) ---------- */
 const z3=()=>`<div class="two">${inp('you.name',BL.name,'text','autocomplete="name"',120)}${inp('you.email',BL.email,'email','autocomplete="email"',200)}</div><div class="two">${inp('you.company',BL.company,'text','autocomplete="organization"',160)}${inp('you.country',BL.country,'text','autocomplete="country-name"',100)}</div><div class="two">${inp('you.role',BL.role,'text','',120)}${inp('you.phone',BL.phone,'tel','autocomplete="tel"',40)}</div><label class="hp" aria-hidden="true">Website<input name="website" data-p="you.website" tabindex="-1" autocomplete="off"></label><label><span><input type="checkbox" style="inline-size:auto" data-p="you.consent" ${val('you.consent')?'checked':''} ${bad('you.consent')}> ${fillC()} <i class="rq" title="${esc(L.x.req)}">*</i></span>${fe('you.consent')}</label>`;
 const fillC=()=>esc(BL.consent);
@@ -66,25 +67,89 @@ if(!unsure()&&!(p.goal||'').trim())e['project.goal']=BL.goalMiss;
 if(!acct){if(!(y.name||'').trim()||y.name.trim().length<2)e['you.name']=L.x.e.name;if(!EM.test(y.email||''))e['you.email']=L.x.e.email;if((y.country||'').trim()&&y.country.trim().length<2)e['you.country']=L.x.e.country;if((y.phone||'').trim()&&!PH.test(y.phone.trim()))e['you.phone']=BL.phoneBad;if(!y.consent)e['you.consent']=L.x.e.consent}
 return e};
 /* re-draw only the sections that changed, so the spam-check widget and what the visitor is typing are never touched; keyboard focus stays on the same control */
-const FK=['goal','pkg','pick','ref','ms','mod','chg','rmlang'],Z={1:z1,2:z2,3:z3};
+const FK=['goal','pkg','pick','ref','ms','mod','chg','rmlang','fpick','frm','fretry'],Z={1:z1,2:z2,3:z3};
 function keep(fn){const a=document.activeElement;let sel='';if(a&&a.dataset){for(const k of FK)if(a.dataset[k]!==undefined){sel=`[data-${k}="${CSS.escape(a.dataset[k])}"]`+(k==='ms'?`[data-v="${CSS.escape(a.dataset.v||'')}"]`:'');break}}fn();if(sel){const e=$(sel);e&&e.focus({preventScroll:true})}}
 function zr(ids='123'){for(const n of ids){const e=$('#z'+n);if(e)e.innerHTML=Z[n]()}const s=$('#sum');if(s)s.innerHTML=side();const q=$('#sumtxt');if(q)q.textContent=sumText('');if(!Object.keys(ferr).length&&errs.length===1&&errs[0]===L.x.e.step){errs=[];const m=$('#err');m&&(m.textContent='')}}
 function showErrs(){keep(()=>zr('123'));const e=$('#err');if(e)e.textContent=errs.join(' · ');const f=$('#z1 .fe')||$('[aria-invalid="true"]');if(f){f.scrollIntoView({block:'center',behavior:G().reduced?'auto':'smooth'});if(f.matches('input,textarea,select'))f.focus({preventScroll:true})}else if(e)e.scrollIntoView({block:'center'})}
 function errShow(){const e=$('#err');if(e){e.textContent=errs.join(' · ');e.scrollIntoView({block:'center'})}}
 const pct=()=>{const c=checks();return Math.round(c.filter(x=>x[1]).length/c.length*100)};
 const mustCount=()=>Object.values(B().items).reduce((n,i)=>n+Object.values(i.mods||{}).filter(v=>v===1).length,0);
-function side(){const k=Object.keys(B().items);return `<h3>${BL.mine}</h3>${k.length?`<ul class="m">${k.map(s=>`<li>${esc(G().S[s]?.name||s)}</li>`).join('')}</ul>`:`<p class="note">${BL.noTypes}</p>`}<p class="note">${esc(G().fill(BL.typesN,{n:k.length}))} · ${esc(G().fill(L.x.mustN,{n:mustCount()}))}</p><div class="meter" role="progressbar" aria-label="${esc(BL.mine)}" aria-valuenow="${pct()}" aria-valuemin="0" aria-valuemax="100"><i style="inline-size:${pct()}%"></i></div><p class="note">${esc(G().fill(BL.complete,{n:pct()}))}</p><button type="button" class="btn" data-reset>${BL.reset}</button>`}
+function side(){const k=Object.keys(B().items);return `${prev()}<h3>${BL.mine}</h3>${k.length?`<ul class="m">${k.map(s=>`<li>${esc(G().S[s]?.name||s)}</li>`).join('')}</ul>`:`<p class="note">${BL.noTypes}</p>`}<p class="note">${esc(G().fill(BL.typesN,{n:k.length}))} · ${esc(G().fill(L.x.mustN,{n:mustCount()}))}</p><div class="meter" role="progressbar" aria-label="${esc(BL.mine)}" aria-valuenow="${pct()}" aria-valuemin="0" aria-valuemax="100"><i style="inline-size:${pct()}%"></i></div><p class="note">${esc(G().fill(BL.complete,{n:pct()}))}</p><button type="button" class="btn" data-reset>${BL.reset}</button>`}
 /* ---------- summary text (always English, for the studio) ---------- */
 function sumText(ref){ens();const b=B(),y=b.you,p=b.project,gl=(BL.goals.find(g=>g[0]===p.intent)||[])[1]||'',o=[`${L.x.sum.title}${ref?' '+ref:''}`,'',`${L.x.sum.name} ${y.name||''}`,`${L.x.sum.email} ${y.email||''}`,...(y.company||y.role?[`${L.x.sum.company} ${y.company||'-'}${y.role?' ('+y.role+')':''}`]:[]),...(y.country?[`${L.x.sum.country} ${y.country}`]:[]),...(y.phone?[`${L.x.sum.phone} ${y.phone}`]:[]),'',...(gl?[`${L.x.sum.start} ${gl}`]:[]),`${L.x.sum.goal} ${p.goal||''}`,...(p.launch?[`${L.x.sum.timing} ${p.launch}`]:[]),'',L.x.sum.types];
 if(!Object.keys(b.items).length)o.push(L.x.sum.none);
 for(const [s,i] of Object.entries(b.items)){o.push(`- ${G().S[s]?.name||s}`);const m=Object.entries(i.mods||{});if(m.length)o.push('  '+L.x.sum.modules+' '+m.map(([k,v])=>TR(k)+' '+(v===1?L.x.sum.mustTag:L.x.sum.niceTag)).join(', '));if(i.threeD)o.push('  '+L.x.sum.threeD+' '+OL(i.threeD));if(i.text)o.push('  '+L.x.sum.notes+' '+i.text)}
 return o.join('\n')}
 const z4=()=>`<h2 class="bsh" id="bsend">${esc(STEPS[3])}</h2><p class="why">${acct&&acct.role==='client'?L.pb.whyReview:BL.why[3]}</p><details class="more" data-t="_sum"><summary>${BL.seeFull}</summary><pre class="card cb" id="sumtxt" dir="auto" style="white-space:pre-wrap">${esc(sumText(''))}</pre></details>${sendArea()}`;
+
+/* ---------- logo and pictures (phase 2) ----------
+   The pictures stay in this page's memory (never in the saved draft). A visitor's pictures are sent AFTER the brief, with the reference and the one-time secret the API returns;
+   a signed-in client's go up as soon as they are chosen. Everything goes through the CULMERA API into a private store; only our team sees them. */
+const all=()=>[...(FILES.logo?[FILES.logo]:[]),...FILES.imgs],sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fname=e=>e.kind==='logo'?BF.logoL:G().fill(BF.imgL,{n:FILES.imgs.indexOf(e)+1});
+const fst=e=>esc(BF.st[e.st]||'')+(e.err?' · '+esc(e.err):'');
+const fRow=e=>`<li class="frow" data-fid="${e.id}">${e.url?`<img src="${esc(e.url)}" alt="" width="56" height="56" referrerpolicy="no-referrer">`:'<span class="fph"></span>'}<span class="fn">${esc(fname(e))}</span><span class="fs" data-st="${e.st}">${fst(e)}</span><button type="button" class="btn" data-frm="${e.id}" aria-label="${esc(G().fill(BF.removeAria,{name:fname(e)}))}">${esc(BF.remove)}</button></li>`;
+function filesBox(){const n=FILES.imgs.length;
+return `<fieldset class="fup"><legend>${esc(BF.h)}</legend><p class="note">${esc(BF.note)}</p><p class="note">${esc(BF.priv)} ${esc(BF.shrink)}</p><div class="drop" id="fdrop" role="group" aria-label="${esc(BF.dropAria)}"><button type="button" class="btn" data-fpick="logo">${esc(FILES.logo?BF.logoChange:BF.logoAdd)}</button> <button type="button" class="btn" data-fpick="image" ${n>=6?'disabled':''}>${esc(BF.imgAdd)} (${n}/6)</button> <span class="note">${esc(BF.drop)}</span></div><p class="note" id="fmsg" role="status" aria-live="polite">${esc(FMSG)}</p>${all().length?`<ul class="flist">${all().map(fRow).join('')}</ul>`:''}</fieldset>`}
+const HEX=/^#[0-9A-F]{6}$/;
+function prev(){const lg=FILES.logo,y=B().you||{},cn=String(y.company||(B().project||{}).company||'').trim();if(!lg&&!cn)return '';const cols=((lg&&lg.colors)||[]).filter(c=>HEX.test(c));
+return `<div class="bprev"><h3>${esc(BF.prevH)}</h3><div class="pv" ${cols[0]?`style="--pa:${cols[0]}"`:''}>${lg&&lg.url?`<img src="${esc(lg.url)}" alt="${esc(BF.logoL)}" referrerpolicy="no-referrer">`:''}<b dir="auto">${esc(cn||BF.prevName)}</b></div>${cols.length?`<p class="sw" role="img" aria-label="${esc(BF.prevColors)}: ${cols.join(', ')}">${cols.map(c=>`<i style="background:${c}"></i>`).join('')}</p>`:''}<p class="note">${esc(BF.prevNote)}</p></div>`}
+function fmsg(t){FMSG=t;const e=$('#fmsg');if(e)e.textContent=t}
+function paintRow(e){document.querySelectorAll('[data-fid="'+e.id+'"]').forEach(li=>{const f=li.querySelector('.fs');if(f){f.innerHTML=fst(e);f.dataset.st=e.st}})
+const sm=$('#fdmsg');if(sm&&sent)sm.textContent=doneMsg();const rb=$('[data-fretry]');if(rb)rb.hidden=!all().some(x=>x.st==='failed')}
+const errT=r=>{const c=r.j&&r.j.code,E=BF.e;return r.status===0?E.net:r.status===422?E.type:r.status===413?E.big:c==='limit'?E.limit:c==='locked'?E.locked:E.srv};
+/* one addFiles at a time: the limit is checked before AND after the (slow) prepare, so two picks / a drop at once can never pass 6 */
+let FQ=Promise.resolve(),FGEN=0;
+const addFiles=(list,kind)=>{const p=FQ.then(()=>addFiles1(list,kind));FQ=p.catch(()=>{});return p};
+async function addFiles1(list,kind){const fl=[...list];if(!fl.length||!CF())return;let msg='',n=0;const gen=FGEN;
+for(const f of kind==='logo'?fl.slice(0,1):fl){if(kind==='image'&&FILES.imgs.length>=6){msg=BF.e.max;break}
+const r=await CF().prepare(f,kind);if(!r.ok){msg=BF.e[r.why==='size'?'size':r.why==='big'?'big':r.why==='type'?'type':'decode'];continue}
+if(gen!==FGEN){try{URL.revokeObjectURL(r.url)}catch(x){}return}
+if(kind==='image'&&FILES.imgs.length>=6){try{URL.revokeObjectURL(r.url)}catch(x){}msg=BF.e.max;break}
+const e={id:'f'+(++FSEQ),kind,blob:r.blob,mime:r.mime,url:r.url,colors:r.colors,st:'ready',err:'',remote:null};
+if(kind==='logo'){if(FILES.logo&&FILES.logo.url&&!FILES.logo.remote)URL.revokeObjectURL(FILES.logo.url);FILES.logo=e}else FILES.imgs.push(e);n++}
+FMSG=msg||(n?G().fill(BF.added,{n}):'');keep(()=>zr('2'));if(acct&&acct.role==='client')upAcct()}
+function pickFiles(kind){if(!CF())return;const i=document.createElement('input');i.type='file';i.accept='image/jpeg,image/png,image/webp';i.multiple=kind==='image';i.style.display='none';document.body.appendChild(i);
+i.addEventListener('change',()=>{const l=[...i.files];i.remove();addFiles(l,kind)});i.addEventListener('cancel',()=>i.remove());i.click()}
+const bearer=async()=>{const s=await AU().session();return s?{bearer:s.access_token}:null};
+async function rmFile(id){const e=all().find(x=>x.id===id);if(!e)return;
+if(e.remote){const a=acct&&acct.role==='client'?await bearer():sent&&sent.up?{token:sent.up}:null;if(!a){fmsg(BF.e.srv);return}
+const r=await CF().remove(a,e.remote,acct&&acct.role==='client'?acct.ref:undefined);if(!r.ok&&r.status!==404){fmsg(BF.e.srv);return}}
+if(e.url&&!e.remote||e.blob)try{URL.revokeObjectURL(e.url)}catch(x){}
+if(FILES.logo===e)FILES.logo=null;else FILES.imgs=FILES.imgs.filter(x=>x!==e);
+fmsg(BF.removed);if(sent){const l=document.querySelector('#fdone');if(l)l.outerHTML=doneFiles()}else keep(()=>zr('2'));const sm=$('#fdmsg');if(sm&&sent)sm.textContent=doneMsg()}
+function clearFiles(){FGEN++;for(const e of all())if(e.blob){try{URL.revokeObjectURL(e.url)}catch(x){}}FILES={logo:null,imgs:[]};FMSG=''}
+async function upOne(e,a,ref){e.st='up';e.err='';paintRow(e);const r=await CF().send(a,ref,e.kind,e.blob);
+if(r.ok&&r.j.file){e.st='sent';e.remote=r.j.file.id;e.err=''}else{e.st='failed';e.err=errT(r)}paintRow(e);return e.st==='sent'}
+/* a signed-in client: make sure the draft exists (the pictures belong to it), then send what is ready, one at a time */
+async function ensureAcctBrief(){while(sv.flight)await sleep(100);if(acct.id&&acct.ref)return true;fmsg(BF.wait);const s=await AU().session();if(!s)return false;
+const ans=toAnswers(),r=await AU().restW('client_briefs',s,{prefer:'return=representation',body:{client_id:acct.uid,status:'draft',answers:ans,selected_types:Object.keys(ans.items),locale:pickLoc()}});
+if(!(r.ok&&Array.isArray(r.data)&&r.data[0]))return false;acct.id=r.data[0].id;acct.ref=r.data[0].ref;fmsg('');return true}
+async function upAcct(){if(FUP){while(FUP)await sleep(100);}FUP=true;try{if(!all().some(e=>e.st==='ready'))return;
+if(!(await ensureAcctBrief())){for(const e of all())if(e.st==='ready'){e.st='failed';e.err=BF.e.srv;paintRow(e)}return}
+for(const e of all()){if(e.st!=='ready')continue;const a=await bearer();if(!a){e.st='failed';e.err=BF.e.srv;paintRow(e);continue}await upOne(e,a,acct.ref)}}finally{FUP=false}}
+/* pictures already stored for this brief (a draft opened again): signed links, redrawn when they run out */
+let lrAt=0;
+async function loadRemote(){if(!acct||acct.role!=='client'||!acct.ref||!CF()||Date.now()-lrAt<4000)return;lrAt=Date.now();const a=await bearer();if(!a)return;const r=await CF().list(a,acct.ref);if(!r.ok||!Array.isArray(r.j.files))return;
+const byId=new Map(all().filter(e=>e.remote).map(e=>[e.remote,e])),keepL=all().filter(e=>!e.remote);let logo=null,imgs=[];
+for(const f of r.j.files){let e=byId.get(f.id);if(!e)e={id:'f'+(++FSEQ),kind:f.kind,blob:null,mime:f.mime,url:f.url,colors:[],st:'sent',err:'',remote:f.id};else if(!e.blob)e.url=f.url;if(f.kind==='logo')logo=e;else imgs.push(e)}
+for(const e of keepL){if(e.kind==='logo'){if(!logo)logo=e}else imgs.push(e)}FILES={logo,imgs:imgs.slice(0,6)};if($('#bp')&&!sent)keep(()=>zr('2'))}
+/* a visitor: after the brief is saved */
+function doneMsg(){const a=all();return a.some(e=>e.st==='up'||e.st==='ready')?BF.keep:a.some(e=>e.st==='failed')?BF.some:BF.all}
+function doneFiles(){if(!sent||!sent.saved||!all().length)return '';return `<div id="fdone" class="fup"><h2 class="h2s">${esc(BF.doneH)}</h2>${sent.up?'':`<p class="err" role="alert">${esc(BF.noUp)}</p>`}<ul class="flist">${all().map(fRow).join('')}</ul><p class="note" id="fdmsg" role="status" aria-live="polite">${esc(sent.up?doneMsg():'')}</p><p><button type="button" class="btn" data-fretry ${all().some(e=>e.st==='failed')?'':'hidden'}>${esc(BF.retry)}</button></p></div>`}
+async function upVisitor(){if(FUP)return;FUP=true;try{for(const e of all()){if(e.st==='sent')continue;e.st='ready'}
+for(const e of all())if(e.st==='ready')await upOne(e,{token:sent.up},sent.ref)}finally{FUP=false}const sm=$('#fdmsg');if(sm)sm.textContent=doneMsg()}
+function afterSend(){if(!sent||!sent.saved||!all().length)return;if(!sent.up){for(const e of all()){e.st='failed';e.err=''}const b=$('[data-fretry]');if(b)b.hidden=true;return}upVisitor()}
+function retryFiles(){if(sent&&sent.up)upVisitor();else if(acct&&acct.role==='client'){for(const e of all())if(e.st==='failed')e.st='ready';upAcct()}}
+document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('#fdrop');if(z){e.preventDefault();z.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('#fdrop');if(z)z.classList.remove('over')});
+document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('#fdrop');if(!z)return;e.preventDefault();z.classList.remove('over');addFiles(e.dataTransfer?e.dataTransfer.files:[],'image')});
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest&&t.closest('.frow')&&!t.dataset.rt){t.dataset.rt='1';lrAt=0;loadRemote()}},true);
 /* ---------- result screens ---------- */
 function done(){const r=sent,ref=r.ref||'',em=C().email;const sub=encodeURIComponent(G().fill(L.x.sum.subject,{ref:ref||L.x.sum.unsaved,company:B().you.company||B().you.name||''})),body=encodeURIComponent(sumText(ref).slice(0,1500)+'\n\n'+L.x.sum.attach);
 const why=r.reason==='offline'?L.offline:r.reason==='config'?L.notConnected:BL.serverErr;
 const acts=`<p style="display:flex;gap:.8rem;flex-wrap:wrap;max-inline-size:none">${r.saved?'':`<button type="button" class="btn p" data-retry>${BL.retry}</button>`}<a class="btn ${r.saved?'p':''}" href="mailto:${esc(em)}?subject=${sub}&body=${body}">${BL.emailBrief}</a> <button type="button" class="btn" data-act="pdf">${BL.pdf}</button> <button type="button" class="btn" data-act="copy">${BL.copy}</button></p><p class="note" id="amsg" aria-live="polite">${r.saved?BL.pdfHint:BL.pdfHintFail}</p>`;
-return `<section class="wrap pad tight hdrline done" style="max-inline-size:960px"><h1 class="h1s" tabindex="-1" id="dh">${r.saved?BL.doneH:BL.failH}</h1>${r.saved?`<p class="lead-p">${BL.doneP}</p><p class="note" style="margin-block-end:.2rem">${BL.refNo}</p><div class="ref" dir="ltr" aria-label="${esc(BL.refNo)} ${esc(ref)}">${esc(ref)}</div><p>${r.client==='sent'?BL.confirmSent:BL.confirmNone}</p><h2 class="h2s">${BL.nextH}</h2><ol class="next">${BL.nextSteps.map(s=>`<li><b>${s[0]}</b>${s[1]}</li>`).join('')}</ol><h2 class="h2s">${BL.contactH}</h2><p>${BL.contactP.replace('{email}',`<a href="mailto:${esc(em)}">${esc(em)}</a>`)}</p>`:`<p class="err errsum" role="alert">${esc(why)} ${esc(L.notSaved)}</p>`}${acts}<button type="button" class="btn" data-reset>${BL.newBrief}</button></section>`}
+return `<section class="wrap pad tight hdrline done" style="max-inline-size:960px"><h1 class="h1s" tabindex="-1" id="dh">${r.saved?BL.doneH:BL.failH}</h1>${r.saved?`<p class="lead-p">${BL.doneP}</p><p class="note" style="margin-block-end:.2rem">${BL.refNo}</p><div class="ref" dir="ltr" aria-label="${esc(BL.refNo)} ${esc(ref)}">${esc(ref)}</div><p>${r.client==='sent'?BL.confirmSent:BL.confirmNone}</p>${doneFiles()}<h2 class="h2s">${BL.nextH}</h2><ol class="next">${BL.nextSteps.map(s=>`<li><b>${s[0]}</b>${s[1]}</li>`).join('')}</ol><h2 class="h2s">${BL.contactH}</h2><p>${BL.contactP.replace('{email}',`<a href="mailto:${esc(em)}">${esc(em)}</a>`)}</p>`:`<p class="err errsum" role="alert">${esc(why)} ${esc(L.notSaved)}</p>`}${acts}<button type="button" class="btn" data-reset>${BL.newBrief}</button></section>`}
 const sec=(n,h,why,inner)=>`<section class="bs" aria-labelledby="bs${n}"><h2 class="bsh" id="bs${n}"><i>${n}</i>${esc(h)}</h2><p class="why">${why}</p><div id="z${n}">${inner}</div></section>`;
 function lay(){ens();if(sent)return sent.acct?doneAcct():done();const gate=gateView();if(gate)return gate;
 return `<section class="wrap pad tight hdrline" id="bp"><h1 class="h1s" id="bt" tabindex="-1">${BL.title}</h1>${top()}${banner&&!signed()?`<div class="card cb" role="status" style="margin-block-end:1.5rem"><p>${BL.resume}</p><button type="button" class="btn" data-resume>${BL.continue}</button> <button type="button" class="btn" data-reset>${BL.startOver}</button></div>`:''}<p class="note">${BL.required}</p><div class="bl one"><div class="bmain">${sec(1,STEPS[0],BL.why[0],z1())}${sec(2,STEPS[1],BL.why[1],z2())}${acct?'':sec(3,STEPS[2],BL.why[2],z3())}<section class="bs" id="z4" aria-labelledby="bsend">${z4()}</section></div><aside class="sum" id="sum" aria-label="${esc(BL.mine)}">${side()}</aside></div><datalist id="dl-lang">${LANGS.map(l=>`<option value="${l}">`).join('')}</datalist></section>`}
@@ -109,7 +174,7 @@ busy=true;btn.disabled=true;btn.textContent=BL.sending;
 const b=B(),y=b.you,items=Object.entries(b.items).map(([slug,i])=>({slug,...i,refs:[i.r0,i.r1,i.r2].filter(Boolean)}));
 const res=await postApi({type:'brief',website:y.website||'',elapsed:Math.round((Date.now()-T0)/1000),turnstile:tk,name:y.name,email:y.email,company:y.company||'',role:y.role,country:y.country||'',phone:y.phone,timezone:tz(),locale:L.lang,project:{...b.project,company:b.project.company||y.company||''},items});
 busy=false;
-if(res.ok){const n=(res.j.notifications||{});sent={saved:true,ref:res.j.ref,client:n.client};rr();return}
+if(res.ok){const n=(res.j.notifications||{});sent={saved:true,ref:res.j.ref,client:n.client,up:res.j.upload&&/^[0-9a-f]{64}$/.test(String(res.j.upload.token||''))?res.j.upload.token:null};rr();afterSend();return}
 if(res.reason==='fixable'){btn.disabled=false;btn.textContent=BL.send;errs=[res.error||BL.serverErr];tsReset();errShow();return}
 sent={saved:false,reason:res.reason};rr()}
 
@@ -130,7 +195,7 @@ A('users',O.users);if(IN(i.scale,O.scale))o.scale=i.scale;A('have',O.have);S('ha
 const lg=Array.isArray(i.langs)?[...new Set(i.langs.map(x=>TS(x,60)).filter(Boolean))].slice(0,70):[];if(lg.length)o.langs=lg;
 if(i.rtl)o.rtl=true;S('countries',300);if(IN(i.threeD,O.threeD))o.threeD=i.threeD;A('mood',O.mood);['r0','r1','r2'].forEach(k=>S(k,500));S('avoid',300);S('text',2000);return o}
 function clean(a){a=a&&typeof a==='object'?a:{};const p=a.project||{},r=a.refine||{},pr={},rf={};
-if(IN(p.intent,O.intents))pr.intent=p.intent;if(typeof p.launch==='string'&&(IN(p.launch,O.launch)||p.launch==='No fixed timeline'))0;
+if(IN(p.intent,O.intents))pr.intent=p.intent;if(typeof p.launch==='string'&&p.launch.length<=60&&(LRE.test(p.launch)||p.launch==='No fixed timeline'||IN(p.launch,O.launch)))pr.launch=p.launch;
 [['goal',2000],['industry',160],['success',400],['systems',400]].forEach(([k,n])=>{const x=TS(p[k],n);if(x)pr[k]=x});const st=TS(String(p.stake??''),4);if(/^[1-9]\d{0,2}$/.test(st))pr.stake=st;
 if(IN(r.who,BL.who.map(x=>x[0])))rf.who=r.who;if(IN(r.scale,O.scale))rf.scale=r.scale;if(IN(r.login,BL.login.map(x=>x[0])))rf.login=r.login;
 const items={};for(const [s,i] of Object.entries(a.items||{}))if(G().S[s]&&i&&typeof i==='object')items[s]=cleanItem(s,i);return{project:pr,refine:rf,items}}
@@ -176,8 +241,8 @@ if(!['draft','submitted'].includes(b0.status)){acct.locked=true;apply(srv);mark(
 else if(mk&&mk.id===b0.id){if(mk.h!==lh)queueSave();else{apply(srv);mark(b0.id)}}
 else if(!hasLoc){apply(srv);mark(b0.id)}
 else{apply(merge(srv,loc));queueSave()}}
-if($('#bp')&&location.hash.replace(/^#\/?/,'')==='brief')rr(false)}
-function startNew(){if(!acct||acct.role!=='client')return;acct.id=null;acct.ref=null;acct.status=null;acct.locked=false;acct.submittedAt=null;sent=null;AUTO=null;ferr={};errs=[];OPEN={};
+if(acct&&acct.id)loadRemote();if($('#bp')&&location.hash.replace(/^#\/?/,'')==='brief')rr(false)}
+function startNew(){if(!acct||acct.role!=='client')return;clearFiles();acct.id=null;acct.ref=null;acct.status=null;acct.locked=false;acct.submittedAt=null;sent=null;AUTO=null;ferr={};errs=[];OPEN={};
 const b=B();for(const k of Object.keys(b))delete b[k];b.items={};fillYou();G().rawSave();lset(SYNC,null);sv={st:'idle',at:null,t:null,pend:false,flight:false,tries:0};rr()}
 /* ---------- views ---------- */
 const shell=(h,p,x='')=>`<section class="wrap pad tight hdrline" id="bp" style="max-inline-size:760px"><h1 class="h1s">${esc(BL.title)}</h1><h2 class="h2s" id="bh" tabindex="-1">${esc(h)}</h2>${p?`<p>${p}</p>`:''}${x}</section>`;
@@ -197,6 +262,7 @@ return `${C().turnstileSiteKey?`<p class="note">${BL.tsHint}</p><div id="ts"></d
 const doneAcct=()=>{const r=sent;return `<section class="wrap pad tight hdrline done" style="max-inline-size:960px"><h1 class="h1s" tabindex="-1" id="dh">${esc(PB.doneH)}</h1><p class="lead-p">${esc(PB.doneP)}</p><p class="note" style="margin-block-end:.2rem">${BL.refNo}</p><div class="ref" dir="ltr" aria-label="${esc(BL.refNo)} ${esc(r.ref)}">${esc(r.ref)}</div><p>${esc(G().fill(PB.doneNext,{email:acct.me.email}))}</p><h2 class="h2s">${BL.nextH}</h2><ol class="next">${PB.nextSteps.map(x=>`<li><b>${esc(x[0])}</b>${esc(x[1])}</li>`).join('')}</ol><h2 class="h2s">${BL.contactH}</h2><p>${BL.contactP.replace('{email}',`<a href="mailto:${esc(C().email)}">${esc(C().email)}</a>`)}</p><p><a class="btn p" href="#/meeting">${esc(PB.bookCta)}</a> <a class="btn" href="#/account">${esc(PB.viewAcct)}</a> <button type="button" class="btn" data-newbrief>${esc(PB.another)}</button></p></section>`};
 /* ---------- submit: the only status change a client may make is draft -> submitted ---------- */
 async function submitAcct(btn){errs=[];ferr=need();if(Object.keys(ferr).length){errs=[L.x.e.step];showErrs();return}
+if(all().length){busy=true;btn.disabled=true;for(const e of all())if(e.st==='failed')e.st='ready';await upAcct();busy=false;btn.disabled=false;if(all().some(e=>e.st!=='sent')){errs=[BF.some];errShow();return}}
 busy=true;btn.disabled=true;btn.textContent=PB.submitting;clearTimeout(sv.t);while(sv.flight)await new Promise(r=>setTimeout(r,100));
 const ans=toAnswers(),js=JSON.stringify(ans),fail=()=>{busy=false;errs=[PB.submitErr];rr(false);const e=$('#err');e&&e.scrollIntoView({block:'center'})};
 if(js.length>190000){busy=false;errs=[PB.big];rr(false);return}
@@ -223,6 +289,7 @@ else{tsReset();const why=res.reason==='offline'?L.offline:res.reason==='config'?
 if(d.act==='pdf'){try{await pdf(sent&&sent.ref)}catch(er){$('#amsg').textContent=BL.pdfErr}return}
 if(d.act==='copy'){try{await navigator.clipboard.writeText(sumText(sent&&sent.ref));$('#amsg').textContent=BL.copied}catch(er){$('#amsg').textContent=BL.copyErr}return}
 if(!$('#bp')&&!sent)return;
+if(d.fpick){pickFiles(d.fpick);return}if(d.frm){rmFile(d.frm);return}if(d.fretry!==undefined){retryFiles();return}
 if(d.svretry!==undefined){sv.tries=0;sv.pend=true;flush();return}if(d.newbrief!==undefined){startNew();return}if(d.acctretry!==undefined){acct=null;initAcct();return}
 if(d.goal){const b=B(),p=b.project,mine=!Object.keys(b.items).length||isAuto();p.intent=d.goal;
 if(mine){if(d.goal==='unsure'){b.items={};AUTO=null}else{const ps=pkgs(),i=ps[1]?1:0;ps[i]&&applyPkg(ps[i],i)}}
@@ -238,7 +305,7 @@ if(isAuto()&&AUTO.i!==i)applyPkg(p,i);else if(isAuto()){b.items={};AUTO=null}els
 G().save();keep(()=>zr('12'));const m=$('#gmsg');m&&(m.textContent=Object.keys(b.items).length?(isAuto()?BL.picked+' '+p.n:BL.pickedMine):BL.pickedEmpty)}return}
 if(d.resume!==undefined){banner=false;rr(false);return}
 if(d.retry!==undefined){sent=null;errs=[];rr();return}
-if(d.reset!==undefined){if(confirm(acct?L.pb.confirmClear:BL.confirmReset)){const b=B();for(const k of Object.keys(b))delete b[k];b.items={};if(acct)fillYou();G().save();sent=null;AUTO=null;ferr={};banner=false;errs=[];OPEN={};rr();G().upd()}return}
+if(d.reset!==undefined){if(confirm(acct?L.pb.confirmClear:BL.confirmReset)){const b=B();for(const k of Object.keys(b))delete b[k];b.items={};if(acct)fillYou();G().save();clearFiles();sent=null;AUTO=null;ferr={};banner=false;errs=[];OPEN={};rr();G().upd()}return}
 if(d.send!==undefined&&!busy){acct&&acct.role==='client'?submitAcct(x):send(x)}});
 const sync=e=>{const t=e.target;if(!$('#bp'))return;
 if(t.dataset&&t.dataset.dur){const v=durSync();if(e.type==='change'&&v){const n=parseL(v),f=document.querySelector('[data-dur="from"]'),to=document.querySelector('[data-dur="to"]');if(!n.none){f.value=n.from;to.value=n.to}}{const s=$('#sum');if(s)s.innerHTML=side();const q=$('#sumtxt');if(q)q.textContent=sumText('')}return}if(t.id==='bs'){const q=t.value.toLowerCase();setP('_q',q);document.querySelectorAll('[data-n]').forEach(b=>b.hidden=!!q&&!b.dataset.n.includes(q));return}

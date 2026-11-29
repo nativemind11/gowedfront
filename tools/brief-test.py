@@ -82,6 +82,21 @@ with sync_playwright() as p:
     # 6 reload: server copy comes back
     pg.reload(); pg.wait_for_selector('[data-goal="sell"]', timeout=4000); w()
     ok(pg.input_value('[data-p="project.goal"]') == 'We sell handmade rugs worldwide', 'after reload the saved brief is restored')
+    ok(pg.input_value('[data-dur="from"]') == '2' and pg.input_value('[data-dur="to"]') == '4' and pg.input_value('[data-dur="unit"]') == 'weeks', 'the saved time range comes back into its fields after reload (2, 4, weeks)')
+    # 6b an old saved draft ("10 days" from the old choices) still opens; a booby-trapped value is dropped by clean(), never shown or re-saved
+    good = ST['br']['answers']['project'].get('launch')
+    def reopen(val):
+        ST['br']['answers']['project']['launch'] = val; pg.evaluate("localStorage.removeItem('culmera.brief')"); pg.evaluate("Object.keys(localStorage).filter(k=>/brief|draft|sync/i.test(k)).forEach(k=>localStorage.removeItem(k))")
+        pg.reload(); pg.wait_for_selector('[data-goal="sell"]', timeout=4000); w(900)
+    reopen('10 days')
+    ok(pg.input_value('[data-dur="from"]') == '10' and pg.input_value('[data-dur="unit"]') == 'days', 'an old draft with launch "10 days" opens with 10 / days in the fields')
+    for bad in ['2 weeks\r\nBcc: evil@x.com', '<img src=x onerror=alert(1)>', 'x' * 80, 'ASAP']:
+        reopen(bad); n = len(calls); w(1600)
+        shown = pg.input_value('[data-dur="from"]') + pg.input_value('[data-dur="to"]')
+        ok(shown == '' and 'evil' not in pg.inner_text('#bp') and 'onerror' not in pg.inner_text('#bp'), 'a malformed launch (%r) is dropped: the range fields stay empty' % bad[:18])
+        sent_bad = [c for c in writes(n) if bad in json.dumps(c[2])]
+        ok(not sent_bad, 'and it is never written back to the database (%r)' % bad[:18])
+    reopen(good); ok(pg.input_value('[data-dur="from"]') == '2', 'back to the saved 2–4 weeks for the next checks')
     # 7 server failure -> clear message + retry
     ST['fail'] = True; pg.fill('[data-p="project.goal"]', 'We sell handmade rugs worldwide, now in 12 countries'); w(1800)
     ok('Not saved yet' in pg.inner_text('#svst'), 'failed save is shown honestly, not hidden')

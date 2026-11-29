@@ -77,7 +77,7 @@ def sb(route, req):
     return j(200, [])
 def sess(uid): return {'access_token': 'at', 'refresh_token': 'rt', 'expires_at': 4102444800, 'user': {'id': uid, 'email': 'x@x.test'}}
 FORBIDDEN = {'partner': ['/clients?', '/client_briefs', '/meetings', '/notes', '/invitations', '/data_requests', '/audit_log', '/director_', '/brief_messages', '/visitor_replies', '/briefs?'],
-             'director': ['/clients?', '/client_briefs', '/meetings?', '/notes', '/invitations', '/data_requests', '/audit_log', '/partner_clients', '/brief_messages', '/visitor_replies', '/briefs?']}
+             'director': ['/clients?', '/client_briefs', '/meetings?', '/notes', '/invitations', '/data_requests', '/audit_log', '/partner_clients', '/brief_messages', '/visitor_replies', '/briefs?', '/brief_files']}
 with sync_playwright() as p:
     b = p.chromium.launch(); ctx = b.new_context(viewport={'width': 1280, 'height': 900}, timezone_id='Europe/Berlin', locale='en-GB'); errs = []
     ctx.route(re.compile(r'https://[a-z0-9]+\.supabase\.co/.*'), sb)

@@ -481,3 +481,24 @@ form[data-form=ann] .btn.p{min-inline-size:9rem;margin-block-start:1.4rem;border
 .offer{margin-block-start:.9rem;max-inline-size:none}
 @media(max-width:1100px){.bl.one{grid-template-columns:minmax(0,1fr)}.bl.one .sum{grid-column:auto;position:static}}
 @media(max-width:560px){.durrow{grid-template-columns:1fr}}
+
+/* logo and pictures (phase 2) */
+.fup{border:1px solid var(--line,#ffffff22);border-radius:6px;padding:1.1rem 1.2rem;margin-block:1.4rem}
+.fup legend{padding-inline:.4rem;font-weight:600}
+.fup .drop{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;padding:.9rem;border:1px dashed var(--gold,#C9A96E);border-radius:6px;margin-block:.6rem}
+.fup .drop.over{background:#C9A96E22}
+.flist{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.5rem}
+.frow{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;padding:.4rem;border-radius:4px;background:#ffffff08}
+.frow img,.frow .fph{inline-size:56px;block-size:56px;object-fit:cover;border-radius:4px;background:#ffffff14;flex:none}
+.frow .fn{font-weight:600;min-inline-size:5rem}.frow .fs{flex:1;min-inline-size:6rem;font-size:.9rem}
+.frow .fs[data-st="failed"]{color:#ff9d8f}.frow .fs[data-st="sent"]{color:#9fd9a8}
+.bprev{margin-block-end:1.4rem}.bprev .pv{display:flex;gap:.7rem;align-items:center;padding:.9rem;border-radius:6px;background:#0B0E17;border:1px solid var(--pa,#C9A96E);border-inline-start-width:4px;overflow-wrap:anywhere}
+.bprev .pv img{max-inline-size:72px;max-block-size:48px;object-fit:contain}.bprev .pv b{font:600 1.15rem var(--serif);color:var(--pa,#C9A96E)}
+.bprev .sw{display:flex;gap:.4rem;margin:.6rem 0}.bprev .sw i{inline-size:28px;block-size:28px;border-radius:50%;border:1px solid #ffffff44}
+
+/* Phase 2: the Project Manager sees the logo and pictures of a brief */
+.flgrid{list-style:none;margin:1rem 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr));gap:1rem}
+.fli{min-inline-size:0}.flf{margin:0}
+.flf img{display:block;inline-size:100%;block-size:auto;max-block-size:14rem;object-fit:contain;background:var(--mid);border:1px solid var(--line2);border-radius:4px}
+.flf a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.flf figcaption{margin-block-start:.4rem;overflow-wrap:anywhere}

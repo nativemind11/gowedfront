@@ -868,7 +868,8 @@ window.I18N_PACK={
     "months": "mois"
    },
    "durNone": "Aucune durée fixe",
-   "offerLine": "Vous recevrez du chef de projet une offre écrite indiquant le prix et la durée."
+   "files": {"h": "Logo et images", "note": "Facultatif. Ajoutez votre logo et jusqu’à 6 images ou captures d’écran qui montrent ce que vous imaginez. JPG, PNG ou WebP, 5 Mo maximum chacune.", "priv": "Vos images ne sont vues que par notre équipe.", "shrink": "Les images sont réduites sur votre appareil avant l’envoi, et leurs données de localisation sont supprimées.", "logoAdd": "Ajouter le logo", "logoChange": "Changer le logo", "imgAdd": "Ajouter des images", "drop": "ou déposez les fichiers ici", "dropAria": "Déposez les fichiers ici", "logoL": "Logo", "imgL": "Image {n}", "remove": "Retirer", "removeAria": "Retirer {name}", "st": {"ready": "Prête", "up": "Envoi…", "sent": "Envoyée", "failed": "Non envoyée"}, "e": {"type": "Seules les images JPG, PNG ou WebP peuvent être ajoutées.", "size": "Cette image dépasse 5 Mo.", "decode": "Ce fichier n’a pas pu être lu comme une image.", "big": "Cette image reste trop lourde après réduction.", "max": "Vous pouvez ajouter jusqu’à 6 images.", "srv": "L’image n’a pas été acceptée. Essayez-en une autre.", "net": "Pas de connexion. Veuillez réessayer.", "limit": "La limite de 6 images est atteinte.", "locked": "Ce brief ne peut plus être modifié."}, "prevH": "Aperçu", "prevNote": "Une idée approximative de votre nom et de vos couleurs ensemble. Rien n’est envoyé depuis cet aperçu.", "prevName": "Votre entreprise", "prevColors": "Couleurs de votre logo", "doneH": "Vos images", "keep": "Veuillez garder cette page ouverte jusqu’à l’envoi de toutes les images.", "all": "Toutes les images ont été envoyées.", "some": "Certaines images n’ont pas été envoyées.", "retry": "Réessayer l’envoi", "noUp": "Votre brief est enregistré, mais les images n’ont pas pu être jointes cette fois. Merci de nous les envoyer par e-mail en indiquant votre numéro de référence.", "wait": "Enregistrement de votre brief d’abord…", "added": "{n} ajoutée(s)", "removed": "Retirée"},
+    "offerLine": "Vous recevrez du chef de projet une offre écrite indiquant le prix et la durée."
   },
   "pb": {
    "hintH": "Enregistrez votre brief automatiquement",
@@ -1376,7 +1377,7 @@ window.I18N_PACK={
     ]
    ]
   },
-  "tm": {
+  "tm": {"fl": {"h": "Logo et images", "none": "Aucune image n’a été envoyée avec ce brief.", "show": "Afficher les images", "hide": "Masquer les images", "load": "Chargement des images…", "err": "Les images n’ont pas pu être chargées. Veuillez réessayer.", "del": "Supprimer", "delAsk": "Supprimer définitivement cette image ? Cette action est irréversible.", "delErr": "L’image n’a pas pu être supprimée. Veuillez réessayer.", "logo": "Logo", "img": "Image", "note": "Les liens vers les images fonctionnent 5 minutes. Cliquez à nouveau sur Afficher les images pour de nouveaux liens.", "n": "{n} fichier(s)", "csv": "Fichiers des briefs (CSV)", "deleted": "L’image a été supprimée.", "yes": "Oui, supprimer"},
    "rp": {
     "tabPublic": "Briefs publics",
     "directorH": "Director",

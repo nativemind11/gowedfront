@@ -868,7 +868,8 @@ window.I18N_PACK={
     "months": "Monate"
    },
    "durNone": "Kein fester Zeitrahmen",
-   "offerLine": "Sie erhalten vom Projektmanager ein schriftliches Angebot mit Preis und Zeitplan."
+   "files": {"h": "Logo und Bilder", "note": "Optional. Fügen Sie Ihr Logo und bis zu 6 Bilder oder Screenshots hinzu, die zeigen, was Sie sich vorstellen. JPG, PNG oder WebP, je bis 5 MB.", "priv": "Ihre Bilder sehen nur wir als Team.", "shrink": "Bilder werden auf Ihrem Gerät verkleinert, bevor sie gesendet werden, und ihre Standortdaten werden entfernt.", "logoAdd": "Logo hinzufügen", "logoChange": "Logo ändern", "imgAdd": "Bilder hinzufügen", "drop": "oder Dateien hierher ziehen", "dropAria": "Dateien hier ablegen", "logoL": "Logo", "imgL": "Bild {n}", "remove": "Entfernen", "removeAria": "{name} entfernen", "st": {"ready": "Bereit", "up": "Wird gesendet…", "sent": "Gesendet", "failed": "Nicht gesendet"}, "e": {"type": "Es können nur JPG-, PNG- oder WebP-Bilder hinzugefügt werden.", "size": "Dieses Bild ist größer als 5 MB.", "decode": "Diese Datei konnte nicht als Bild gelesen werden.", "big": "Dieses Bild ist auch verkleinert noch zu groß.", "max": "Sie können bis zu 6 Bilder hinzufügen.", "srv": "Das Bild wurde nicht akzeptiert. Bitte versuchen Sie ein anderes.", "net": "Keine Verbindung. Bitte versuchen Sie es erneut.", "limit": "Das Limit von 6 Bildern ist erreicht.", "locked": "Dieser Brief kann nicht mehr geändert werden."}, "prevH": "Vorschau", "prevNote": "Ein grober Eindruck von Name und Farben zusammen. Aus dieser Vorschau wird nichts gesendet.", "prevName": "Ihr Unternehmen", "prevColors": "Farben aus Ihrem Logo", "doneH": "Ihre Bilder", "keep": "Bitte lassen Sie diese Seite geöffnet, bis alle Bilder gesendet sind.", "all": "Alle Bilder wurden gesendet.", "some": "Einige Bilder wurden nicht gesendet.", "retry": "Erneut senden", "noUp": "Ihr Briefing ist gespeichert, aber die Bilder konnten diesmal nicht angehängt werden. Bitte senden Sie sie uns per E-Mail und nennen Sie Ihre Referenznummer.", "wait": "Ihr Briefing wird zuerst gespeichert…", "added": "{n} hinzugefügt", "removed": "Entfernt"},
+    "offerLine": "Sie erhalten vom Projektmanager ein schriftliches Angebot mit Preis und Zeitplan."
   },
   "pb": {
    "hintH": "Briefing automatisch speichern",
@@ -1376,7 +1377,7 @@ window.I18N_PACK={
     ]
    ]
   },
-  "tm": {
+  "tm": {"fl": {"h": "Logo und Bilder", "none": "Mit diesem Briefing wurden keine Bilder gesendet.", "show": "Bilder anzeigen", "hide": "Bilder ausblenden", "load": "Bilder werden geladen…", "err": "Die Bilder konnten nicht geladen werden. Bitte versuchen Sie es erneut.", "del": "Löschen", "delAsk": "Dieses Bild endgültig löschen? Das kann nicht rückgängig gemacht werden.", "delErr": "Das Bild konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.", "logo": "Logo", "img": "Bild", "note": "Die Links zu den Bildern funktionieren 5 Minuten. Für neue Links erneut auf Bilder anzeigen klicken.", "n": "{n} Datei(en)", "csv": "Briefing-Dateien (CSV)", "deleted": "Das Bild wurde gelöscht.", "yes": "Ja, löschen"},
    "rp": {
     "tabPublic": "Öffentliche Briefings",
     "directorH": "Director",
