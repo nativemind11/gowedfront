@@ -100,9 +100,9 @@ window.I18N_PACK={
     "name": "Veuillez saisir votre nom complet.",
     "email": "Veuillez saisir une adresse e-mail professionnelle valide.",
     "company": "Veuillez saisir le nom de votre entreprise.",
-    "country": "Veuillez saisir votre pays.",
+    "country": "Veuillez saisir un pays valide ou laisser le champ vide.",
     "consent": "Veuillez cocher la case pour continuer.",
-    "step": "Veuillez compléter les informations signalées ci-dessous pour continuer."
+    "step": "Veuillez compléter les informations signalées ci-dessus pour continuer."
    },
    "sum": {
     "title": "Brief de projet CULMERA",
@@ -113,7 +113,7 @@ window.I18N_PACK={
     "phone": "Téléphone :",
     "start": "Point de départ :",
     "goal": "Objectif :",
-    "timing": "Préférence de calendrier :",
+    "timing": "Plage de durée :",
     "pref": "(une préférence, pas un engagement)",
     "types": "Types :",
     "none": "- Aucun choisi pour l’instant : un entretien de cadrage est recommandé",
@@ -444,7 +444,7 @@ window.I18N_PACK={
     "Connectez les outils que vous utilisez déjà."
    ]
   ],
-  "pref": "Une préférence, pas un engagement. Nous discutons de tout lors de l’entretien.",
+  "pref": "Ceci n’est qu’une préférence de votre part, pas un engagement. Le chef de projet fixe la durée réelle dans l’offre écrite.",
   "rnote": "Les exigences sectorielles sont examinées ensemble lors de l’entretien de cadrage.",
   "notSaved": "Votre brief n’a PAS été enregistré en ligne. Utilisez l’une des options ci-dessous pour ne pas le perdre.",
   "offline": "Nous n’avons pas pu joindre le serveur. Vérifiez votre connexion et réessayez, ou envoyez-nous votre brief par e-mail.",
@@ -637,11 +637,11 @@ window.I18N_PACK={
     "Résultat",
     "Projet",
     "Vous",
-    "Relecture"
+    "Envoi"
    ],
    "why": [
     "Nous commençons par là pour partir du résultat que vous voulez, et non de la technologie.",
-    "Cela nous aide à préparer les bonnes questions. Le calendrier est une préférence, pas un engagement.",
+    "Cela nous aide à préparer les bonnes questions. Tout ce qui figure ici est un point de départ, pas un engagement.",
     "Pour savoir à qui répondre. Les champs obligatoires sont signalés, tout le reste est facultatif.",
     "Vérifiez ce que vous envoyez. Rien n’est envoyé tant que vous n’appuyez pas sur le bouton."
    ],
@@ -695,7 +695,7 @@ window.I18N_PACK={
    "unsureP": "Vous n’avez rien de technique à choisir. Continuez pour indiquer votre nom, votre entreprise et quelques mots sur votre situation : nous en parlerons et recommanderons une direction.",
    "startH": "Points de départ suggérés",
    "startP": "Ajoutez-en un, ou choisissez des types précis ci-dessous. Vous pourrez tout affiner plus tard.",
-   "pick": "Choisir des types précis (facultatif)",
+   "pick": "Parcourir tous les types",
    "pickP": "Choisissez ceux dont vous savez déjà avoir besoin. Vous pouvez en combiner autant que vous voulez.",
    "pickNone": "Choisissez un point de départ, sélectionnez des types ci-dessous ou cochez « Je ne sais pas encore ».",
    "packUse": "Utiliser ce point de départ",
@@ -747,7 +747,7 @@ window.I18N_PACK={
    "goalLabel": "Que doit accomplir ce projet ?",
    "goalPh": "Quelques phrases suffisent",
    "goalMiss": "Dites-nous en une ou deux phrases ce que ce projet doit accomplir.",
-   "launch": "Dans quel délai en avez-vous besoin ?",
+   "launch": "Plage de durée (facultatif)",
    "adv": "Détails avancés (facultatif)",
    "advP": "Passez cette étape si vous préférez. Ces détails accélèrent l’entretien mais ne sont jamais obligatoires.",
    "perType": "Détails pour chaque type choisi",
@@ -774,8 +774,8 @@ window.I18N_PACK={
    "stake": "Nombre de parties prenantes",
    "name": "Nom complet",
    "email": "E-mail professionnel",
-   "company": "Entreprise",
-   "country": "Pays",
+   "company": "Entreprise (facultatif)",
+   "country": "Pays (facultatif)",
    "role": "Fonction (facultatif)",
    "phone": "Téléphone (facultatif)",
    "consent": "J’accepte que CULMERA utilise les informations saisies pour répondre à ma demande.",
@@ -789,8 +789,6 @@ window.I18N_PACK={
     "Objectif du projet",
     "Votre nom",
     "Une adresse e-mail professionnelle valide",
-    "Entreprise",
-    "Pays",
     "Consentement"
    ],
    "ok": "Tout ce qui est obligatoire est rempli. Les détails facultatifs que vous avez passés restent vides.",
@@ -844,7 +842,33 @@ window.I18N_PACK={
    "pdfErr": "Le PDF n’a pas pu être créé. Utilisez plutôt « Copier le brief sous forme de texte ».",
    "copied": "Copié.",
    "copyErr": "La copie a échoué. Sélectionnez le texte dans l’étape de relecture et copiez-le.",
-   "tsHint": "Veuillez effectuer la vérification ci-dessous, puis envoyer."
+   "tsHint": "Veuillez effectuer la vérification ci-dessous, puis envoyer.",
+   "picked": "Notre sélection pour vous :",
+   "pickedMine": "Votre sélection :",
+   "pickedNote": "Un bon point de départ pour cet objectif. Rien n’est définitif : modifiez la sélection ou ajoutez des détails ci-dessous.",
+   "pickedEmpty": "Aucun point de départ choisi pour l’instant. Modifiez la sélection ou parcourez tous les types.",
+   "change": "Modifier la sélection",
+   "goalEx": {
+    "sell": "Par exemple : « Vendre des tapis faits main à des clients dans toute l’Europe, avec paiement en ligne. »",
+    "showcase": "Par exemple : « Un site clair et crédible qui présente notre entreprise à de nouveaux clients. »",
+    "bookings": "Par exemple : « Permettre aux patients de réserver et de déplacer leurs rendez-vous en ligne. »",
+    "operate": "Par exemple : « Un seul système pour les prospects, les devis et le stock, à la place des tableurs. »",
+    "platform": "Par exemple : « Un portail réservé aux membres où les clients se connectent, déposent des fichiers et suivent l’avancement. »",
+    "ai": "Par exemple : « Un assistant qui répond aux questions courantes et transmet les demandes sérieuses à notre équipe. »",
+    "unsure": "Par exemple : « Nous dirigeons une petite entreprise de logistique et voulons passer nos documents en ligne, mais nous ne savons pas par où commencer. »",
+    "none": "Par exemple : « Un site où les clients nous trouvent et nous envoient une demande. »"
+   },
+   "successPh": "Par exemple : plus de commandes en ligne et moins d’appels",
+   "durFrom": "De",
+   "durTo": "À",
+   "durUnit": "Unité",
+   "durU": {
+    "days": "jours",
+    "weeks": "semaines",
+    "months": "mois"
+   },
+   "durNone": "Aucune durée fixe",
+   "offerLine": "Vous recevrez du chef de projet une offre écrite indiquant le prix et la durée."
   },
   "pb": {
    "hintH": "Enregistrez votre brief automatiquement",
@@ -1447,7 +1471,33 @@ window.I18N_PACK={
    "paused": "Votre accès est suspendu. Veuillez contacter info@culmera-solutions.com.",
    "loadErr": "Nous n’avons pas pu charger votre tableau de bord. Veuillez actualiser la page.",
    "cap": "Affichage des 1000 premiers enregistrements. Affinez la liste avec les filtres.",
-   "an": {"title": "Annonces", "lead": "Publiez un court avis. Chaque visiteur le voit en haut à droite jusqu’à sa fin et peut le fermer avec ×. Vous pouvez le supprimer à tout moment.", "newH": "Nouvelle annonce", "fTitle": "Titre", "fBody": "Message", "fDays": "Durée d’affichage (jours)", "publish": "Publier", "liveH": "En ligne", "pastH": "Terminées", "none": "Aucune annonce.", "live": "En ligne", "ended": "Terminée", "until": "Jusqu’au {date}", "del": "Supprimer", "askDel": "Supprimer cette annonce ? Elle disparaît du site immédiatement.", "yesDel": "Oui, supprimer", "no": "Annuler", "saved": "Publiée. Les visiteurs la voient maintenant.", "gone": "Supprimée.", "errEmpty": "Saisissez un titre et un message.", "errLong": "Le titre peut avoir 120 caractères et le message 600.", "errDays": "Choisissez de 1 à 365 jours.", "noTable": "Les annonces ne sont pas encore disponibles.", "close": "Fermer cette annonce", "region": "Annonces de l’entreprise"},
+   "an": {
+    "title": "Annonces",
+    "lead": "Publiez un court avis. Chaque visiteur le voit en haut à droite jusqu’à sa fin et peut le fermer avec ×. Vous pouvez le supprimer à tout moment.",
+    "newH": "Nouvelle annonce",
+    "fTitle": "Titre",
+    "fBody": "Message",
+    "fDays": "Durée d’affichage (jours)",
+    "publish": "Publier",
+    "liveH": "En ligne",
+    "pastH": "Terminées",
+    "none": "Aucune annonce.",
+    "live": "En ligne",
+    "ended": "Terminée",
+    "until": "Jusqu’au {date}",
+    "del": "Supprimer",
+    "askDel": "Supprimer cette annonce ? Elle disparaît du site immédiatement.",
+    "yesDel": "Oui, supprimer",
+    "no": "Annuler",
+    "saved": "Publiée. Les visiteurs la voient maintenant.",
+    "gone": "Supprimée.",
+    "errEmpty": "Saisissez un titre et un message.",
+    "errLong": "Le titre peut avoir 120 caractères et le message 600.",
+    "errDays": "Choisissez de 1 à 365 jours.",
+    "noTable": "Les annonces ne sont pas encore disponibles.",
+    "close": "Fermer cette annonce",
+    "region": "Annonces de l’entreprise"
+   },
    "tabs": {
     "announcements": "Annonces",
     "overview": "Vue d’ensemble",

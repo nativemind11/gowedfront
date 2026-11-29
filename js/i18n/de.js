@@ -100,9 +100,9 @@ window.I18N_PACK={
     "name": "Bitte geben Sie Ihren vollständigen Namen ein.",
     "email": "Bitte geben Sie eine gültige geschäftliche E-Mail-Adresse ein.",
     "company": "Bitte geben Sie Ihr Unternehmen ein.",
-    "country": "Bitte geben Sie Ihr Land ein.",
+    "country": "Bitte geben Sie ein gültiges Land ein oder lassen Sie das Feld leer.",
     "consent": "Bitte aktivieren Sie das Kontrollkästchen, um fortzufahren.",
-    "step": "Bitte vervollständigen Sie die unten markierten Angaben, um fortzufahren."
+    "step": "Bitte vervollständigen Sie die oben markierten Angaben, um fortzufahren."
    },
    "sum": {
     "title": "CULMERA-Projektbriefing",
@@ -113,7 +113,7 @@ window.I18N_PACK={
     "phone": "Telefon:",
     "start": "Ausgangslage:",
     "goal": "Ziel:",
-    "timing": "Zeitliche Präferenz:",
+    "timing": "Zeitrahmen:",
     "pref": "(eine Präferenz, keine Verpflichtung)",
     "types": "Typen:",
     "none": "- Noch nichts ausgewählt: ein Erstgespräch wird empfohlen",
@@ -444,7 +444,7 @@ window.I18N_PACK={
     "Verbinden Sie die Tools, die Sie bereits nutzen."
    ]
   ],
-  "pref": "Eine Präferenz, keine Verpflichtung. Alles besprechen wir im Gespräch.",
+  "pref": "Das ist nur Ihre Präferenz, keine Verpflichtung. Den tatsächlichen Zeitplan legt der Projektmanager im schriftlichen Angebot fest.",
   "rnote": "Branchenanforderungen werden gemeinsam im Erstgespräch geprüft.",
   "notSaved": "Ihr Briefing wurde NICHT online gespeichert. Nutzen Sie eine der Optionen unten, damit es nicht verloren geht.",
   "offline": "Wir konnten den Server nicht erreichen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut, oder senden Sie uns Ihr Briefing per E-Mail.",
@@ -637,11 +637,11 @@ window.I18N_PACK={
     "Ergebnis",
     "Projekt",
     "Sie",
-    "Prüfung"
+    "Senden"
    ],
    "why": [
     "Wir fragen das zuerst, damit wir vom gewünschten Ergebnis ausgehen und nicht von der Technik.",
-    "Das hilft uns, die richtigen Fragen vorzubereiten. Der Zeitplan ist eine Präferenz, keine Verpflichtung.",
+    "Das hilft uns, die richtigen Fragen vorzubereiten. Alles hier ist ein Ausgangspunkt, keine Verpflichtung.",
     "Damit wir wissen, wem wir antworten. Pflichtfelder sind markiert, alles andere ist optional.",
     "Prüfen Sie, was Sie senden. Es wird nichts gesendet, bevor Sie den Button drücken."
    ],
@@ -695,7 +695,7 @@ window.I18N_PACK={
    "unsureP": "Sie müssen nichts Technisches auswählen. Fahren Sie fort und nennen Sie Ihren Namen, Ihr Unternehmen und ein paar Worte zu Ihrer Situation. Wir besprechen sie und empfehlen eine Richtung.",
    "startH": "Vorgeschlagene Ausgangspunkte",
    "startP": "Fügen Sie einen hinzu oder wählen Sie unten bestimmte Typen. Alles lässt sich später verfeinern.",
-   "pick": "Bestimmte Typen wählen (optional)",
+   "pick": "Alle Typen durchsuchen",
    "pickP": "Wählen Sie die, von denen Sie schon wissen, dass Sie sie brauchen. Sie können beliebig viele kombinieren.",
    "pickNone": "Wählen Sie einen Ausgangspunkt, wählen Sie unten Typen aus oder markieren Sie „Noch unsicher“.",
    "packUse": "Diesen Ausgangspunkt verwenden",
@@ -747,7 +747,7 @@ window.I18N_PACK={
    "goalLabel": "Was soll dieses Projekt erreichen?",
    "goalPh": "Ein paar Sätze genügen",
    "goalMiss": "Sagen Sie uns in ein bis zwei Sätzen, was dieses Projekt erreichen soll.",
-   "launch": "Wie bald brauchen Sie es?",
+   "launch": "Zeitrahmen (optional)",
    "adv": "Erweiterte Angaben (optional)",
    "advP": "Überspringen Sie das, wenn Sie möchten. Diese Angaben beschleunigen das Gespräch, sind aber nie erforderlich.",
    "perType": "Angaben zu jedem gewählten Typ",
@@ -774,8 +774,8 @@ window.I18N_PACK={
    "stake": "Anzahl der Stakeholder",
    "name": "Vollständiger Name",
    "email": "Geschäftliche E-Mail",
-   "company": "Unternehmen",
-   "country": "Land",
+   "company": "Unternehmen (optional)",
+   "country": "Land (optional)",
    "role": "Rolle (optional)",
    "phone": "Telefon (optional)",
    "consent": "Ich bin damit einverstanden, dass CULMERA meine Angaben verwendet, um auf meine Anfrage zu antworten.",
@@ -789,8 +789,6 @@ window.I18N_PACK={
     "Projektziel",
     "Ihr Name",
     "Eine gültige geschäftliche E-Mail",
-    "Unternehmen",
-    "Land",
     "Einwilligung"
    ],
    "ok": "Alle Pflichtangaben sind ausgefüllt. Übersprungene optionale Angaben bleiben leer.",
@@ -844,7 +842,33 @@ window.I18N_PACK={
    "pdfErr": "Das PDF konnte nicht erstellt werden. Nutzen Sie stattdessen „Briefing als Text kopieren“.",
    "copied": "Kopiert.",
    "copyErr": "Kopieren fehlgeschlagen. Markieren Sie den Text im Prüfschritt und kopieren Sie ihn.",
-   "tsHint": "Bitte schließen Sie die Prüfung unten ab und senden Sie dann."
+   "tsHint": "Bitte schließen Sie die Prüfung unten ab und senden Sie dann.",
+   "picked": "Unsere Auswahl für Sie:",
+   "pickedMine": "Ihre Auswahl:",
+   "pickedNote": "Ein sinnvoller Ausgangspunkt für dieses Ziel. Nichts ist endgültig: Ändern Sie die Auswahl oder ergänzen Sie unten Details.",
+   "pickedEmpty": "Noch kein Ausgangspunkt gewählt. Ändern Sie die Auswahl oder durchsuchen Sie alle Typen.",
+   "change": "Auswahl ändern",
+   "goalEx": {
+    "sell": "Zum Beispiel: „Handgefertigte Teppiche an Kunden in ganz Europa verkaufen, mit Online-Zahlung.“",
+    "showcase": "Zum Beispiel: „Eine klare, glaubwürdige Website, die unser Unternehmen neuen Kunden vorstellt.“",
+    "bookings": "Zum Beispiel: „Patienten sollen Termine online buchen und verschieben können.“",
+    "operate": "Zum Beispiel: „Ein System für Anfragen, Angebote und Lagerbestand statt vieler Tabellen.“",
+    "platform": "Zum Beispiel: „Ein Mitgliederportal, in dem Kunden sich anmelden, Dateien hochladen und den Fortschritt verfolgen.“",
+    "ai": "Zum Beispiel: „Ein Assistent, der häufige Fragen beantwortet und ernsthafte Anfragen an unser Team weiterleitet.“",
+    "unsure": "Zum Beispiel: „Wir führen ein kleines Logistikunternehmen und möchten unsere Unterlagen digitalisieren, wissen aber nicht, wo wir anfangen sollen.“",
+    "none": "Zum Beispiel: „Eine Website, auf der Kunden uns finden und eine Anfrage senden können.“"
+   },
+   "successPh": "Zum Beispiel: mehr Online-Bestellungen und weniger Anrufe",
+   "durFrom": "Von",
+   "durTo": "Bis",
+   "durUnit": "Einheit",
+   "durU": {
+    "days": "Tage",
+    "weeks": "Wochen",
+    "months": "Monate"
+   },
+   "durNone": "Kein fester Zeitrahmen",
+   "offerLine": "Sie erhalten vom Projektmanager ein schriftliches Angebot mit Preis und Zeitplan."
   },
   "pb": {
    "hintH": "Briefing automatisch speichern",
@@ -1447,7 +1471,33 @@ window.I18N_PACK={
    "paused": "Ihr Zugang ist pausiert. Bitte wenden Sie sich an info@culmera-solutions.com.",
    "loadErr": "Wir konnten Ihr Dashboard nicht laden. Bitte aktualisieren Sie die Seite.",
    "cap": "Die ersten 1000 Datensätze werden angezeigt. Grenzen Sie die Liste mit den Filtern ein.",
-   "an": {"title": "Mitteilungen", "lead": "Veröffentlichen Sie einen kurzen Hinweis. Jeder Besucher sieht ihn oben rechts, bis er endet, und kann ihn mit × schließen. Sie können ihn jederzeit löschen.", "newH": "Neue Mitteilung", "fTitle": "Titel", "fBody": "Text", "fDays": "Anzeigedauer (Tage)", "publish": "Veröffentlichen", "liveH": "Jetzt sichtbar", "pastH": "Beendet", "none": "Keine Mitteilungen.", "live": "Sichtbar", "ended": "Beendet", "until": "Bis {date}", "del": "Löschen", "askDel": "Diese Mitteilung löschen? Sie verschwindet sofort von der Website.", "yesDel": "Ja, löschen", "no": "Abbrechen", "saved": "Veröffentlicht. Besucher sehen sie jetzt.", "gone": "Gelöscht.", "errEmpty": "Bitte Titel und Text eingeben.", "errLong": "Der Titel darf 120 Zeichen haben, der Text 600.", "errDays": "Wählen Sie 1 bis 365 Tage.", "noTable": "Mitteilungen sind noch nicht verfügbar.", "close": "Diese Mitteilung schließen", "region": "Mitteilungen des Unternehmens"},
+   "an": {
+    "title": "Mitteilungen",
+    "lead": "Veröffentlichen Sie einen kurzen Hinweis. Jeder Besucher sieht ihn oben rechts, bis er endet, und kann ihn mit × schließen. Sie können ihn jederzeit löschen.",
+    "newH": "Neue Mitteilung",
+    "fTitle": "Titel",
+    "fBody": "Text",
+    "fDays": "Anzeigedauer (Tage)",
+    "publish": "Veröffentlichen",
+    "liveH": "Jetzt sichtbar",
+    "pastH": "Beendet",
+    "none": "Keine Mitteilungen.",
+    "live": "Sichtbar",
+    "ended": "Beendet",
+    "until": "Bis {date}",
+    "del": "Löschen",
+    "askDel": "Diese Mitteilung löschen? Sie verschwindet sofort von der Website.",
+    "yesDel": "Ja, löschen",
+    "no": "Abbrechen",
+    "saved": "Veröffentlicht. Besucher sehen sie jetzt.",
+    "gone": "Gelöscht.",
+    "errEmpty": "Bitte Titel und Text eingeben.",
+    "errLong": "Der Titel darf 120 Zeichen haben, der Text 600.",
+    "errDays": "Wählen Sie 1 bis 365 Tage.",
+    "noTable": "Mitteilungen sind noch nicht verfügbar.",
+    "close": "Diese Mitteilung schließen",
+    "region": "Mitteilungen des Unternehmens"
+   },
    "tabs": {
     "announcements": "Mitteilungen",
     "overview": "Übersicht",

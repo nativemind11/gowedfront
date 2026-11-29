@@ -467,3 +467,17 @@ form[data-form=ann] .btn.p{min-inline-size:9rem;margin-block-start:1.4rem;border
 .ann h2{font:600 1.3rem/1.3 var(--serif);color:var(--gold);margin:0 0 .5rem}
 .ann p{font-size:.98rem;line-height:1.65;color:#f1ece1}
 [dir=rtl] .ann{padding:1.15rem 1.3rem 1.15rem 2.8rem}
+
+/* one-page brief (phase 1) */
+.bl.one{grid-template-columns:minmax(0,1fr) 320px}
+.bs{margin-block-end:3.2rem}
+.bsh{display:flex;gap:.8rem;align-items:baseline;font-size:clamp(1.5rem,2.4vw,2.1rem);margin-block:0 .6rem;outline:0}
+.bsh i{font:400 1.1rem var(--serif);font-style:normal;color:var(--gold);min-inline-size:1.2rem}
+.pickd{margin-block:1.2rem}.pickd h4{margin-block:0 .4rem}.pickd ul{margin:.4rem 0 .8rem;padding-inline-start:1.1rem;display:grid;gap:.2rem;font-size:.92rem}
+.ex{margin-block:-.4rem 1.2rem;color:var(--steel)}
+.dur{margin-block:1.4rem}.dur>.note{margin-block:0 1rem}
+.durrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1rem}
+.dur .chk{display:flex;gap:.7rem;align-items:center;margin-block-start:.4rem}.dur .chk input{inline-size:auto}
+.offer{margin-block-start:.9rem;max-inline-size:none}
+@media(max-width:1100px){.bl.one{grid-template-columns:minmax(0,1fr)}.bl.one .sum{grid-column:auto;position:static}}
+@media(max-width:560px){.durrow{grid-template-columns:1fr}}
