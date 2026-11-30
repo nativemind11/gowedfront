@@ -820,7 +820,7 @@ window.I18N_PACK={
    "newBrief": "Neues Briefing starten",
    "pdfHint": "Um ein PDF zu behalten, wählen Sie im Druckfenster „Als PDF speichern“.",
    "pdfHintFail": "Hängen Sie das PDF an Ihre E-Mail an. Wählen Sie im Druckfenster „Als PDF speichern“.",
-   "pdfErr": "Das PDF konnte nicht erstellt werden. Nutzen Sie stattdessen „Briefing als Text kopieren“.",
+   "pdfErr": "Das PDF konnte nicht erstellt werden. Nutzen Sie stattdessen „Senden Sie uns Ihr Briefing per E-Mail“.",
    "copied": "Kopiert.",
    "copyErr": "Kopieren fehlgeschlagen. Markieren Sie den Text im Prüfschritt und kopieren Sie ihn.",
    "tsHint": "Bitte schließen Sie die Prüfung unten ab und senden Sie dann.",

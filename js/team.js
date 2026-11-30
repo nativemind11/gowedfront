@@ -182,7 +182,7 @@ if(canManage()){h+=b.status==='draft'?`<p class="note">${esc(T.draftNote)}</p>`:
 h+=`</div><div><h2>${esc(T.callsH)}</h2>`+(ml.length?ml.map(m=>meetCard(m)).join(''):`<p>${esc(T.callNone)}</p>`)+`</div></div>`;
 if(isF())h+=projBlock(id,c);
 if(isF()&&b&&b.status!=='draft')h+=convBlock(b);
-if(b)h+=`<h2 class="h2s">${esc(T.answersH)}</h2><div class="tm-box" id="tmans">${dt&&dt.answers!==undefined?answers(dt.answers,b):`<p class="note">${esc(T.answersLoad)}</p>`}</div>`;
+if(b)h+=`<h2 class="h2s">${esc(T.answersH)}</h2>${docBar(b.ref,'client')}<div class="tm-box" id="tmans">${dt&&dt.answers!==undefined?answers(dt.answers,b):`<p class="note">${esc(T.answersLoad)}</p>`}</div>`;
 if(isF()&&b)h+=clientFiles(bl,b);
 if(isF())h+=`<h2 class="h2s">${esc(T.notesH)}</h2><p class="note">${esc(T.notesHint)}</p><form class="cform tmform" novalidate data-form="note" data-id="${esc(id)}"><label>${esc(T.noteLabel)}<textarea id="nb" rows="3" maxlength="4000"></textarea></label><p><button class="btn p" type="submit">${esc(T.noteAdd)}</button></p></form><div id="tmnotes">${dt&&dt.notes?notes(dt.notes):''}</div>`;
 return h}
@@ -236,13 +236,18 @@ return `<details class="tm-cf"><summary>${esc(cf?T.rp.updateCall:T.rp.confirmCal
 function publicList(){const P=(D.ex&&D.ex.pub)||[];if(!P.length)return `<p>${esc(T.rp.pubNone)}</p>`;
 return `<div class="tw"><table class="tm"><caption class="sr">${esc(T.rp.tabPublic)}</caption><thead><tr><th scope="col">${esc(T.rp.colRef)}</th><th scope="col">${esc(T.colName)}</th><th scope="col">${esc(T.rp.colCompany)}</th><th scope="col">${esc(T.rp.colReplies)}</th><th scope="col">${esc(T.colWhen)}</th><th scope="col"><span class="sr">${esc(T.colAction)}</span></th></tr></thead><tbody>${P.slice(0,S.lim).map(b=>`<tr><th scope="row" dir="ltr">${esc(b.ref)}</th><td>${esc(b.name)}</td><td>${esc(b.company)}</td><td>${(D.vm.get(b.ref)||[]).length}</td><td>${esc(when(b.created_at,undefined,true))}</td><td><button class="btn" type="button" data-tm="openp" data-id="${esc(b.ref)}">${esc(T.open)}</button></td></tr>`).join('')}</tbody></table></div>${P.length>S.lim?`<p><button class="btn" type="button" data-tm="more">${esc(T.more)} (${P.length-S.lim})</button></p>`:''}`}
 function publicTab(){if(!isF())return '';if(!D.ex||!D.ex.pub)return `<p role="alert">${esc(T.rp.pubErr)}</p>`;return `<p class="note">${esc(T.rp.pubLead)}</p><div id="tmlist">${publicList()}</div>${exportBar(['files','offers'])}`}
+/* Founder only: the brief as the same PDF / text the client gets (js/brief.js CulmeraBriefDoc). Partner and Director never get these buttons. */
+const docBar=(ref,kind)=>isF()&&window.CulmeraBriefDoc?`<p class="tm-docbar"><button class="btn" type="button" data-tm="bpdf" data-v="${kind}" data-ref="${esc(ref)}">${esc(L.brief.pdf)}</button> <button class="btn" type="button" data-tm="btxt" data-v="${kind}" data-ref="${esc(ref)}">${esc(L.brief.copy)}</button></p>`:'';
+function docModel(kind,ref){const BD=window.CulmeraBriefDoc;if(!isF()||!BD)return null;
+if(kind==='pub'){const r=((D.ex&&D.ex.pub)||[]).find(x=>x.ref===ref);return r?BD.fromPayload(r.payload,r):null}
+const b=D.briefs.find(x=>x.ref===ref),an=S.det&&S.det.answers;if(!b||!an||typeof an!=='object')return null;const pr=D.pm.get(b.client_id)||{},cl=(D.clients||[]).find(x=>x.profile_id===b.client_id)||{};return BD.fromAnswers(an,{name:nm(pr),email:pr.email,company:cl.company,country:cl.country,phone:cl.phone})}
 function pubView(ref){const back=`<p><button class="btn" type="button" data-tm="back">${esc(T.back)}</button></p>`,b=((D.ex&&D.ex.pub)||[]).find(x=>x.ref===ref);if(!b)return `<p>${esc(T.none)}</p>`+back;
 const p=b.payload&&typeof b.payload==='object'?b.payload:{},pr=p.project&&typeof p.project==='object'?p.project:{};
 const kv=o=>Object.entries(o||{}).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>`<dt>${esc(lab(k))}</dt><dd class="tm-pre">${esc(val(v))}</dd>`).join('');
 const items=(Array.isArray(p.items)?p.items:[]).filter(i=>i&&typeof i==='object').map(i=>{const t=G().S[i.slug],o={...i};delete o.slug;return `<div class="tm-item"><h3>${esc(t?t.name:String(i.slug||''))}</h3><dl class="tm-dl">${kv(o)}</dl></div>`}).join('');
 const rl=D.vm.get(b.ref)||[];
 return back+`<h2 class="h2s" id="tmh" tabindex="-1">${esc(b.name)} <span class="note" dir="ltr">${esc(b.ref)}</span></h2><div class="acct"><div><h2>${esc(T.infoH)}</h2><dl class="tm-dl"><dt>${esc(T.email)}</dt><dd dir="ltr"><a href="mailto:${esc(b.email)}">${esc(b.email)}</a></dd><dt>${esc(T.company)}</dt><dd>${esc(b.company||'—')}</dd><dt>${esc(T.country)}</dt><dd>${esc(b.country||'—')}</dd><dt>${esc(T.phone)}</dt><dd dir="ltr">${esc(p.phone||'—')}</dd><dt>${esc(T.rp.roleL)}</dt><dd>${esc(p.role||'—')}</dd><dt>${esc(T.rp.tzL)}</dt><dd dir="ltr">${esc(b.timezone||'—')}</dd><dt>${esc(T.lang)}</dt><dd>${esc(p.locale||'—')}</dd><dt>${esc(T.joined)}</dt><dd>${esc(when(b.created_at,undefined,true))}</dd></dl></div></div>`
-+`<h2 class="h2s">${esc(T.answersH)}</h2><div class="tm-box"><dl class="tm-dl">${kv(pr)}</dl>${items?`<h3>${esc(T.ans.packs)}</h3>${items}`:''}</div>`
++`<h2 class="h2s">${esc(T.answersH)}</h2>${docBar(b.ref,'pub')}<div class="tm-box"><dl class="tm-dl">${kv(pr)}</dl>${items?`<h3>${esc(T.ans.packs)}</h3>${items}`:''}</div>`
 +`<h2 class="h2s">${esc(T.fl.h)}</h2><div class="tm-box" data-flbox="${esc(b.ref)}">${fBox(b.ref)}</div>`
 +`<h2 class="h2s">${esc(T.rp.repliesH)}</h2>`+(D.ex.vis?`<div class="cvl">${rl.length?window.CulmeraChat.list(rl.map(v=>({...v,sender:'founder',kind:'reply'})),tz(),m=>msgLine(m,b.ref)):`<p class="note">${esc(T.rp.convNone)}</p>`}</div>`+replyForm(b.ref,b.ref,'vreply')+offerSection(b,true):`<p role="alert">${esc(T.rp.msgsErr)}</p>`)}
 /* answers are untrusted text: everything is escaped, nothing is rendered as HTML */
@@ -448,6 +453,7 @@ else if(a==='back'){S.open=null;S.ask=null;say('');paintBody()}
 else if(a==='more'){S.lim+=100;paintList()}
 else if(a==='moreaud'){S.audLim=Math.min(CAP,S.audLim+200);S.aud=null;paintBody();loadAudit()}
 else if(a==='copy')copy(v);
+else if((a==='bpdf'||a==='btxt')&&isF()){const m=docModel(v,el.dataset.ref);if(!m)return say(T.answersLoad);try{if(a==='bpdf')window.CulmeraBriefDoc.pdf(el.dataset.ref,m);else await copy(window.CulmeraBriefDoc.text(el.dataset.ref,m))}catch(er){say(T.err.generic)}}
 else if(a==='copylink')copy(linkFor());
 else if(a==='csv'&&isF())csv(v);
 else if(a==='mset'&&canManage())await lock(async()=>{const r=await mut('meetings?id=eq.'+enc(id),{status:v});if(!r.ok)return say(T.err.generic);if(!r.n)return stale();const m=D.meetings.find(x=>x.id===id);if(m)m.status=v;say(T.saved,true);paint()});

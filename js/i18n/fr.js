@@ -820,7 +820,7 @@ window.I18N_PACK={
    "newBrief": "Démarrer un nouveau brief",
    "pdfHint": "Pour conserver un PDF, choisissez « Enregistrer en PDF » dans la fenêtre d’impression.",
    "pdfHintFail": "Joignez le PDF à votre e-mail. Dans la fenêtre d’impression, choisissez « Enregistrer en PDF ».",
-   "pdfErr": "Le PDF n’a pas pu être créé. Utilisez plutôt « Copier le brief sous forme de texte ».",
+   "pdfErr": "Le PDF n’a pas pu être créé. Utilisez plutôt « Envoyez-nous votre brief par e-mail ».",
    "copied": "Copié.",
    "copyErr": "La copie a échoué. Sélectionnez le texte dans l’étape de relecture et copiez-le.",
    "tsHint": "Veuillez effectuer la vérification ci-dessous, puis envoyer.",
