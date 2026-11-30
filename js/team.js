@@ -201,20 +201,20 @@ ${canManage()&&act?`<p>${m.status==='invited'?``:`<button class="btn p" type="bu
 const teamsLine=u=>typeof u==='string'&&HTTPS.test(u)?`<p><b>${esc(T.rp.teamsLink)}:</b> <a href="${esc(u)}" target="_blank" rel="noopener noreferrer" dir="ltr">${esc(u)}</a></p>`:'';
 const mailPill=st=>st?pill(st==='sent'?'won':st==='failed'?'lost':'requested',T.rp.mail[st]||st):'';
 const canResend=m=>m.email_status==='failed'||m.email_status==='skipped'||(m.email_status==='sending'&&Date.now()-new Date(m.email_at).getTime()>5*60*1000);
-function msgLine(m,ref){const mine=m.sender==='founder',mt=m.meeting_id?D.meetings.find(x=>x.id===m.meeting_id):null;
-return `<div class="cvm${mine?' me':''}"><div class="cvh"><b>${esc(mine?T.rp.you:T.rp.client)}</b><span class="note">${esc(when(m.created_at,tz(),false))}</span></div>`
-+(m.kind==='meeting_confirmed'?`<p>${pill('confirmed',T.rp.confirmedH)}${mt?` <span class="note">${esc(fill(T.rp.callAt,{t:when(mt.starts_at,tz())}))}</span>`:''}</p>`:(m.kind==='meeting_invited'?`<p>${pill('invited',T.rp.invitedH)}${mt?` <span class="note">${esc(fill(T.rp.callAt,{t:when(mt.starts_at,tz())}))}</span> ${mpill(mt.status)}`:''}</p>`:''))
-+(m.body?`<p class="cvb">${esc(m.body)}</p>`:'')+(m.price_text?`<p><b>${esc(T.rp.priceL)}:</b> ${esc(m.price_text)}</p>`:'')
-+(mine?`<p class="note">${mailPill(m.email_status)}${canResend(m)?` <button class="btn" type="button" data-tm="resend" data-id="${esc(m.id)}" data-ref="${esc(ref)}">${esc(T.rp.resend)}</button>`:''}</p>`:'')+`</div>`}
+function msgLine(m,ref,who){const CC=window.CulmeraChat,mine=m.sender==='founder',mt=m.meeting_id?D.meetings.find(x=>x.id===m.meeting_id):null,nm=mine?((S.me&&S.me.full_name)||T.rp.you):(who||T.rp.client);
+const meet=m.kind==='meeting_confirmed'||m.kind==='meeting_invited'?`<div class="cvmeet"><p class="cvmt">${m.kind==='meeting_confirmed'?pill('confirmed',T.rp.confirmedH):pill('invited',T.rp.invitedH)}${mt&&m.kind==='meeting_invited'?' '+mpill(mt.status):''}</p>${mt?`<p class="cvmr">${esc(fill(T.rp.callAt,{t:CC.stamp(mt.starts_at,tz())}))} <span class="note" dir="ltr">(${esc(tz())})</span></p><p class="cvmr">${esc(T.studioTime)}: ${esc(CC.stamp(mt.starts_at,studio()))} <span class="note" dir="ltr">(${esc(zl(mt.starts_at))})</span></p>${mt.teams_url?teamsLine(mt.teams_url):(D.tu&&D.tu.get(mt.id)?teamsLine(D.tu.get(mt.id)):'')}`:''}</div>`:'';
+return `<div class="cvm${mine?' me':''}">${CC.avatar(nm,mine)}<div class="cvbub"><div class="cvh"><b>${esc(mine?T.rp.you:T.rp.client)}</b><span class="note">${esc(CC.stamp(m.created_at,tz()))}</span></div>`
++meet+(m.body?`<p class="cvb" dir="auto">${esc(m.body)}</p>`:'')+(m.price_text?CC.price(T.rp.priceL,m.price_text):'')
++(mine&&m.email_status?`<p class="cvmail" data-st="${esc(m.email_status)}"><i aria-hidden="true"></i><span>${esc(T.rp.mail[m.email_status]||m.email_status)}</span>${canResend(m)?` <button class="cvres" type="button" data-tm="resend" data-id="${esc(m.id)}" data-ref="${esc(ref)}">${esc(T.rp.resend)}</button>`:''}</p>`:'')+`</div></div>`}
 function replyForm(id,ref,k){const vis=k==='vreply';
 return `<form class="cform tmform" novalidate data-form="${k}" data-id="${esc(id)}" data-ref="${esc(ref)}"><h3>${esc(vis?T.rp.replyVisH:T.rp.replyH)}</h3>${vis?`<p class="note">${esc(T.rp.visNote)}</p>`:''}
 <label>${esc(T.rp.msgL)}<textarea name="rb" rows="5" maxlength="4000"></textarea></label>
 <label>${esc(T.rp.priceOpt)}<input name="rp" maxlength="120" autocomplete="off" placeholder="${esc(T.rp.pricePh)}"></label>
 <p><button class="btn p" type="submit">${esc(T.rp.send)}</button></p></form>`}
 function convBlock(b){const ok=D.ex&&D.ex.msgs,list=ok?(D.mm.get(b.id)||[]):[];
-let h=`<h2 class="h2s">${esc(T.rp.convH)}</h2><p class="note">${esc(T.rp.convLead)}</p>`;
+let h=`<h2 class="h2s">${esc(T.rp.convH)}</h2><p class="cvinfo" role="note">${esc(T.rp.convLead)}</p>`;
 if(!ok)return h+`<p role="alert">${esc(T.rp.msgsErr)}</p>`;
-return h+`<div class="cvl" id="tmconv">${list.length?list.map(m=>msgLine(m,b.ref)).join(''):`<p class="note">${esc(T.rp.convNone)}</p>`}</div>`+replyForm(b.client_id,b.ref,'reply')+offerSection(b,false)+inviteForm(b)}
+return h+`<div class="cvl" id="tmconv">${list.length?window.CulmeraChat.list(list,tz(),m=>msgLine(m,b.ref,nm(D.pm.get(b.client_id)))):`<p class="note">${esc(T.rp.convNone)}</p>`}</div>`+replyForm(b.client_id,b.ref,'reply')+offerSection(b,false)+inviteForm(b)}
 /* The Project Manager invites an ACCOUNT client to a call: time, length, https link, optional note. He types the time in his own time zone;
    the client sees it in his. One open invitation per brief: a new one replaces it; a confirmed call has to be cancelled or finished first. */
 function inviteForm(b){const open=D.meetings.find(m=>m.brief_id===b.id&&(m.status==='invited'||m.status==='confirmed'));
@@ -244,7 +244,7 @@ const rl=D.vm.get(b.ref)||[];
 return back+`<h2 class="h2s" id="tmh" tabindex="-1">${esc(b.name)} <span class="note" dir="ltr">${esc(b.ref)}</span></h2><div class="acct"><div><h2>${esc(T.infoH)}</h2><dl class="tm-dl"><dt>${esc(T.email)}</dt><dd dir="ltr"><a href="mailto:${esc(b.email)}">${esc(b.email)}</a></dd><dt>${esc(T.company)}</dt><dd>${esc(b.company||'—')}</dd><dt>${esc(T.country)}</dt><dd>${esc(b.country||'—')}</dd><dt>${esc(T.phone)}</dt><dd dir="ltr">${esc(p.phone||'—')}</dd><dt>${esc(T.rp.roleL)}</dt><dd>${esc(p.role||'—')}</dd><dt>${esc(T.rp.tzL)}</dt><dd dir="ltr">${esc(b.timezone||'—')}</dd><dt>${esc(T.lang)}</dt><dd>${esc(p.locale||'—')}</dd><dt>${esc(T.joined)}</dt><dd>${esc(when(b.created_at,undefined,true))}</dd></dl></div></div>`
 +`<h2 class="h2s">${esc(T.answersH)}</h2><div class="tm-box"><dl class="tm-dl">${kv(pr)}</dl>${items?`<h3>${esc(T.ans.packs)}</h3>${items}`:''}</div>`
 +`<h2 class="h2s">${esc(T.fl.h)}</h2><div class="tm-box" data-flbox="${esc(b.ref)}">${fBox(b.ref)}</div>`
-+`<h2 class="h2s">${esc(T.rp.repliesH)}</h2>`+(D.ex.vis?`<div class="cvl">${rl.length?rl.map(v=>msgLine({...v,sender:'founder',kind:'reply'},b.ref)).join(''):`<p class="note">${esc(T.rp.convNone)}</p>`}</div>`+replyForm(b.ref,b.ref,'vreply')+offerSection(b,true):`<p role="alert">${esc(T.rp.msgsErr)}</p>`)}
++`<h2 class="h2s">${esc(T.rp.repliesH)}</h2>`+(D.ex.vis?`<div class="cvl">${rl.length?window.CulmeraChat.list(rl.map(v=>({...v,sender:'founder',kind:'reply'})),tz(),m=>msgLine(m,b.ref)):`<p class="note">${esc(T.rp.convNone)}</p>`}</div>`+replyForm(b.ref,b.ref,'vreply')+offerSection(b,true):`<p role="alert">${esc(T.rp.msgsErr)}</p>`)}
 /* answers are untrusted text: everything is escaped, nothing is rendered as HTML */
 const lab=k=>T.ans[k]||k;
 function val(v){if(Array.isArray(v))return v.map(val).filter(Boolean).join(', ');if(v===true)return T.ans.yes;if(v&&typeof v==='object')return Object.entries(v).map(([k,x])=>(x===1||x===2?lab(k):lab(k)+': '+val(x))).join(', ');return String(v??'')}

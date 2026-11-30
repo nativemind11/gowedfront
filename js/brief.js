@@ -26,15 +26,50 @@ const tnames=a=>`<ul>${a.map(x=>`<li>${esc(G().S[x]?G().S[x].name:x)}</li>`).joi
 /* "We picked for you": appears at once when an outcome is chosen; the visitor can change it */
 function pickCard(){const b=B(),ks=Object.keys(b.items),ps=pkgs(),cur=isAuto()&&ps[AUTO.i]?ps[AUTO.i]:null;
 return `<div class="card cb pickd" role="status" id="pickd">${!ks.length?`<p>${BL.pickedEmpty}</p>`:cur?`<h4>${BL.picked} ${esc(cur.n)}</h4><p>${esc(cur.d)}</p>${tnames(ks)}<p class="note">${BL.pickedNote}</p>`:`<h4>${BL.pickedMine}</h4>${tnames(ks)}`}<p><button type="button" class="btn" data-chg aria-expanded="${!!OPEN._chg}" aria-controls="pkpanel">${BL.change}</button></p></div>`}
-function z1(){ens();const b=B(),intent=b.project.intent,q=(val('_q')||'').toLowerCase(),R=b.refine;
+/* ---------- the assistant card and the search (js/assistant.js; runs in the browser, nothing is sent) ---------- */
+const CA=()=>window.CulmeraAssist,AST={text:'',res:null,chosen:new Set(),used:false,usedText:'',short:false};
+const resetAst=()=>{AST.text='';AST.res=null;AST.chosen=new Set();AST.used=false;AST.usedText='';AST.short=false};
+function asResult(S,a){const i=a.li,sec=a.sec.map(x=>x.l[i]),sig=a.sig.map(x=>x.l[i]);
+let h=`<div class="asr" id="asres" tabindex="-1" aria-live="polite"><h4 class="asrh">${esc(S.gotH)}</h4><blockquote class="asq2" dir="auto">${esc(a.text)}</blockquote>`;
+if(sec.length)h+=`<p class="note"><b>${esc(S.secH)}:</b> ${sec.map(esc).join(', ')}</p>`;
+if(sig.length)h+=`<p class="note"><b>${esc(S.detH)}:</b></p><ul class="astags">${sig.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+if(a.level==='none')h+=`<h4 class="asrh">${esc(S.noneH)}</h4><p class="note">${esc(S.noneP)}</p>`;
+else{h+=`<h4 class="asrh">${esc(S.closeH)}</h4><p class="note">${esc(a.level==='possible'?S.possibleP:S.closeP)}</p><ul class="aslist">${a.picks.map(r=>{const t=G().S[r.slug];if(!t)return '';const w=a.cover(r),strong=r.score>=4.2;
+return `<li><label class="asp1"><input type="checkbox" data-ap="${esc(r.slug)}" ${AST.chosen.has(r.slug)?'checked':''}><span class="asn"><b>${esc(t.name)}</b> <span class="pill ${strong?'won':'requested'}">${esc(strong?S.strong:S.possible)}</span>${w.length?`<span class="note">${esc(S.because)}: ${w.map(esc).join(', ')}</span>`:''}</span></label></li>`}).join('')}</ul>`}
+h+=`<p><button type="button" class="btn p" data-ause>${esc(S.use)}</button></p><p class="note okm" id="asmsg" role="status" aria-live="polite">${AST.used?esc(S.used):''}</p>`;
+if(!AST.used&&a.level!=='strong')h+=`<p class="note">${esc(S.unsureHint)}</p>`;
+return h+'</div>'}
+function asCard(){const S=CA().strings(),a=AST.res;
+return `<div class="card cb asc"><h3 class="wzq asq">${esc(S.h)}</h3><p class="note">${esc(S.p)}</p><label class="asl"><span class="sr">${esc(S.h)}</span><textarea id="asin" rows="4" maxlength="1000" dir="auto" placeholder="${esc(S.ph)}" aria-describedby="ascnt">${esc(AST.text)}</textarea></label><p class="note asn2"><span id="ascnt">${AST.text.length}/1000</span></p><div class="asex" role="group" aria-label="${esc(S.ex)}"><span class="note">${esc(S.ex)}:</span>${S.exs.map((x,i)=>`<button type="button" class="chip" data-aex="${i}">${esc(x)}</button>`).join('')}</div><p><button type="button" class="btn p" data-arun>${esc(a?S.again:S.run)}</button></p><p class="err" id="asshort" role="alert">${AST.short?esc(S.short):''}</p>${a?asResult(S,a):''}<p class="note asp">${esc(S.priv)}</p></div>`}
+const asPaint=()=>{const e=$('#asx');if(e)e.innerHTML=asCard()};
+function asRun(){const t=(AST.text||'').trim(),a=CA().analyze(t);
+if(t.length<6||a.level==='empty'){AST.res=null;AST.short=true;asPaint();const x=$('#asin');x&&x.focus();return}
+AST.short=false;AST.res=a;AST.used=false;AST.chosen=new Set(a.picks.map(r=>r.slug));asPaint();const r=$('#asres');r&&r.focus({preventScroll:true});r&&r.scrollIntoView({block:'nearest',behavior:G().reduced?'auto':'smooth'})}
+/* "Use this in my brief": adds the ticked services (keeps the ones already there), sets the start if it is empty or "not sure", and writes the visitor's words + the assistant note into the goal (2000 characters at most; the visitor's text is cut, never the note) */
+function asUse(){const a=AST.res;if(!a)return;ens();const b=B(),p=b.project,chosen=[...AST.chosen].filter(s=>G().S[s]);
+chosen.forEach(s=>{if(!b.items[s]){b.items[s]={};OPEN[s]=true}});
+if(!p.intent||p.intent==='unsure'){let k='';if(chosen.length)k=CA().intentOf(G().S[chosen[0]].cat)||a.intent||'';if(k)p.intent=k;else if(!chosen.length&&!Object.keys(b.items).length)p.intent='unsure'}
+const raw=(AST.text||'').trim(),note=CA().noteBlock(a,chosen);let base=CA().stripNote(p.goal||'').trim(),txt;
+if(!base||base===AST.usedText)txt=raw;else if(base.indexOf(raw)>=0)txt=base;else txt=base+'\n\n'+raw;
+txt=txt.slice(0,Math.max(0,2000-note.length-2)).replace(/\s+$/,'');p.goal=(txt?txt+'\n\n':'')+note;AST.usedText=raw;AST.used=true;
+delete ferr._types;delete ferr['project.goal'];G().save();keep(()=>zr('12'))}
+/* the type picker: while the visitor searches, ONE list ordered by closeness; otherwise collapsible groups with a count of what is selected */
+function pickBody(){const b=B(),S=CA().strings(),q=String(val('_q')||'').trim();
+const card=t=>{const on=!!b.items[t.slug];return `<button type="button" class="chip pick tcard ${on?'on':''}" aria-pressed="${on}" data-pick="${t.slug}"><b>${esc(t.name)}</b><span class="td">${esc(t.desc)}</span></button>`};
+if(q.length>=2){const ts=CA().rank(q,{live:true,limit:8}).map(x=>G().S[x.slug]).filter(Boolean);
+if(ts.length)return `<section class="srs" aria-labelledby="srh"><h4 class="srh" id="srh">${esc(S.sr)}</h4><div class="tg">${ts.map(card).join('')}</div><p><button type="button" class="btn" data-sclr>${esc(S.srClear)}</button></p></section>`;
+return `<div class="card cb srn" role="status"><h4>${esc(S.srNone)}</h4><p>${esc(S.srNoneP)}</p><p><button type="button" class="btn p" data-askas>${esc(S.srAsk)}</button> <button type="button" class="btn" data-sclr>${esc(S.srClear)}</button></p></div>`}
+return G().GR.map((g,gi)=>{const ts=G().T.filter(t=>g.cats.includes(t.cat)),n=ts.filter(t=>b.items[t.slug]).length,key='_g'+gi;
+return `<details class="grp" data-t="${key}" ${(OPEN[key]??n>0)?'open':''}><summary><span class="gn">${esc(g.name)}</span><span class="gc">${n?`<i class="gsel">${n} ${esc(S.selected)}</i>`:''}<i>${esc(G().fill(S.count,{n:ts.length}))}</i></span></summary><div class="tg">${ts.map(card).join('')}</div></details>`}).join('')}
+function z1(){ens();const b=B(),intent=b.project.intent,R=b.refine;
 const tiles=`<h3 class="wzq">${BL.goalQ}</h3><p class="note">${BL.goalHint}</p><div class="wzg" role="group" aria-label="${esc(BL.goalQ)}">${BL.goals.map(o=>`<button type="button" class="wzt ${intent===o[0]?'on':''}" aria-pressed="${intent===o[0]}" data-goal="${o[0]}">${ico(o[2])}<b>${o[1]}</b><span>${o[3]}</span></button>`).join('')}</div>`;
 let mid='';
 if(intent==='unsure')mid=`<div class="card cb unsure" role="status"><h3>${BL.unsureH}</h3><p>${BL.unsureP}</p></div>`;
 else if(intent||Object.keys(b.items).length){const ps=pkgs();mid=pickCard()+(OPEN._chg?`<div id="pkpanel"><h3 class="wzq" style="margin-top:1.6rem">${BL.startH}</h3><p class="note">${BL.startP}</p><div class="wzr">${ps.map(p=>{const on=pkOn(p);return `<article class="wzk ${p.i===1?'hot':''}"><span class="wzt2">${esc(p.tag)}</span><h4>${esc(p.n)}</h4><p>${esc(p.d)}</p><ul>${p.t.map(x=>`<li>${esc(G().S[x].name)}</li>`).join('')}</ul><button type="button" class="btn ${on?'on':'p'}" aria-pressed="${on}" data-pkg="${p.i}">${on?BL.packIn:BL.packUse}</button></article>`}).join('')}</div>
 <details class="more" data-t="_ref" ${OPEN._ref?'open':''}><summary>${BL.refine}</summary><h4>${esc(L.brief.users)}</h4><div class="chips" role="group">${BL.who.map(o=>`<button type="button" class="chip ${R.who===o[0]?'on':''}" aria-pressed="${R.who===o[0]}" data-ref="who|${o[0]}">${esc(o[1])}</button>`).join('')}</div><h4>${esc(BL.scale)}</h4><div class="chips" role="group">${O.scale.map(v=>`<button type="button" class="chip ${R.scale===v?'on':''}" aria-pressed="${R.scale===v}" data-ref="scale|${esc(v)}">${esc(OL(v))}</button>`).join('')}</div><h4>${esc(L.x.accounts)}</h4><div class="chips" role="group">${BL.login.map(o=>`<button type="button" class="chip ${R.login===o[0]?'on':''}" aria-pressed="${R.login===o[0]}" data-ref="login|${o[0]}">${esc(o[1])}</button>`).join('')}</div></details></div>`:'')}
 const err=ferr._types?`<p class="fe" role="alert">${esc(ferr._types)}</p>`:'';
-const pick=`<details class="more" data-t="_pick" ${(OPEN._pick??!intent)?'open':''}><summary>${BL.pick}</summary><p class="note">${BL.pickP}</p><label>${esc(L.catalog.search)}<input id="bs" type="search" placeholder="${esc(L.catalog.searchPh)}" value="${esc(q)}" autocomplete="off"></label>${G().GR.map(g=>`<h4>${esc(g.name)}</h4><div class="chips">${G().T.filter(t=>g.cats.includes(t.cat)).map(t=>`<button type="button" class="chip pick ${b.items[t.slug]?'on':''}" aria-pressed="${!!b.items[t.slug]}" data-pick="${t.slug}" data-n="${esc((t.name+' '+t.desc).toLowerCase())}" ${q&&!(t.name+' '+t.desc).toLowerCase().includes(q)?'hidden':''}>${esc(t.name)}</button>`).join('')}</div>`).join('')}</details><p id="gmsg" class="note" aria-live="polite"></p>`;
-return tiles+mid+err+pick}
+const pick=`<details class="more bpick" data-t="_pick" ${(OPEN._pick??!intent)?'open':''}><summary>${BL.pick}</summary><p class="note">${BL.pickP}</p><label>${esc(L.catalog.search)}<input id="bs" type="search" placeholder="${esc(CA().strings().sp)}" value="${esc(val('_q'))}" autocomplete="off"></label><div id="bsr">${pickBody()}</div></details><p id="gmsg" class="note" aria-live="polite"></p>`;
+return `<div id="asx">${asCard()}</div>`+tiles+mid+err+pick}
 /* ---------- per-type details (advanced, optional) ---------- */
 function item(s){const t=G().S[s],it=B().items[s],P='items.'+s+'.',mods=[...new Set([...t.core,...t.extra])],open=OPEN[s]??!Object.keys(it).length;
 return `<details data-t="${s}" ${open?'open':''}><summary>${esc(t.name)}</summary>${t.r?`<p class="note">${esc(L.rnote)}</p>`:''}
@@ -67,7 +102,7 @@ if(!unsure()&&!(p.goal||'').trim())e['project.goal']=BL.goalMiss;
 if(!acct){if(!(y.name||'').trim()||y.name.trim().length<2)e['you.name']=L.x.e.name;if(!EM.test(y.email||''))e['you.email']=L.x.e.email;if((y.country||'').trim()&&y.country.trim().length<2)e['you.country']=L.x.e.country;if((y.phone||'').trim()&&!PH.test(y.phone.trim()))e['you.phone']=BL.phoneBad;if(!y.consent)e['you.consent']=L.x.e.consent}
 return e};
 /* re-draw only the sections that changed, so the spam-check widget and what the visitor is typing are never touched; keyboard focus stays on the same control */
-const FK=['goal','pkg','pick','ref','ms','mod','chg','rmlang','fpick','frm','fretry'],Z={1:z1,2:z2,3:z3};
+const FK=['goal','pkg','pick','ref','ms','mod','chg','rmlang','fpick','frm','fretry','arun','ause','ap','aex','sclr','askas'],Z={1:z1,2:z2,3:z3};
 function keep(fn){const a=document.activeElement;let sel='';if(a&&a.dataset){for(const k of FK)if(a.dataset[k]!==undefined){sel=`[data-${k}="${CSS.escape(a.dataset[k])}"]`+(k==='ms'?`[data-v="${CSS.escape(a.dataset.v||'')}"]`:'');break}}fn();if(sel){const e=$(sel);e&&e.focus({preventScroll:true})}}
 function zr(ids='123'){for(const n of ids){const e=$('#z'+n);if(e)e.innerHTML=Z[n]()}const s=$('#sum');if(s)s.innerHTML=side();const q=$('#sumtxt');if(q)q.textContent=sumText('');if(!Object.keys(ferr).length&&errs.length===1&&errs[0]===L.x.e.step){errs=[];const m=$('#err');m&&(m.textContent='')}}
 function showErrs(){keep(()=>zr('123'));const e=$('#err');if(e)e.textContent=errs.join(' · ');const f=$('#z1 .fe')||$('[aria-invalid="true"]');if(f){f.scrollIntoView({block:'center',behavior:G().reduced?'auto':'smooth'});if(f.matches('input,textarea,select'))f.focus({preventScroll:true})}else if(e)e.scrollIntoView({block:'center'})}
@@ -243,7 +278,7 @@ else if(!hasLoc){apply(srv);mark(b0.id)}
 else{apply(merge(srv,loc));queueSave()}}
 if(acct&&acct.id)loadRemote();if($('#bp')&&location.hash.replace(/^#\/?/,'')==='brief')rr(false)}
 function startNew(){if(!acct||acct.role!=='client')return;clearFiles();acct.id=null;acct.ref=null;acct.status=null;acct.locked=false;acct.submittedAt=null;sent=null;AUTO=null;ferr={};errs=[];OPEN={};
-const b=B();for(const k of Object.keys(b))delete b[k];b.items={};fillYou();G().rawSave();lset(SYNC,null);sv={st:'idle',at:null,t:null,pend:false,flight:false,tries:0};rr()}
+const b=B();for(const k of Object.keys(b))delete b[k];b.items={};fillYou();resetAst();G().rawSave();lset(SYNC,null);sv={st:'idle',at:null,t:null,pend:false,flight:false,tries:0};rr()}
 /* ---------- views ---------- */
 const shell=(h,p,x='')=>`<section class="wrap pad tight hdrline" id="bp" style="max-inline-size:760px"><h1 class="h1s">${esc(BL.title)}</h1><h2 class="h2s" id="bh" tabindex="-1">${esc(h)}</h2>${p?`<p>${p}</p>`:''}${x}</section>`;
 function gateView(){if(!signed())return '';
@@ -291,6 +326,11 @@ if(d.act==='copy'){try{await navigator.clipboard.writeText(sumText(sent&&sent.re
 if(!$('#bp')&&!sent)return;
 if(d.fpick){pickFiles(d.fpick);return}if(d.frm){rmFile(d.frm);return}if(d.fretry!==undefined){retryFiles();return}
 if(d.svretry!==undefined){sv.tries=0;sv.pend=true;flush();return}if(d.newbrief!==undefined){startNew();return}if(d.acctretry!==undefined){acct=null;initAcct();return}
+if(d.arun!==undefined){asRun();return}
+if(d.aex!==undefined){const S=CA().strings(),t=S.exs[+d.aex]||'';AST.text=t.slice(0,1000);AST.short=false;const ta=$('#asin'),c=$('#ascnt'),sh=$('#asshort');if(ta){ta.value=AST.text;ta.focus()}if(c)c.textContent=AST.text.length+'/1000';if(sh)sh.textContent='';return}
+if(d.ause!==undefined){asUse();return}
+if(d.sclr!==undefined){setP('_q','');const i=$('#bs'),r=$('#bsr');if(i)i.value='';if(r)r.innerHTML=pickBody();i&&i.focus();return}
+if(d.askas!==undefined){AST.text=String(val('_q')||'').trim().slice(0,1000);AST.res=null;AST.short=false;AST.used=false;setP('_q','');keep(()=>zr('1'));const ta=$('#asin');if(ta){ta.focus();ta.scrollIntoView({block:'center',behavior:G().reduced?'auto':'smooth'})}return}
 if(d.goal){const b=B(),p=b.project,mine=!Object.keys(b.items).length||isAuto();p.intent=d.goal;
 if(mine){if(d.goal==='unsure'){b.items={};AUTO=null}else{const ps=pkgs(),i=ps[1]?1:0;ps[i]&&applyPkg(ps[i],i)}}
 delete ferr._types;G().save();keep(()=>zr('12'));const m=$('#gmsg');m&&(m.textContent=Object.keys(b.items).length&&AUTO?BL.picked+' '+(pkgs()[AUTO.i]||{n:''}).n:'');return}
@@ -305,10 +345,12 @@ if(isAuto()&&AUTO.i!==i)applyPkg(p,i);else if(isAuto()){b.items={};AUTO=null}els
 G().save();keep(()=>zr('12'));const m=$('#gmsg');m&&(m.textContent=Object.keys(b.items).length?(isAuto()?BL.picked+' '+p.n:BL.pickedMine):BL.pickedEmpty)}return}
 if(d.resume!==undefined){banner=false;rr(false);return}
 if(d.retry!==undefined){sent=null;errs=[];rr();return}
-if(d.reset!==undefined){if(confirm(acct?L.pb.confirmClear:BL.confirmReset)){const b=B();for(const k of Object.keys(b))delete b[k];b.items={};if(acct)fillYou();G().save();clearFiles();sent=null;AUTO=null;ferr={};banner=false;errs=[];OPEN={};rr();G().upd()}return}
+if(d.reset!==undefined){if(confirm(acct?L.pb.confirmClear:BL.confirmReset)){const b=B();for(const k of Object.keys(b))delete b[k];b.items={};if(acct)fillYou();G().save();clearFiles();resetAst();sent=null;AUTO=null;ferr={};banner=false;errs=[];OPEN={};rr();G().upd()}return}
 if(d.send!==undefined&&!busy){acct&&acct.role==='client'?submitAcct(x):send(x)}});
 const sync=e=>{const t=e.target;if(!$('#bp'))return;
-if(t.dataset&&t.dataset.dur){const v=durSync();if(e.type==='change'&&v){const n=parseL(v),f=document.querySelector('[data-dur="from"]'),to=document.querySelector('[data-dur="to"]');if(!n.none){f.value=n.from;to.value=n.to}}{const s=$('#sum');if(s)s.innerHTML=side();const q=$('#sumtxt');if(q)q.textContent=sumText('')}return}if(t.id==='bs'){const q=t.value.toLowerCase();setP('_q',q);document.querySelectorAll('[data-n]').forEach(b=>b.hidden=!!q&&!b.dataset.n.includes(q));return}
+if(t.id==='asin'){AST.text=t.value;AST.short=false;const c=$('#ascnt'),sh=$('#asshort');if(c)c.textContent=t.value.length+'/1000';if(sh)sh.textContent='';return}
+if(t.dataset&&t.dataset.ap!==undefined){if(t.checked)AST.chosen.add(t.dataset.ap);else AST.chosen.delete(t.dataset.ap);AST.used=false;const m=$('#asmsg');if(m)m.textContent='';return}
+if(t.dataset&&t.dataset.dur){const v=durSync();if(e.type==='change'&&v){const n=parseL(v),f=document.querySelector('[data-dur="from"]'),to=document.querySelector('[data-dur="to"]');if(!n.none){f.value=n.from;to.value=n.to}}{const s=$('#sum');if(s)s.innerHTML=side();const q=$('#sumtxt');if(q)q.textContent=sumText('')}return}if(t.id==='bs'){if(String(val('_q')||'')===t.value)return;/* blur fires 'change' with the same text: redrawing here replaced the clicked button before mouseup, so its click never happened */setP('_q',t.value);const r=$('#bsr');if(r)r.innerHTML=pickBody();return}
 if(t.dataset.lang&&e.type==='change'){const v=t.value.trim();if(v){const it=B().items[t.dataset.lang];it.langs=[...new Set([...(it.langs||[]),v])];G().save();rr(false)}return}
 if(!t.dataset.p)return;setP(t.dataset.p,t.type==='checkbox'?t.checked:t.value);if(ferr[t.dataset.p]&&(t.type==='checkbox'?t.checked:t.value.trim())){delete ferr[t.dataset.p];t.removeAttribute('aria-invalid');const f=t.closest('label');f&&f.querySelectorAll('.fe').forEach(x=>x.remove());if(!Object.keys(ferr).length){const q=$('.errsum');q&&q.remove()}}
 if(t.dataset.cnt)document.getElementById(t.dataset.cnt).textContent=t.value.length+'/2000';

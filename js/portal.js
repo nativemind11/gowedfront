@@ -34,13 +34,15 @@ let CS={ctx:null,msgs:[],mts:[],busy:false,msg:'',ok:false,body:'',rid:uuid()};
 let MS={ask:null,busy:'',msg:'',ok:false,last:null};
 const cvOpen=()=>!!CS.ctx&&!CS.ctx.err&&OPENB.includes(CS.ctx.brief.status)&&CS.msgs.some(x=>x.sender==='founder');
 const ivBtns=(id,q)=>`<p><button type="button" class="btn p" data-iv="accept" data-id="${esc(id)}" ${MS.busy?'disabled':''}>${esc(M.accept)}</button> <button type="button" class="btn" data-iv="decline" data-id="${esc(id)}" ${MS.busy?'disabled':''}>${esc(M.decline)}</button></p>`;
-function cvMsg(m){const mine=m.sender==='client',mt=m.meeting_id?CS.mts.find(x=>x.id===m.meeting_id):null;let h=`<article class="cvm ${mine?'me':''}"><p class="cvh"><b>${esc(mine?CV.you:CV.team)}</b> <span class="note">${esc(when(m.created_at,tz()))}</span></p>`;
-if(m.kind==='meeting_confirmed'){h+=`<p><b>${esc(CV.confirmedH)}</b></p>`;if(mt){const d=new Date(mt.starts_at);h+=`<p class="note">${esc(fill(CV.callAt,{t:fmt(d,tz())}))} (<span dir="ltr">${esc(tz())}</span>)</p><p class="note">${esc(fill(CV.studioAt,{t:fmt(d,studio())}))} (<span dir="ltr">${esc(zl(d))}</span>)</p>${teamsLink(mt)}`}}
-else if(m.kind==='meeting_invited'){h+=`<p><b>${esc(CV.invitedH)}</b></p>`;if(mt){const d=new Date(mt.starts_at);h+=`<p class="note">${esc(fill(CV.callAt,{t:fmt(d,tz())}))} (<span dir="ltr">${esc(tz())}</span>)</p><p class="note">${esc(fill(CV.studioAt,{t:fmt(d,studio())}))} (<span dir="ltr">${esc(zl(d))}</span>)</p><p>${pill(mt.status)} <span class="note">${esc(fill(M.min,{n:mt.duration_min}))}</span></p>`;
-if(mt.status==='invited'&&d.getTime()>Date.now())h+=`<p class="note">${esc(CV.invitedNote)}</p>${ivBtns(mt.id)}`;else if(mt.status==='invited')h+=`<p class="note">${esc(M.invPast)}</p>`;else if(mt.status==='confirmed')h+=teamsLink(mt)}}
+const cvTimes=(mt,d)=>`<p class="cvmr">${esc(fill(CV.callAt,{t:window.CulmeraChat.stamp(d,tz())}))} <span class="note" dir="ltr">(${esc(tz())})</span></p><p class="cvmr">${esc(fill(CV.studioAt,{t:window.CulmeraChat.stamp(d,studio())}))} <span class="note" dir="ltr">(${esc(zl(d))})</span></p>`;
+function cvMsg(m){const CC=window.CulmeraChat,mine=m.sender==='client',mt=m.meeting_id?CS.mts.find(x=>x.id===m.meeting_id):null,nm=mine?((CS.ctx&&CS.ctx.name)||CV.you):CV.team;
+let h=`<article class="cvm ${mine?'me':''}">${CC.avatar(nm,mine)}<div class="cvbub"><p class="cvh"><b>${esc(mine?CV.you:CV.team)}</b> <span class="note">${esc(CC.stamp(m.created_at,tz()))}</span></p>`;
+if(m.kind==='meeting_confirmed'){h+=`<div class="cvmeet"><p class="cvmt"><b>${esc(CV.confirmedH)}</b></p>`;if(mt){h+=cvTimes(mt,new Date(mt.starts_at))+teamsLink(mt)}h+='</div>'}
+else if(m.kind==='meeting_invited'){h+=`<div class="cvmeet"><p class="cvmt"><b>${esc(CV.invitedH)}</b></p>`;if(mt){const d=new Date(mt.starts_at);h+=cvTimes(mt,d)+`<p class="cvmr">${pill(mt.status)} <span class="note">${esc(fill(M.min,{n:mt.duration_min}))}</span></p>`;
+if(mt.status==='invited'&&d.getTime()>Date.now())h+=`<p class="note">${esc(CV.invitedNote)}</p>${ivBtns(mt.id)}`;else if(mt.status==='invited')h+=`<p class="note">${esc(M.invPast)}</p>`;else if(mt.status==='confirmed')h+=teamsLink(mt)}h+='</div>'}
 if(m.body)h+=`<p class="cvb" dir="auto">${esc(m.body)}</p>`;
-if(!mine&&m.price_text)h+=`<p><span class="note">${esc(CV.price)}</span> <b dir="auto">${esc(m.price_text)}</b></p>`;
-return h+'</article>'}
+if(!mine&&m.price_text)h+=CC.price(CV.price,m.price_text);
+return h+'</div></article>'}
 function cvForm(){if(!CS.ctx||CS.ctx.err)return '';const b=CS.ctx.brief;
 if(CLOSED.includes(b.status))return `<p class="note">${esc(fill(CV.closed,{email:C().email}))}</p>`;
 if(!cvOpen())return '';
@@ -49,7 +51,7 @@ return `<h3 class="wzq" style="font-size:1.3rem;margin-block-start:1.6rem">${esc
 function cvPaint(){const box=$('#cv');if(!box)return;const c=CS.ctx;
 if(!c){box.innerHTML=`<p>${esc(CV.loading)}</p>`;return}
 if(c.err){box.innerHTML=`<p role="alert">${esc(CV.loadErr)}</p><p><button type="button" class="btn p" data-cv="retry">${esc(M.tryAgain)}</button></p>`;return}
-box.innerHTML=`<p class="note">${esc(CV.lead)}</p>${CS.msg?`<p class="${CS.ok?'note okm':'err'}" role="${CS.ok?'status':'alert'}" id="cvmsg">${esc(CS.msg)}</p>`:''}${CS.msgs.length?`<div class="cvl">${CS.msgs.map(cvMsg).join('')}</div>`:`<p>${esc(CV.empty)}</p>`}${cvForm()}`}
+box.innerHTML=`<p class="cvinfo" role="note">${esc(CV.lead)}</p>${CS.msg?`<p class="${CS.ok?'note okm':'err'}" role="${CS.ok?'status':'alert'}" id="cvmsg">${esc(CS.msg)}</p>`:''}${CS.msgs.length?`<div class="cvl">${window.CulmeraChat.list(CS.msgs,tz(),cvMsg)}</div>`:`<p>${esc(CV.empty)}</p>`}${cvForm()}`}
 async function cvLoad(){const box=$('#cv');if(!box)return;CS.ctx=null;cvPaint();
 const s=await AU().session();if(!$('#cv')||!s)return;
 const br=await AU().rest('client_briefs?select=id,ref,status&order=updated_at.desc&limit=1',s);if(!$('#cv'))return;
@@ -57,7 +59,7 @@ if(!br.ok||!Array.isArray(br.data)){CS.ctx={err:true};cvPaint();return}
 const b=br.data[0];if(!b||b.status==='draft'){box.innerHTML='';const h=box.previousElementSibling;if(h&&h.classList.contains('cvt'))h.hidden=true;return}
 ofLoad(b,s);const q=enc(b.id),[ms,mt]=await Promise.all([AU().rest('brief_messages?select=id,sender,kind,body,price_text,meeting_id,created_at&brief_id=eq.'+q+'&order=created_at.asc&limit=200',s),AU().rest('meetings?select=id,starts_at,timezone,duration_min,status,teams_url&brief_id=eq.'+q+'&order=starts_at.desc&limit=20',s)]);
 if(!$('#cv'))return;if(!ms.ok||!mt.ok||!Array.isArray(ms.data)||!Array.isArray(mt.data)){CS.ctx={err:true};cvPaint();return}
-CS.ctx={uid:s.user.id,brief:b};CS.msgs=ms.data;CS.mts=mt.data;cvPaint()}
+CS.ctx={uid:s.user.id,brief:b,name:String((s.user.user_metadata&&s.user.user_metadata.full_name)||'').trim()};CS.msgs=ms.data;CS.mts=mt.data;cvPaint()}
 const cvWhy=r=>{const m=String((r.data&&r.data.message)||'');if(r.offline||r.status===0)return CV.errOffline;if(r.status===401)return CV.errAuth;if(/too many/i.test(m))return CV.errRate;return CV.errGeneric};
 function cvFail(t){CS.busy=false;const b=$('#cvsend');if(b){b.disabled=false;b.textContent=CV.send}const e=$('#cverr');if(e){e.textContent=t;e.scrollIntoView({block:'center'})}}
 async function cvSend(){if(CS.busy||!CS.ctx||!cvOpen())return;if(!CS.body.trim()){const e=$('#cverr');e&&(e.textContent=CV.errEmpty);return}

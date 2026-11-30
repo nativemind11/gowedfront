@@ -3,6 +3,10 @@
 Run in ONE command:  (python3 -m http.server 8765 >/dev/null 2>&1 & sleep 1; python3 tools/onepage-test.py)"""
 import json, re, sys
 from playwright.sync_api import sync_playwright
+def pickc(pg, slug):
+    """types now live in collapsible groups: open the group of this type, then press it"""
+    pg.evaluate("s=>{const e=document.querySelector('[data-pick=\"'+s+'\"]');const d=e&&e.closest('details');if(d)d.open=true}", slug)
+    pg.click('[data-pick="%s"]' % slug)
 BASE = 'http://localhost:8765/'
 CORS = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
 fails = []
@@ -59,7 +63,7 @@ with sync_playwright() as p:
     ok('Starter Store' in pg.inner_text('#pickd') and pg.locator('#pickd li').count() == 1, 'choosing another starting point replaces the suggestion')
     pg.click('[data-goal="showcase"]'); w(150)
     ok('We picked for you: Brand Website' in pg.inner_text('#pickd'), 'changing the outcome changes the suggestion while it is still our pick')
-    pg.click('[data-pick="chatbots"]'); w(150)
+    pickc(pg, 'chatbots'); w(150)
     ok('Your selection:' in pg.inner_text('#pickd') and pg.locator('#pickd li').count() == 3, 'a hand-picked type makes it "Your selection" (corporate, admin-cms, chatbots)')
     pg.click('[data-goal="sell"]'); w(150)
     ok('Your selection:' in pg.inner_text('#pickd') and pg.locator('#pickd li').count() == 3, 'changing the outcome never overwrites what the visitor picked by hand')
