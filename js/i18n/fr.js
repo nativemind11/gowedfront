@@ -490,7 +490,7 @@ window.I18N_PACK={
   ],
   "about": {
    "h": "À propos de CULMERA",
-   "p": "CULMERA Solutions est une entreprise néerlandaise internationale, dont le siège est à Dubaï, aux Émirats arabes unis, avec des filiales dans 15 pays et plus de 5 000 collaborateurs dans le monde. Nous concevons et développons des sites web, des produits numériques et des systèmes métier adaptés à la façon dont les organisations travaillent réellement. Nous proposons nos services en ligne, avec plus de 1 500 projets menés pour des clients dans plus de 45 pays. Nous réalisons aussi des boutiques en ligne, des systèmes de réservation, des assistants IA et de l’automatisation, des tableaux de bord et des expériences 3D, le tout au meilleur prix.",
+   "p": "CULMERA Solutions est une entreprise internationale qui fournit tous ses services en ligne à des clients partout dans le monde. Nous avons plus de 50 équipes, une par spécialité, et chaque équipe compte 15 membres dédiés. Nous concevons et développons des sites web, des produits numériques et des systèmes métier adaptés à la façon dont les organisations travaillent réellement. Nous proposons nos services en ligne, avec plus de 1 500 projets menés pour des clients dans plus de 45 pays. Nous réalisons aussi des boutiques en ligne, des systèmes de réservation, des assistants IA et de l’automatisation, des tableaux de bord et des expériences 3D, le tout au meilleur prix.",
    "big": "Travailler avec de grandes organisations",
    "bigP": "Nous commençons par une conversation, nous écoutons comment votre organisation fonctionne et nous façonnons le travail autour. Le périmètre, les responsabilités et les prochaines étapes sont consignés par écrit avant le début de la réalisation."
   },

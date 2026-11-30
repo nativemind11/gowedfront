@@ -1,3 +1,6 @@
+# About text: online company, 50+ teams
+- `js/i18n/en.js`, `ar.js`, `fr.js`, `de.js` (key `about.p`): removed "Dutch company", the Dubai head office, the 15 branch countries and the 5,000 employees. Now: an international company that provides all of its services online to clients anywhere in the world, with more than 50 teams (one for each specialty), each with 15 dedicated members.
+
 # Session 8 (front): PDF + copy-as-text for the Founder; "copy as text" removed for the client  [read first, above Session 7]
 CLIENT: js/brief.js: the "Copy brief as text" button and its click handler are removed. i18n `pdfErr` (en/ar/de/fr) no longer says "use Copy brief as text"; it points to "Email us your brief". `sumText` (used by the email body) is unchanged.
 FOUNDER ONLY (js/team.js): `docBar` (two buttons: Save brief as PDF / Copy brief as text, texts reused from L.brief, no new keys) above the answers of (a) a client's page and (b) a visitor brief. Click handler `bpdf` / `btxt` (isF() only); `docModel` builds the data: visitor = payload + the brief row; client = saved answers + name/email from the profile and company/country/phone from `clients`. Partner and Director never get the buttons (checked).
