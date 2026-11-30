@@ -1,3 +1,16 @@
+# Phase 5, part 1 (front): project status per brief + two commissions  [CODE DONE, MAIN BROWSER TEST PASSES, 2 TESTS + SCREENSHOTS NOT FINISHED]
+Needs migration 016 from the back end. **Deploy order: this front end + the back end first, THEN run migration 016** (the old front writes `client_projects`, which nothing reads after 016).
+- `js/team.js`: the Founder's project form now works on the SELECTED brief (`projBlock(id,c,b)`): no brief -> note; brief not Agreed/Archived -> pill + "starts only after Agreed", no form; otherwise stage + a Partner commission box (only if the owner is a Partner) + a Director commission box (only if there is a Director) or "no commission to enter". Saves to `brief_projects?on_conflict=brief_id`. Changing a brief status away from Agreed/Archived resets the project in the page (same as the SQL trigger) and shows a warning note. The stage e-mail box reads the selected brief's stage. Lists: one line per project, Partner and Director each see only their own commission, the Founder sees both.
+- `js/portal.js`: each brief reads its own progress (`my_project_stage?brief_id=eq.<id>`).
+- `css/style.css`: pills `p-closed`, `p-agreed`, `.pj-line`.
+- `js/i18n/*`: new keys `pjs, pjN, cmP, cmD, amtPL, amtPHint, amtDL, amtDHint, amtNone, projNeedWon, projNoBrief, projReset`, rewritten `projLead` (ar, en, de, fr).
+- `tools/project-test.py`: REWRITTEN for the per-brief model (two briefs for one client, two commissions, reset when the brief leaves Agreed, Arabic 360/1280, 016 missing). **RUN: 74/74 pass.** (Brief ids in its mock are UUIDs because the page only accepts UUIDs.)
+- `tools/offer-test.py` and `tools/offer-founder-test.py`: edited to the new tables (`my_project_stage?...&brief_id=eq.<id>`, `brief_projects`). `offer-test.py` was started and showed 19 PASS / 0 FAIL, but the run was interrupted, so it is NOT confirmed to the end. `offer-founder-test.py` was NEVER RUN.
+- RUN also: `node --check` team.js and portal.js ok; `tools/i18n-test.py` (the 8-language switcher checks fail as before: the site has 4 languages); `tools/validate.js`: the same failures as the untouched copy (missing images, LANGS, "gowed" in notes files, 35 untranslated `pj.*` keys in ar/de/fr). No new failure.
+- NOT RUN: full `offer-test.py` and `offer-founder-test.py`, screenshots (360 and 1280, Arabic), a real Supabase.
+- Known: the client page's "Projects / Add another project / Cancel" texts (`pj.*`) exist in English only. That is Phase 2.
+
+
 # About text: online company, 50+ teams
 - `js/i18n/en.js`, `ar.js`, `fr.js`, `de.js` (key `about.p`): removed "Dutch company", the Dubai head office, the 15 branch countries and the 5,000 employees. Now: an international company that provides all of its services online to clients anywhere in the world, with more than 50 teams (one for each specialty), each with 15 dedicated members.
 

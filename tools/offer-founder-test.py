@@ -46,7 +46,7 @@ def sb(route, req):
     if t == 'brief_offers':
         if not ST['offers_ok']: return jr(route, 404, {'code': '42P01', 'message': 'relation does not exist'})
         return jr(route, 200, ST['offers'])
-    if t == 'client_projects': return jr(route, 200, [{'profile_id': C1, 'stage': ST['stage'], 'amount_usd': 777777}])
+    if t == 'brief_projects': return jr(route, 200, [{'brief_id': 'b1', 'client_id': C1, 'stage': ST['stage'], 'partner_amount_usd': 777777, 'director_amount_usd': 777777}])
     return jr(route, 200, [])
 def api_reply(route, req):
     if req.method == 'OPTIONS': return route.fulfill(status=204, headers=CORS)

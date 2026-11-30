@@ -146,7 +146,7 @@ if(c&&c.status==='sent')i=Math.max(i,2);if(c&&c.status==='accepted')i=Math.max(i
 function trackInner(st,ref){const i=pgIndex(st);return `<h2 style="margin-block-start:2.5rem">${esc(R.statusH)}</h2><p class="note">${esc(R.statusLead)} <span dir="ltr">${esc(ref)}</span></p><ol class="tl">${PG.steps.map((x,k)=>`<li class="${k<i?'dn':k===i?'nw':''}" ${k===i?'aria-current="step"':''}><span class="tk" aria-hidden="true">${k<i?'✓':k+1}</span><div><b>${esc(x[0])}</b> <span class="sr">(${esc(k<i?R.stepsDone:k===i?R.stepsNow:R.stepsNext)})</span><span class="note">${esc(x[1])}</span></div></li>`).join('')}</ol>`}
 const pgPaint=()=>{const e=$('#pgt');if(e&&OF.b)e.innerHTML=trackInner(OF.b.status,OF.b.ref)};
 async function ofLoad(b,s){OF.b=b;if(PC.for!==b.id){PC.for=b.id;PC.ask=false;PC.msg='';PC.good=false}const t=++OFN;
-const [o,p]=await Promise.all([AU().rest(OQ+enc(b.id)+'&order=created_at.desc&limit=10',s),AU().rest('my_project_stage?select=stage&limit=1',s)]);
+const [o,p]=await Promise.all([AU().rest(OQ+enc(b.id)+'&order=created_at.desc&limit=10',s),AU().rest('my_project_stage?select=stage,brief_id&brief_id=eq.'+enc(b.id)+'&limit=1',s)]);
 if(t!==OFN||(!$('#of')&&!$('#pgt')))return;
 if(o.ok&&Array.isArray(o.data)){OF.offers=o.data;OF.ok=true;OF.hide=false}
 else if(o.offline||o.status===0){OF.ok=false;OF.hide=false}   /* connection lost: say so, with Retry */

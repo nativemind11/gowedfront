@@ -29,7 +29,7 @@ def sb(route, req):
     if t == 'profiles': return j(200, [PROF])
     if t == 'clients': return j(200, [CLIENT])
     if t == 'client_briefs': return j(200, [{'id': 'b1', 'ref': 'CB-OFFR0001', 'client_id': CID, 'status': S['status'], 'locale': 'en', 'answers': {}, 'selected_types': [], 'created_at': '2026-11-13T10:00:00Z', 'updated_at': '2026-11-13T10:00:00Z', 'submitted_at': '2026-11-13T10:00:00Z'}])
-    if t == 'my_project_stage': return j(200, [{'stage': S['stage'], 'amount_usd': 777777}] if S['stage'] else [])
+    if t == 'my_project_stage': return j(200, [{'stage': S['stage'], 'brief_id': 'b1', 'amount_usd': 777777}] if S['stage'] and 'brief_id=eq.b1' in u else [])
     if t == 'brief_offers':
         if S['offers_mode'] == '404': return j(404, {'code': '42P01', 'message': 'relation does not exist'})
         if S['offers_mode'] == 'abort': return route.abort()
@@ -129,7 +129,7 @@ with sync_playwright() as p:
     # I the project amount never reaches the client
     reset(offers=[offer(OID, 'accepted')], stage='building'); pg = page(); open_(pg); body = pg.inner_text('body')
     ok('777777' not in body and '777,777' not in body, 'I the amount (even if a view leaked it) is not on the page')
-    ok(not any('client_projects' in u or 'amount_usd' in u for u in S['urls']) and any(u.startswith('/rest/v1/my_project_stage?select=stage') for u in S['urls']), 'I the browser reads only my_project_stage?select=stage, never client_projects / amount_usd')
+    ok(not any('client_projects' in u or 'brief_projects' in u or 'amount_usd' in u for u in S['urls']) and any(u.startswith('/rest/v1/my_project_stage?select=stage,brief_id&brief_id=eq.b1') for u in S['urls']), 'I the browser reads only my_project_stage?select=stage,brief_id for THIS brief, never client_projects / brief_projects / amount_usd')
     ok(not any('req_id' in u or 'email_status' in u for u in S['urls'] if 'brief_offers' in u), 'I the offers query does not select req_id / email_status')
     # J durations
     def dur_rows(rows): return [offer('%02x' % (i + 1) + OID[2:], 'replaced', unit=u, a=a, z=z, text='FALLBACK') for i, (u, a, z) in enumerate(rows)]
