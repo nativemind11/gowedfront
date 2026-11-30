@@ -2504,5 +2504,6 @@ window.I18N_PACK={
   "cancelDone": "تم إلغاء طلب المشروع.",
   "cancelErr": "تعذّر إلغاء الطلب. حاول مرة أخرى أو راسلنا.",
   "cancelLocked": "بدأ العمل على هذا المشروع، لذلك لم يعد بالإمكان إلغاؤه من هنا. راسلنا إذا احتجت إلى تغيير."
- }
+ },
+ "nt": {"title": "الإشعارات", "empty": "لا جديد.", "all": "تحديد الكل كمقروء", "open": "فتح الإشعارات", "unread": "{n} غير مقروء", "k": {"client_new": "عميل جديد سجّل: {who}", "client_joined": "انضم عميل جديد عن طريقك: {who}", "project_new": "طلب مشروع جديد {ref} من {who}", "project_status": "تغيّرت حالة مشروعك {ref}: {status}", "project_cancelled": "ألغى {who} طلب المشروع {ref}", "message_client": "رسالة جديدة من {who} على {ref}", "message_founder": "رد جديد من فريق CULMERA على {ref}", "meeting_invited": "دعاك الفريق إلى مكالمة ({ref})", "meeting_confirmed": "تم تأكيد مكالمتك ({ref})", "offer_new": "عرض سعر جديد جاهز لمشروعك {ref}", "offer_accepted": "قبل {who} عرض السعر على {ref}", "offer_declined": "رفض {who} عرض السعر على {ref}", "meeting_requested": "طلب {who} مكالمة ({ref})", "meeting_cancelled": "ألغى {who} المكالمة ({ref})", "meeting_accepted": "قبل {who} دعوة المكالمة ({ref})", "meeting_declined": "رفض {who} دعوة المكالمة ({ref})", "stage": "تغيّرت حالة مشروعك: {stage}", "client_stage": "{who}: حالة الطلب الآن {stage}", "partner_joined": "انضم شريك جديد إلى فريقك: {who}", "data_request": "أرسل {who} طلبًا بخصوص بياناته", "visitor_brief": "موجز جديد {ref} من زائر: {who}"}}
 };
