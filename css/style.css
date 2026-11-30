@@ -584,3 +584,8 @@ details.grp>summary .gc i{font-style:normal}.gsel{padding:.05rem .6rem;border:1p
 details.grp[open]>summary{border-block-end:1px solid var(--line)}
 .srn{margin-block:1rem}.srn h4{margin:0 0 .4rem}
 @media(max-width:480px){.tg{grid-template-columns:1fr}details.grp{padding:0 .7rem}}
+
+/* project statuses: rejected / cancelled, and the project switcher */
+.pill.rejected,.pill.cancelled{color:var(--steel);border-color:var(--line2)}
+.pj-list{list-style:none;margin:.6rem 0;padding:0;display:grid;gap:.5rem}
+.pj-list li{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}

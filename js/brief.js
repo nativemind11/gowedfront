@@ -292,7 +292,10 @@ const pr=await rest('profiles?select=full_name,role,status,email&id=eq.'+enc(uid
 if(!pr.ok||!pr.data[0]){acct={err:true,uid};if($('#bp'))rr(false);return}
 const me=pr.data[0];if(me.status!=='active'){await AU().signOut();location.hash='#/signin';location.reload();return}
 if(me.role!=='client'){acct={uid,role:me.role,staff:true};if($('#bp'))rr(false);return}
-const [cl,br]=await Promise.all([rest('clients?select=company,country,phone&profile_id=eq.'+enc(uid)),rest('client_briefs?select=id,ref,status,answers,updated_at,submitted_at&order=updated_at.desc&limit=1')]);
+const NEWF=lget('culmera.brief.new')==='1';if(NEWF)lset('culmera.brief.new',null);
+const BQ='client_briefs?select=id,ref,status,answers,updated_at,submitted_at&order=updated_at.desc&limit=1';
+const [cl,br]=await Promise.all([rest('clients?select=company,country,phone&profile_id=eq.'+enc(uid)),rest(BQ+'&status='+(NEWF?'eq.draft':'in.(draft,submitted)'))]);
+if(br.ok&&!br.data[0]&&!NEWF){const b2=await rest(BQ);if(b2.ok)br.data=b2.data}
 if(!br.ok){acct={err:true,uid};if($('#bp'))rr(false);return}
 const c=(cl.ok&&cl.data[0])||{},b0=br.data[0]||null;
 acct={uid,role:'client',me:{name:me.full_name||'',email:me.email||s.user.email||'',company:c.company||'',country:c.country||'',phone:c.phone||''},id:null,ref:null,status:null,locked:false,submittedAt:null};
@@ -300,7 +303,7 @@ if(!G().rawSave){const raw=G().save;G().rawSave=raw;G().save=()=>{raw();queueSav
 ens();fillYou();banner=false;
 const loc=toAnswers(),lh=hash(JSON.stringify(loc)),hasLoc=Object.keys(loc.items).length||loc.project.intent||loc.project.goal;
 let mk=null;try{mk=JSON.parse(lget(SYNC)||'null')}catch(e){}
-if(!b0){if(hasLoc)queueSave()}
+if(!b0){if(NEWF){startNew();return}if(hasLoc)queueSave()}
 else{acct.id=b0.id;acct.ref=b0.ref;acct.status=b0.status;acct.submittedAt=b0.submitted_at;const srv=clean(b0.answers);
 if(!['draft','submitted'].includes(b0.status)){acct.locked=true;apply(srv);mark(b0.id)}
 else if(mk&&mk.id===b0.id){if(mk.h!==lh)queueSave();else{apply(srv);mark(b0.id)}}
@@ -322,7 +325,7 @@ if(!acct||acct.role!=='client')return '';
 const d=acct.submittedAt?new Intl.DateTimeFormat(L.locale,{dateStyle:'medium'}).format(new Date(acct.submittedAt)):'';
 return `${acct.status==='submitted'?`<p class="note" role="status">${esc(G().fill(PB.subNote,{d}))}</p>`:''}<p class="note" id="svrow"><span id="svst" role="status" aria-live="polite">${esc(svText())}</span> <button type="button" class="btn" id="svretry" data-svretry ${sv.st==='error'&&!sv.big?'':'hidden'}>${esc(PB.saveNow)}</button></p>`}
 function sendArea(){const line=`<p class="note offer">${esc(BL.offerLine)}</p>`;
-if(acct&&acct.role==='client')return `<p class="err" id="err" role="alert">${errs.map(esc).join(' · ')}</p>${acct.status==='submitted'?`<p class="note" role="status">${esc(PB.subDone)}</p><p><a class="btn p" href="#/account">${esc(PB.viewAcct)}</a></p>`:`<button type="button" class="btn p big" data-send>${esc(PB.submit)}</button>${line}`}`;
+if(acct&&acct.role==='client')return `<p class="err" id="err" role="alert">${errs.map(esc).join(' · ')}</p>${acct.status==='submitted'?`<p class="note" role="status">${esc(PB.subDone)}</p><p><a class="btn p" href="#/account">${esc(PB.viewAcct)}</a> <button type="button" class="btn" data-newbrief>${esc(L.pj.add)}</button></p>`:`<button type="button" class="btn p big" data-send>${esc(PB.submit)}</button>${line}`}`;
 return `${C().turnstileSiteKey?`<p class="note">${BL.tsHint}</p><div id="ts"></div>`:''}<p class="err" id="err" role="alert">${errs.map(esc).join(' · ')}</p><button type="button" class="btn p big" data-send>${BL.send}</button>${line}`}
 const doneAcct=()=>{const r=sent;return `<section class="wrap pad tight hdrline done" style="max-inline-size:960px"><h1 class="h1s" tabindex="-1" id="dh">${esc(PB.doneH)}</h1><p class="lead-p">${esc(PB.doneP)}</p><p class="note" style="margin-block-end:.2rem">${BL.refNo}</p><div class="ref" dir="ltr" aria-label="${esc(BL.refNo)} ${esc(r.ref)}">${esc(r.ref)}</div><p>${esc(G().fill(PB.doneNext,{email:acct.me.email}))}</p><h2 class="h2s">${BL.nextH}</h2><ol class="next">${PB.nextSteps.map(x=>`<li><b>${esc(x[0])}</b>${esc(x[1])}</li>`).join('')}</ol><h2 class="h2s">${BL.contactH}</h2><p>${BL.contactP.replace('{email}',`<a href="mailto:${esc(C().email)}">${esc(C().email)}</a>`)}</p><p><a class="btn p" href="#/account">${esc(PB.viewAcct)}</a> <button type="button" class="btn" data-newbrief>${esc(PB.another)}</button></p></section>`};
 /* ---------- submit: the only status change a client may make is draft -> submitted ---------- */

@@ -91,6 +91,7 @@ const inv=st.get(IK)==='1',TM=L.tm;
 return page(inv?TM.inviteH:A.newH,`${inv?`<p class="lead-p">${esc(TM.inviteP)}</p>`:''}<form class="cform aform" id="fnp" novalidate>${inv?fld('np0',A.name,{ac:'name',max:120}):''}${fld('np',A.newPw,{t:'password',ac:'new-password',max:72,h:A.pwHelp})}${fld('np2',A.newPw2,{t:'password',ac:'new-password',max:72})}${msg()}<p><button class="btn p" type="submit">${esc(A.save)}</button></p></form>`)};
 const dt=(s,z)=>{try{return new Intl.DateTimeFormat(L.locale,{dateStyle:'full',timeStyle:'short',timeZone:z||undefined}).format(new Date(s))}catch(e){return s}};
 const account=()=>{setTimeout(fillAccount,0);return page(A.account,`<div id="acct" aria-live="polite"><p>${esc(pending?A.confH:A.loading)}</p></div>`,980)};
+let selB=null;
 async function fillAccount(){const box=$('#acct');if(!box)return;let ok=true;
 if(pending){const r=await exchange();ok=r.ok;if(!r.ok)notice=A.confFail}
 const s=await session();if(!$('#acct'))return;if(!s){location.hash='#/signin';return}
@@ -102,9 +103,11 @@ if(pr.role!=='client'){location.replace('#/team');return}
 notify('registered');
 const name=pr.full_name||pr.email||'';let h=`<p class="lead-p">${esc(fill(A.hi,{name}))}</p>`;
 if(pr.role!=='client'){h+=`<p>${esc(fill(A.staff,{role:A.roles[pr.role]||pr.role}))}</p>`}
-else{const cl=c.ok&&c.data[0]||{},[b,m]=await Promise.all([rest('client_briefs?select=ref,status,updated_at&order=updated_at.desc&limit=1',s),rest('meetings?select=id,starts_at,timezone,duration_min,status,teams_url&status=in.(invited,confirmed,done)&order=starts_at.desc&limit=1',s)]);if(!$('#acct'))return;
-const br=b.ok&&b.data[0],mt=m.ok&&m.data[0],PT=window.CulmeraPortal;
-h+=`<div class="acct"><div><h2>${esc(A.briefH)}</h2>${br?`<p><span dir="ltr">${esc(br.ref)}</span> · ${esc(A.st[br.status]||br.status)}</p>`:`<p>${esc(A.briefNone)}</p>`}<p><a class="btn p" href="#/brief">${esc(br?A.briefOpen:A.briefStart)}</a></p></div>${PT?PT.card(mt,br):''}<div><h2>${esc(A.detailsH)}</h2><p>${esc(cl.company||'')}${cl.company&&cl.country?' · ':''}${esc(cl.country||'')}</p><p dir="ltr" style="text-align:start">${esc(pr.email||'')}</p><p class="note">${esc(cl.code_used?fill(A.refBy,{code:cl.code_used}):A.direct)}</p></div></div>${!br||br.status==='draft'?`<h2 style="margin-block-start:2.5rem">${esc(A.nextH)}</h2><ol>${A.next.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${PT?PT.extras(br):`<p class="note">${esc(A.pricing)}</p>`}`}
+else{const cl=c.ok&&c.data[0]||{},[b,m]=await Promise.all([rest('client_briefs?select=id,ref,status,updated_at&order=updated_at.desc&limit=20',s),rest('meetings?select=id,starts_at,timezone,duration_min,status,teams_url&status=in.(invited,confirmed,done)&order=starts_at.desc&limit=1',s)]);if(!$('#acct'))return;
+const bl=b.ok&&Array.isArray(b.data)?b.data:[],mt=m.ok&&m.data[0],PT=window.CulmeraPortal,br=bl.find(x=>x.id===selB)||bl.find(x=>!['draft','lost','archived','rejected','cancelled'].includes(x.status))||bl.find(x=>x.status!=='draft')||bl[0]||null;
+if(PT)PT.sel=br?br.id:null;
+const pjl=bl.length>1?`<ul class="pj-list">${bl.map(x=>`<li><button type="button" class="btn${x.id===br.id?' p':''}" data-pj="${esc(x.id)}"${x.id===br.id?' aria-current="true"':''}><span dir="ltr">${esc(x.ref)}</span></button> <span class="pill ${esc(x.status)}">${esc(A.st[x.status]||x.status)}</span></li>`).join('')}</ul>`:'',addp=bl.length&&!bl.some(x=>x.status==='draft')?`<p><button class="btn" type="button" data-addpj>${esc(L.pj.add)}</button></p>`:'';
+h+=`<div class="acct"><div><h2>${esc(A.briefH)}</h2>${br?`<p><span dir="ltr">${esc(br.ref)}</span> · ${esc(A.st[br.status]||br.status)}</p>`:`<p>${esc(A.briefNone)}</p>`}<p><a class="btn p" href="#/brief">${esc(br?A.briefOpen:A.briefStart)}</a></p>${pjl}${addp}</div>${PT?PT.card(mt,br):''}<div><h2>${esc(A.detailsH)}</h2><p>${esc(cl.company||'')}${cl.company&&cl.country?' · ':''}${esc(cl.country||'')}</p><p dir="ltr" style="text-align:start">${esc(pr.email||'')}</p><p class="note">${esc(cl.code_used?fill(A.refBy,{code:cl.code_used}):A.direct)}</p></div></div>${!br||br.status==='draft'?`<h2 style="margin-block-start:2.5rem">${esc(A.nextH)}</h2><ol>${A.next.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}${PT?PT.extras(br):`<p class="note">${esc(A.pricing)}</p>`}`}
 h+=`<p style="margin-block-start:2rem"><button class="btn" type="button" data-so>${esc(A.signOut)}</button></p>`;$('#acct').innerHTML=(ok?'':`<p role="alert">${esc(notice)}</p>`)+h;notice='';hdr();window.CulmeraPortal&&pr.role==='client'&&(CulmeraPortal.rights(),CulmeraPortal.convo&&CulmeraPortal.convo())}
 /* ---------- events ---------- */
 document.addEventListener('submit',async e=>{const f=e.target.closest('form.aform');if(!f)return;e.preventDefault();const b=f.querySelector('button[type=submit]');if(b.disabled)return;
@@ -128,7 +131,10 @@ await run(async()=>{const ch=await pkce();const r=await api('/auth/v1/recover?re
 if(r.ok||r.status===404||r.status===400&&!(r.data.error_code==='captcha_failed'||r.data.error_code==='validation_failed')){say(fill(A.rstSent,{email:m}),true)}else say(why(r))})}
 else if(f.id==='fnp'){const a=($('#np')||{}).value||'',c2=($('#np2')||{}).value||'';if(a.length<10||!/[A-Za-z]/.test(a)||!/\d/.test(a)){say(A.err.pwShort);return}if(a!==c2){say(A.err.mismatch);return}
 await run(async()=>{const s=await session();if(!s){say(A.err.expired);return}const r=await api('/auth/v1/user',{method:'PUT',token:s.access_token,body:{password:a}});if(r.ok){const nn=g('np0');if(st.get(IK)==='1'&&nn.length>=2)await restW('profiles?id=eq.'+encodeURIComponent(s.user.id),s,{method:'PATCH',body:{full_name:nn.slice(0,120)}});st.del(IK);say(A.saved,true);setTimeout(()=>{location.hash='#/account'},900)}else say(why(r))})}});
-document.addEventListener('click',e=>{if(e.target.closest('[data-so]')){signOut().then(()=>{location.hash='#/signin';location.reload()})}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-so]')){signOut().then(()=>{location.hash='#/signin';location.reload()})}
+const pj=e.target.closest('[data-pj]');if(pj&&$('#acct')){selB=pj.dataset.pj;fillAccount();return}
+if(e.target.closest('[data-addpj]')&&$('#acct')){try{localStorage.setItem('culmera.brief.new','1')}catch(x){}location.hash='#/brief'}});
+document.addEventListener('culmera:acct',e=>{if(e.detail&&e.detail.id)selB=e.detail.id;if($('#acct'))fillAccount()});
 /* ---------- header link and search-engine hygiene ---------- */
 function hdr(){const a=$('#acc'),m=$('#mm-acc'),on=!!read();[a,m].forEach(x=>{if(x){x.textContent=on?A.account:A.signIn;x.setAttribute('href',on?'#/account':'#/signin')}})}
 const NOIDX=/^#\/(account|meeting|team|new-password|reset|staff-login)/;

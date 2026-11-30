@@ -584,7 +584,9 @@ window.I18N_PACK={
     "in_discussion": "In Abstimmung",
     "won": "Vereinbart",
     "lost": "Abgeschlossen",
-    "archived": "Archiviert"
+    "archived": "Archiviert",
+    "rejected": "Projekt abgelehnt",
+    "cancelled": "Anfrage storniert"
    },
    "mst": {
     "requested": "Angefragt",
@@ -1188,6 +1190,8 @@ window.I18N_PACK={
     ]
    ],
    "closedNote": "Dieses Briefing ist abgeschlossen. Um es wieder zu öffnen oder etwas Neues zu beginnen, schreiben Sie an {email}.",
+   "rejectedNote": "Wir können dieses Projekt leider nicht übernehmen. Schreiben Sie uns, wenn Sie darüber sprechen möchten.",
+   "cancelledNote": "Diese Projektanfrage wurde storniert.",
    "archivedNote": "Dieses Briefing ist archiviert. Um es wieder zu öffnen oder etwas Neues zu beginnen, schreiben Sie an {email}.",
    "priceH": "So funktioniert die Preisgestaltung",
    "price": [
@@ -2489,5 +2493,16 @@ window.I18N_PACK={
   "Admin handbook": "Admin-Handbuch",
   "Q&A session": "Fragerunde",
   "Templates": "Vorlagen"
+ },
+ "pj": {
+  "projectsH": "Projekte",
+  "add": "Weiteres Projekt hinzufügen",
+  "cancel": "Diese Projektanfrage stornieren",
+  "cancelAsk": "Die Anfrage {ref} stornieren? Unser Team wird informiert. Sie können jederzeit ein neues Projekt starten.",
+  "cancelYes": "Ja, Anfrage stornieren",
+  "cancelNo": "Nein, behalten",
+  "cancelDone": "Die Projektanfrage wurde storniert.",
+  "cancelErr": "Die Anfrage konnte nicht storniert werden. Versuchen Sie es erneut oder schreiben Sie uns.",
+  "cancelLocked": "Die Arbeit an diesem Projekt hat begonnen, daher kann es hier nicht mehr storniert werden. Schreiben Sie uns, wenn Sie etwas ändern möchten."
  }
 };

@@ -6,13 +6,13 @@
    - account extras: status timeline, "how pricing works", the conversation with the team.
    Nothing is deleted automatically. All strings live in L.mt, L.cv and L.dr. */
 (()=>{
-const M=L.mt,R=L.dr,A=L.auth,CV=L.cv,$=s=>document.querySelector(s),G=()=>window.GW,C=()=>G().C,esc=s=>G().esc(s),fill=(s,o)=>G().fill(s,o),AU=()=>window.CulmeraAuth,enc=encodeURIComponent;
+const M=L.mt,R=L.dr,A=L.auth,CV=L.cv,PJ=L.pj,$=s=>document.querySelector(s),G=()=>window.GW,C=()=>G().C,esc=s=>G().esc(s),fill=(s,o)=>G().fill(s,o),AU=()=>window.CulmeraAuth,enc=encodeURIComponent;
 /* ---------- time helpers ---------- */
 const tz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){return 'UTC'}};
 const studio=()=>C().ownerTimezone||'UTC';
 const zl=d=>{try{const p=new Intl.DateTimeFormat('en',{timeZone:studio(),timeZoneName:'shortOffset'}).formatToParts(d?new Date(d):new Date()).find(x=>x.type==='timeZoneName');return p?p.value:'UTC'}catch(e){return 'UTC'}};
 const fmt=(d,z)=>{try{return new Intl.DateTimeFormat(L.locale,{dateStyle:'full',timeStyle:'short',timeZone:z}).format(d)}catch(e){return ''}};
-const CLOSED=['won','lost','archived'],OPENB=['submitted','in_review','scheduled','in_discussion'];
+const CLOSED=['won','lost','archived','rejected','cancelled'],OPENB=['submitted','in_review','scheduled','in_discussion'];
 const MQ='meetings?select=id,starts_at,timezone,duration_min,status,teams_url&status=in.(invited,confirmed,done)&order=starts_at.desc&limit=1';
 const UUIDRE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const pill=s=>`<span class="pill ${esc(s)}">${esc(M.mst[s]||s)}</span>`;
@@ -54,7 +54,7 @@ if(c.err){box.innerHTML=`<p role="alert">${esc(CV.loadErr)}</p><p><button type="
 box.innerHTML=`<p class="cvinfo" role="note">${esc(CV.lead)}</p>${CS.msg?`<p class="${CS.ok?'note okm':'err'}" role="${CS.ok?'status':'alert'}" id="cvmsg">${esc(CS.msg)}</p>`:''}${CS.msgs.length?`<div class="cvl">${window.CulmeraChat.list(CS.msgs,tz(),cvMsg)}</div>`:`<p>${esc(CV.empty)}</p>`}${cvForm()}`}
 async function cvLoad(){const box=$('#cv');if(!box)return;CS.ctx=null;cvPaint();
 const s=await AU().session();if(!$('#cv')||!s)return;
-const br=await AU().rest('client_briefs?select=id,ref,status&order=updated_at.desc&limit=1',s);if(!$('#cv'))return;
+const sel=window.CulmeraPortal&&window.CulmeraPortal.sel,br=await AU().rest('client_briefs?select=id,ref,status&'+(UUIDRE.test(sel||'')?'id=eq.'+enc(sel):'order=updated_at.desc&limit=1'),s);if(!$('#cv'))return;
 if(!br.ok||!Array.isArray(br.data)){CS.ctx={err:true};cvPaint();return}
 const b=br.data[0];if(!b||b.status==='draft'){box.innerHTML='';const h=box.previousElementSibling;if(h&&h.classList.contains('cvt'))h.hidden=true;return}
 ofLoad(b,s);const q=enc(b.id),[ms,mt]=await Promise.all([AU().rest('brief_messages?select=id,sender,kind,body,price_text,meeting_id,created_at&brief_id=eq.'+q+'&order=created_at.asc&limit=200',s),AU().rest('meetings?select=id,starts_at,timezone,duration_min,status,teams_url&brief_id=eq.'+q+'&order=starts_at.desc&limit=20',s)]);
@@ -145,14 +145,14 @@ function pgIndex(st){let i=st==='submitted'?0:(st==='in_review'||st==='scheduled
 if(c&&c.status==='sent')i=Math.max(i,2);if(c&&c.status==='accepted')i=Math.max(i,3);if(OF.stage==='building')i=Math.max(i,4);if(OF.stage==='delivered')i=Math.max(i,5);return i}
 function trackInner(st,ref){const i=pgIndex(st);return `<h2 style="margin-block-start:2.5rem">${esc(R.statusH)}</h2><p class="note">${esc(R.statusLead)} <span dir="ltr">${esc(ref)}</span></p><ol class="tl">${PG.steps.map((x,k)=>`<li class="${k<i?'dn':k===i?'nw':''}" ${k===i?'aria-current="step"':''}><span class="tk" aria-hidden="true">${k<i?'✓':k+1}</span><div><b>${esc(x[0])}</b> <span class="sr">(${esc(k<i?R.stepsDone:k===i?R.stepsNow:R.stepsNext)})</span><span class="note">${esc(x[1])}</span></div></li>`).join('')}</ol>`}
 const pgPaint=()=>{const e=$('#pgt');if(e&&OF.b)e.innerHTML=trackInner(OF.b.status,OF.b.ref)};
-async function ofLoad(b,s){OF.b=b;const t=++OFN;
+async function ofLoad(b,s){OF.b=b;if(PC.for!==b.id){PC.for=b.id;PC.ask=false;PC.msg='';PC.good=false}const t=++OFN;
 const [o,p]=await Promise.all([AU().rest(OQ+enc(b.id)+'&order=created_at.desc&limit=10',s),AU().rest('my_project_stage?select=stage&limit=1',s)]);
 if(t!==OFN||(!$('#of')&&!$('#pgt')))return;
 if(o.ok&&Array.isArray(o.data)){OF.offers=o.data;OF.ok=true;OF.hide=false}
 else if(o.offline||o.status===0){OF.ok=false;OF.hide=false}   /* connection lost: say so, with Retry */
 else{OF.hide=true;OF.offers=[]}                                /* table missing (migration not run) or refused: hide the section, say nothing */
 OF.stage=p.ok&&Array.isArray(p.data)&&p.data[0]&&(p.data[0].stage==='building'||p.data[0].stage==='delivered')?p.data[0].stage:'';
-ofPaint();pgPaint()}
+ofPaint();pgPaint();pjPaint()}
 async function ofAnswer(id,to){if(OF.busy)return;const o=OF.offers.find(x=>x.id===id);if(!o||o.status!=='sent')return;
 OF.busy=true;OF.msg='';OF.good=false;ofPaint();
 const s=await AU().session();
@@ -172,12 +172,28 @@ if(!UUIDRE.test(id))return;
 if(a==='accept'||a==='decline'){OF.ask=a;OF.askId=id;OF.msg='';ofPaint();const k=a==='decline'?$('#ofnote'):$('#ofback');k&&k.focus()}
 else if(a==='accept-yes')ofAnswer(id,'accepted');else if(a==='decline-yes')ofAnswer(id,'declined')});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='ofnote'&&$('#of')){OF.note=t.value;const c=$('#ofcnt');c&&(c.textContent=fill(OFT.count,{n:t.value.length}))}});
+/* cancel a project request: allowed from "submitted" until the Founder sets the stage to building (the database enforces the same rule) */
+const PC={ask:false,busy:false,msg:'',good:false,for:''},CANCELLABLE=['submitted','in_review','scheduled','in_discussion'];
+function pjPaint(){const e=$('#pjc');if(!e)return;const b=OF.b,msg=PC.msg?`<p class="${PC.good?'note okm':'err'}" role="${PC.good?'status':'alert'}" id="pjmsg">${esc(PC.msg)}</p>`:'';
+if(!b||!CANCELLABLE.includes(b.status)){e.innerHTML=msg;return}
+if(OF.stage){e.innerHTML=msg+`<p class="note">${esc(PJ.cancelLocked)}</p>`;return}
+e.innerHTML=msg+(PC.ask?`<div class="card cb" role="group"><p>${esc(fill(PJ.cancelAsk,{ref:b.ref}))}</p><p><button class="btn p" type="button" data-pjc="yes"${PC.busy?' disabled':''}>${esc(PJ.cancelYes)}</button> <button class="btn" type="button" data-pjc="no"${PC.busy?' disabled':''}>${esc(PJ.cancelNo)}</button></p></div>`:`<p><button class="btn" type="button" data-pjc="ask">${esc(PJ.cancel)}</button></p>`)}
+async function pjCancel(){const b=OF.b;if(!b||PC.busy)return;PC.busy=true;pjPaint();const s=await AU().session();
+if(!s){PC.busy=false;PC.ask=false;PC.good=false;PC.msg=OFT.errAuth;pjPaint();return}
+const r=await AU().restW('client_briefs?id=eq.'+enc(b.id)+'&status=in.(submitted,in_review,scheduled,in_discussion)',s,{method:'PATCH',prefer:'return=representation',body:{status:'cancelled'}});
+PC.busy=false;PC.ask=false;
+if(r.ok&&Array.isArray(r.data)&&r.data[0]){PC.good=true;PC.msg=PJ.cancelDone;document.dispatchEvent(new CustomEvent('culmera:acct',{detail:{id:b.id}}));return}
+PC.good=false;PC.msg=/work has started/i.test(String((r.data&&r.data.message)||''))?PJ.cancelLocked:r.ok?OFT.errChanged:(r.offline||r.status===0)?OFT.errOffline:r.status===401?OFT.errAuth:PJ.cancelErr;pjPaint()}
+document.addEventListener('click',e=>{const x=e.target.closest('button[data-pjc]');if(!x||!x.closest('#pjc'))return;const a=x.dataset.pjc;
+if(a==='ask'){PC.ask=true;PC.msg='';pjPaint();const k=$('[data-pjc="no"]');k&&k.focus()}
+else if(a==='no'){PC.ask=false;pjPaint();const k=$('[data-pjc="ask"]');k&&k.focus()}
+else if(a==='yes')pjCancel()});
 function timeline(br){if(!br)return '';const st=br.status,i=R.steps.findIndex(x=>x[0]===st);
-if(i<0)return `<h2 style="margin-block-start:2.5rem">${esc(R.statusH)}</h2><p><span dir="ltr">${esc(br.ref)}</span> · <span class="pill">${esc(A.st[st]||st)}</span></p><p class="note">${esc(fill(st==='lost'?R.closedNote:R.archivedNote,{email:C().email}))}</p>`;
+if(i<0)return `<h2 style="margin-block-start:2.5rem">${esc(R.statusH)}</h2><p><span dir="ltr">${esc(br.ref)}</span> · <span class="pill">${esc(A.st[st]||st)}</span></p><p class="note">${esc(fill(st==='lost'?R.closedNote:st==='rejected'?R.rejectedNote:st==='cancelled'?R.cancelledNote:R.archivedNote,{email:C().email}))}</p>`;
 return `<h2 style="margin-block-start:2.5rem">${esc(R.statusH)}</h2><p class="note">${esc(R.statusLead)} <span dir="ltr">${esc(br.ref)}</span></p><ol class="tl">${R.steps.map((x,k)=>`<li class="${k<i?'dn':k===i?'nw':''}" ${k===i?'aria-current="step"':''}><span class="tk" aria-hidden="true">${k<i?'✓':k+1}</span><div><b>${esc(x[1])}</b> <span class="sr">(${esc(k<i?R.stepsDone:k===i?R.stepsNow:R.stepsNext)})</span><span class="note">${esc(x[2])}</span></div></li>`).join('')}</ol>`}
 const pricing=()=>`<h2 style="margin-block-start:2.5rem">${esc(R.priceH)}</h2><div class="pgrid">${R.price.map(p=>`<article class="pr"><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></article>`).join('')}</div><p class="note">${esc(R.priceNote)}</p>`;
-const live=br=>!!br&&br.status!=='draft'&&br.status!=='lost'&&br.status!=='archived';
-const extras=br=>(br&&br.status!=='draft'?`<div id="of"></div><h2 class="cvt" style="margin-block-start:2.5rem">${esc(CV.h)}</h2><div id="cv" aria-live="polite"><p>${esc(CV.loading)}</p></div>`:'')+(live(br)?`<div id="pgt">${trackInner(br.status,br.ref)}</div>`:timeline(br))+pricing();
+const live=br=>!!br&&br.status!=='draft'&&br.status!=='lost'&&br.status!=='archived'&&br.status!=='rejected'&&br.status!=='cancelled';
+const extras=br=>(br&&br.status!=='draft'?`<div id="of"></div><div id="pjc"></div><h2 class="cvt" style="margin-block-start:2.5rem">${esc(CV.h)}</h2><div id="cv" aria-live="polite"><p>${esc(CV.loading)}</p></div>`:'')+(live(br)?`<div id="pgt">${trackInner(br.status,br.ref)}</div>`:timeline(br))+pricing();
 /* ---------- data export / deletion requests ---------- */
 let DR={list:[],ok:true,ask:false,msg:'',good:false,busy:false};
 const kindL=k=>k==='export'?R.kindExport:R.kindDeletion,pend=k=>DR.list.find(x=>x.kind===k&&(x.status==='open'||x.status==='in_progress'));

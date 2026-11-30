@@ -584,7 +584,9 @@ window.I18N_PACK={
     "in_discussion": "En discussion",
     "won": "Convenu",
     "lost": "Clos",
-    "archived": "Archivé"
+    "archived": "Archivé",
+    "rejected": "Projet refusé",
+    "cancelled": "Demande annulée"
    },
    "mst": {
     "requested": "Demandé",
@@ -1188,6 +1190,8 @@ window.I18N_PACK={
     ]
    ],
    "closedNote": "Ce brief est clos. Pour le rouvrir ou en démarrer un nouveau, écrivez à {email}.",
+   "rejectedNote": "Nous ne pouvons pas prendre en charge ce projet. Écrivez-nous si vous souhaitez en discuter.",
+   "cancelledNote": "Cette demande de projet a été annulée.",
    "archivedNote": "Ce brief est archivé. Pour le rouvrir ou en démarrer un nouveau, écrivez à {email}.",
    "priceH": "Comment fonctionne la tarification",
    "price": [
@@ -2489,5 +2493,16 @@ window.I18N_PACK={
   "Admin handbook": "Manuel d’administration",
   "Q&A session": "Séance de questions-réponses",
   "Templates": "Modèles"
+ },
+ "pj": {
+  "projectsH": "Projets",
+  "add": "Ajouter un autre projet",
+  "cancel": "Annuler cette demande de projet",
+  "cancelAsk": "Annuler la demande {ref} ? Notre équipe en sera informée. Vous pouvez démarrer un nouveau projet à tout moment.",
+  "cancelYes": "Oui, annuler la demande",
+  "cancelNo": "Non, la garder",
+  "cancelDone": "La demande de projet a été annulée.",
+  "cancelErr": "Nous n’avons pas pu annuler la demande. Réessayez ou écrivez-nous.",
+  "cancelLocked": "Le travail sur ce projet a commencé, il ne peut donc plus être annulé ici. Écrivez-nous si vous avez besoin d’un changement."
  }
 };
