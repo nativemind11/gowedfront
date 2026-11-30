@@ -83,11 +83,11 @@ window.CATALOG={
     "portfolio",
     "hospitality-site"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -132,11 +132,11 @@ window.CATALOG={
     "hospitality-site",
     "events"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -181,11 +181,11 @@ window.CATALOG={
     "events",
     "nonprofit"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -230,11 +230,11 @@ window.CATALOG={
     "nonprofit",
     "education-showcase"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -279,11 +279,11 @@ window.CATALOG={
     "education-showcase",
     "institutional"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -328,11 +328,11 @@ window.CATALOG={
     "institutional",
     "microsite"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -377,11 +377,11 @@ window.CATALOG={
     "microsite",
     "content-media"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -426,11 +426,11 @@ window.CATALOG={
     "content-media",
     "docs-knowledge"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -475,11 +475,11 @@ window.CATALOG={
     "docs-knowledge",
     "corporate"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -524,11 +524,11 @@ window.CATALOG={
     "corporate",
     "landing-page"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -573,11 +573,11 @@ window.CATALOG={
     "landing-page",
     "portfolio"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -622,11 +622,11 @@ window.CATALOG={
     "subscriptions",
     "marketplace"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -671,11 +671,11 @@ window.CATALOG={
     "marketplace",
     "b2b-wholesale"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -720,11 +720,11 @@ window.CATALOG={
     "b2b-wholesale",
     "dropshipping-pod"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -769,11 +769,11 @@ window.CATALOG={
     "dropshipping-pod",
     "auctions-rentals"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -818,11 +818,11 @@ window.CATALOG={
     "auctions-rentals",
     "catalog-orders"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -867,11 +867,11 @@ window.CATALOG={
     "catalog-orders",
     "configurator-store"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -916,11 +916,11 @@ window.CATALOG={
     "configurator-store",
     "online-store"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -965,11 +965,11 @@ window.CATALOG={
     "online-store",
     "digital-store"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1014,11 +1014,11 @@ window.CATALOG={
     "digital-store",
     "subscriptions"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1063,11 +1063,11 @@ window.CATALOG={
     "table-booking",
     "ticketing"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1112,11 +1112,11 @@ window.CATALOG={
     "ticketing",
     "rentals"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1161,11 +1161,11 @@ window.CATALOG={
     "rentals",
     "on-demand"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1210,11 +1210,11 @@ window.CATALOG={
     "on-demand",
     "travel"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1259,11 +1259,11 @@ window.CATALOG={
     "travel",
     "appointments"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1308,11 +1308,11 @@ window.CATALOG={
     "appointments",
     "stays"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1357,11 +1357,11 @@ window.CATALOG={
     "stays",
     "table-booking"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1406,11 +1406,11 @@ window.CATALOG={
     "erp",
     "hr"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1455,11 +1455,11 @@ window.CATALOG={
     "hr",
     "project-management"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1504,11 +1504,11 @@ window.CATALOG={
     "project-management",
     "accounting"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1553,11 +1553,11 @@ window.CATALOG={
     "accounting",
     "logistics"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1602,11 +1602,11 @@ window.CATALOG={
     "logistics",
     "pos"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1651,11 +1651,11 @@ window.CATALOG={
     "pos",
     "property-mgmt"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1700,11 +1700,11 @@ window.CATALOG={
     "property-mgmt",
     "support-desk"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1749,11 +1749,11 @@ window.CATALOG={
     "support-desk",
     "documents-esign"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1798,11 +1798,11 @@ window.CATALOG={
     "documents-esign",
     "portals"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1847,11 +1847,11 @@ window.CATALOG={
     "portals",
     "saas"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1896,11 +1896,11 @@ window.CATALOG={
     "saas",
     "crm"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1945,11 +1945,11 @@ window.CATALOG={
     "crm",
     "erp"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -1994,11 +1994,11 @@ window.CATALOG={
     "fintech",
     "real-estate"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2043,11 +2043,11 @@ window.CATALOG={
     "real-estate",
     "automotive"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2092,11 +2092,11 @@ window.CATALOG={
     "automotive",
     "hospitality-systems"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2141,11 +2141,11 @@ window.CATALOG={
     "hospitality-systems",
     "industry-iot"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2190,11 +2190,11 @@ window.CATALOG={
     "industry-iot",
     "legal"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2239,11 +2239,11 @@ window.CATALOG={
     "legal",
     "government"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2288,11 +2288,11 @@ window.CATALOG={
     "government",
     "media-streaming"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2337,11 +2337,11 @@ window.CATALOG={
     "media-streaming",
     "recruitment"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2386,11 +2386,11 @@ window.CATALOG={
     "recruitment",
     "community"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2435,11 +2435,11 @@ window.CATALOG={
     "community",
     "sports-fitness"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2484,11 +2484,11 @@ window.CATALOG={
     "sports-fitness",
     "games"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2533,11 +2533,11 @@ window.CATALOG={
     "games",
     "emerging-tech"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2582,11 +2582,11 @@ window.CATALOG={
     "emerging-tech",
     "education-lms"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2631,11 +2631,11 @@ window.CATALOG={
     "education-lms",
     "healthcare"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2680,11 +2680,11 @@ window.CATALOG={
     "healthcare",
     "fintech"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2729,11 +2729,11 @@ window.CATALOG={
     "automation",
     "bi"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2778,11 +2778,11 @@ window.CATALOG={
     "bi",
     "internal-tools"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2827,11 +2827,11 @@ window.CATALOG={
     "internal-tools",
     "ai-data-platform"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2876,11 +2876,11 @@ window.CATALOG={
     "ai-data-platform",
     "chatbots"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2925,11 +2925,11 @@ window.CATALOG={
     "chatbots",
     "automation"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -2974,11 +2974,11 @@ window.CATALOG={
     "configurator-3d",
     "virtual-showroom"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3023,11 +3023,11 @@ window.CATALOG={
     "virtual-showroom",
     "ar"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3072,11 +3072,11 @@ window.CATALOG={
     "ar",
     "launch-campaign"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3121,11 +3121,11 @@ window.CATALOG={
     "launch-campaign",
     "digital-twin"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3170,11 +3170,11 @@ window.CATALOG={
     "digital-twin",
     "virtual-events"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3219,11 +3219,11 @@ window.CATALOG={
     "virtual-events",
     "interactive-identity"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3268,11 +3268,11 @@ window.CATALOG={
     "interactive-identity",
     "recording-studio"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3317,11 +3317,11 @@ window.CATALOG={
     "recording-studio",
     "interactive-studio"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3366,11 +3366,11 @@ window.CATALOG={
     "interactive-studio",
     "configurator-3d"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3415,11 +3415,11 @@ window.CATALOG={
     "admin-cms",
     "multi-region"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3464,11 +3464,11 @@ window.CATALOG={
     "multi-region",
     "migration"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3513,11 +3513,11 @@ window.CATALOG={
     "migration",
     "redesign"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3562,11 +3562,11 @@ window.CATALOG={
     "redesign",
     "maintenance"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3611,11 +3611,11 @@ window.CATALOG={
     "maintenance",
     "audit"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3660,11 +3660,11 @@ window.CATALOG={
     "audit",
     "training"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3709,11 +3709,11 @@ window.CATALOG={
     "training",
     "mobile-apps"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3758,11 +3758,11 @@ window.CATALOG={
     "mobile-apps",
     "integrations"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",
@@ -3807,11 +3807,11 @@ window.CATALOG={
     "integrations",
     "admin-cms"
    ],
-   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in a discovery meeting.",
+   "p2": "Choose the modules that matter, set the level of 3D and motion, and describe how it should feel. We refine the scope together in writing. If we need to talk, our team will invite you to a short call.",
    "faq": [
     [
      "Can it be adapted to my sector?",
-     "Yes. The modules are chosen around your needs and refined in the discovery meeting."
+     "Yes. The modules are chosen around your needs and refined together in writing. If we need to talk, our team will invite you to a short call."
     ],
     [
      "Can I combine it with other types?",

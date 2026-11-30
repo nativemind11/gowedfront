@@ -1,3 +1,23 @@
+# Phase 4B (front): the FOUNDER side of offers  [PARTLY DONE: written, NOT yet confirmed in a browser. Read "STATE" first]
+Deploy order for the whole phase: migration-014, then the Phase 4 back end, then this front end. Do NOT publish this front end until the open items below are closed.
+STATE (honest):
+- `node --check js/team.js` passes and `node tools/validate.js` shows the same 6 old failures only. Nothing else about team.js is proven.
+- `tools/offer-founder-test.py` (mock Supabase + mock /api/reply): last run 62 checks passed, 7 failed, then the run stopped (the local server was gone). The 7 failures were NOT yet judged: several look like errors in the test (a textarea `maxlength` stops the test from typing a 1001-character text; an expected message in a different case), the rest could be real. Judge each one first.
+- `tools/offer-test.py` (client side): its one failing check (Arabic price) was a wrong expectation (Arabic prints `1,200.50 USD`); the check in the file is corrected, but the whole file was NOT re-run after that.
+DONE:
+- `js/team.js` (Founder only): reads `brief_offers`; offer form in the client page (`offer`) and in the visitor page (`voffer`); live warning against the client's own range (`LRE`, last number x 1/7/30; `From N`, `No fixed timeline`, empty, unknown = no warning); list with status, email state, price `USD 1,200`, duration built from `dur_unit` + days (as in the account), scope/terms/client reason escaped; Withdraw (asks first), Resend email, and for visitor offers Mark accepted / declined (asks first); `stage_mail` button next to the project status (hidden while the stage is "not started"); CSV "Offers" = ref,status,price_usd,duration_text,email_status,created_utc,answered_utc (no scope, terms or reason). Errors are chosen by `code` and HTTP status, never by the English `error` text. Partner and Director code paths are unchanged: they never read `brief_offers` and never call /reply.
+- `js/i18n/{en,ar,de,fr}.js`: new `L.tof` (same keys in all four; French has no-break spaces before ? : ; !).
+- "Discovery conversation" wording removed in en, de, fr AND ar (the prompt said Arabic had none: it had it) and in all 77 service entries of `js/catalog.js` (+ the matching translation keys). New wording: "we review your brief and reply within 24 hours" / "if we need to talk, our team will invite you to a short call". `brief.discH` is not used by any code; its text is now "What happens next".
+- `css/style.css` (end): `.ofwarn`, `.ofrow`.
+- Everything of Phase 4A is included again (`js/portal.js`, tests) so one zip is enough.
+NOT DONE:
+- Judge and fix the 7 failures of `offer-founder-test.py`, then re-run it to the end.
+- `tools/roles-test.py`: add `/brief_offers`, `/my_project_stage` and `/reply` to the Partner/Director forbidden reads (the code already avoids them; the test is not updated).
+- Front mutation check (5+ deliberate breaks, each must be caught).
+- `tools/i18n-test.py` for all pages in four languages at 360 and 1280.
+- The old tests re-run against the baseline (`brief-test`, `onepage-test`, `roles-test`, `notify-test`, `portal-test`, `auth-test`, `launch-test`, `convo-test`, `announce-test`, `team-test`) and the Phase 3 browser tests (Founder invitation, client accept/decline/cancel).
+- NOT RUN, ever: real Supabase, real email, Turnstile, `npm run test:rls`, a real phone, RTL screenshots.
+
 # Phase 4A (front): the CLIENT side of offers + follow-up bar  [browser-tested with mock Supabase only: see the end]
 Deploy order for the whole phase: migration-014, then the Phase 4 back end, then this front end. Without migration 014 the offer section hides itself silently (404) and the page works as before.
 - `js/portal.js`: new `#of` section in the account (only when there is an offer; no heading otherwise). Reads `brief_offers` (his own rows, no req_id/email_status) and `my_project_stage?select=stage`. Card: price `USD 1,200` (Latin digits, `dir=ltr`), duration BUILT from `dur_unit` + `dur_min_days/dur_max_days` (not from the English `duration_text`; Arabic dual/plural rules, a range never takes the singular or dual), scope and terms with `esc()` + `dir=auto` (empty terms = nothing). Accept asks first ("Accept this offer for USD 1,200?"), then ONE PATCH `brief_offers?id=eq.X&status=eq.sent` with `{status:'accepted'}`; Decline opens an optional reason (max 1000) then `{status:'declined',answer_note}`. After one row comes back: `notify('offer', id)` and a confirmation with NO date. Zero rows = "offer changed" + reload. 401 and connection-lost have their own messages. Focus goes to the status message. Table missing = section hidden; connection lost = message + Retry.

@@ -508,3 +508,7 @@ form[data-form=ann] .btn.p{min-inline-size:9rem;margin-block-start:1.4rem;border
 .ofc-h{font-size:1rem;margin:1.2rem 0 .3rem;color:var(--gold)}.ofc-tx{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ivory);margin:.2rem 0}.ofc-acts{display:flex;gap:.7rem;flex-wrap:wrap;margin-block-start:1.2rem}
 .ofc textarea{display:block;inline-size:100%;box-sizing:border-box;margin-block-start:.4rem}
 .pill.of-sent{border-color:var(--gold);color:var(--gold)}.pill.of-accepted{background:var(--gold);border-color:var(--gold);color:var(--ink)}.pill.of-declined,.pill.of-withdrawn,.pill.of-replaced{color:var(--steel)}
+/* Phase 4B: the Project Manager's offer form, list and warning */
+.ofwarn{color:#f0c27a;font-weight:600}.note.ofwarn[hidden],.ofwarn[hidden]{display:none}
+.ofrow{margin-block:1rem;overflow-wrap:anywhere}.ofrow .tm-dl dd{overflow-wrap:anywhere}
+.cform select[name="ou"]{inline-size:100%}

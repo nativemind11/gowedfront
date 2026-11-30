@@ -144,7 +144,7 @@ with sync_playwright() as p:
         got = [strip(x) for x in pg.evaluate("[...document.querySelectorAll('#of .rl li .note span[dir=auto]')].map(x=>x.textContent)")]
         ok(got == want, 'J %s durations %s (got %s)' % (lg, want, got))
     reset(offers=[offer(OID, price=1200.5)]); pg = page('ar'); open_(pg)
-    ok('USD 1,200.50' in strip(pg.inner_text('#of')) and re.search('[\u0660-\u0669]', pg.inner_text('#of')) is None, 'J ar: price with Latin digits')
+    t = strip(pg.inner_text('#of')); ok('1,200.50' in t and 'USD' in t and re.search('[\u0660-\u0669]', t) is None, 'J ar: price with Latin digits (the currency code may come after the number in Arabic)')
     # K four languages x two widths: no overflow, no English left over
     ENG = ['What is included', 'Accept this offer', 'Decline this offer', 'Waiting for your answer', 'Duration', 'Under review', 'Offer accepted', 'Project in progress']
     for lg in ('en', 'ar', 'de', 'fr'):
