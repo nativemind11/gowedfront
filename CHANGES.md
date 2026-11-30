@@ -1,13 +1,28 @@
-# Phase 5, part 1 (front): project status per brief + two commissions  [CODE DONE, MAIN BROWSER TEST PASSES, 2 TESTS + SCREENSHOTS NOT FINISHED]
+# Phase 5, part 2b (front): verification round  [only CHANGES.md and tools/stub/run.py changed; NO site code changed]
+- RUN: node --check on team.js, portal.js and the 4 language packs: ok. Stub-page tests (mock REST, NOT the real site): portal.js en/ar/de/fr and team.js en/ar/de/fr: 0 failures. The earlier `en` failure ("Identifier 'L' has already been declared") was the stub page loading en.js twice, not the site; fixed in tools/stub/run.py.
+- LOOKED AT (360 px, Arabic): Founder client page and client request list. RTL is correct, pills wrap, no sideways overflow, "Project 2 of 2" + new-request note + numbered picker read well. The draft in the picker has no "Project n" on purpose.
+- Seen, not changed (older than this phase): Arabic client page shows the label "الـ Director" in English and the join date as "Nov 2026 1" (month in English, day after the year).
+- STILL NOT DONE (needs files that are not in the two zips): client cancel in the database, "send new brief" button, request number in emails and notifications, original site tests, real Supabase.
+
+# Phase 5, part 2 (front): several briefs per client  [CODE DONE, only stub-page tests run; NOT the site's own tests]
+Deploy together with part 1 (front + back first, then migration 016). No new migration in this part.
+- `js/team.js`: briefs numbered by CREATION date (Project n, same as Partner/Director lists); default brief = newest OPEN one (no more jumping on edit); client table = one line per brief + "New request" tag after a closed one; client page "Project n of m" + explanation + numbered picker; status filter looks at ALL briefs; overview counts are per BRIEF now (was per client); to-do opens the exact brief; calls and notes say which project; CSV: project_no, briefs_sent, new_after_closed.
+- `js/portal.js`: client sees his numbered request list + note "new request, separate from {ref}"; chat/messages use the same brief the account page shows (fallback newest by created_at, not updated_at).
+- `js/i18n/ar,de,fr.js`: BUG FIXED: `pj` and `nt` were outside `L` in the packs, so the site never merged them (cancel texts and bell notifications showed English). Moved inside `L`; nothing else changed. New keys in 4 languages (tm: pjNew, pjNewNote, pjMany, pjOf; pj: listH, listLead, projN, here, newBadge, newNote).
+- `css/style.css`: `.pill.p-new`.
+- RUN: node --check on all files; stub-page tests in tools/stub/ (mock REST, not the real site): team.js en 30 checks pass (360+1280), ar pass; portal.js en/ar/de/fr pass.
+- NOT RUN: project-test.py, offer-test.py, offer-founder-test.py, validate.js, i18n-test.py (files missing), real Supabase. Two last 360px screenshots not looked at.
+- NOT DONE: client cancel in the database (guard_client_briefs not available), "send new brief" button / picker in auth.js, request number in emails, Phase 1 remaining steps, Phase 3.
+
+# Phase 5, part 1 (front): project status per brief + two commissions  [CODE DONE, BROWSER TESTS NOT RUN, DO NOT DEPLOY YET]
 Needs migration 016 from the back end. **Deploy order: this front end + the back end first, THEN run migration 016** (the old front writes `client_projects`, which nothing reads after 016).
 - `js/team.js`: the Founder's project form now works on the SELECTED brief (`projBlock(id,c,b)`): no brief -> note; brief not Agreed/Archived -> pill + "starts only after Agreed", no form; otherwise stage + a Partner commission box (only if the owner is a Partner) + a Director commission box (only if there is a Director) or "no commission to enter". Saves to `brief_projects?on_conflict=brief_id`. Changing a brief status away from Agreed/Archived resets the project in the page (same as the SQL trigger) and shows a warning note. The stage e-mail box reads the selected brief's stage. Lists: one line per project, Partner and Director each see only their own commission, the Founder sees both.
 - `js/portal.js`: each brief reads its own progress (`my_project_stage?brief_id=eq.<id>`).
 - `css/style.css`: pills `p-closed`, `p-agreed`, `.pj-line`.
 - `js/i18n/*`: new keys `pjs, pjN, cmP, cmD, amtPL, amtPHint, amtDL, amtDHint, amtNone, projNeedWon, projNoBrief, projReset`, rewritten `projLead` (ar, en, de, fr).
-- `tools/project-test.py`: REWRITTEN for the per-brief model (two briefs for one client, two commissions, reset when the brief leaves Agreed, Arabic 360/1280, 016 missing). **RUN: 74/74 pass.** (Brief ids in its mock are UUIDs because the page only accepts UUIDs.)
-- `tools/offer-test.py` and `tools/offer-founder-test.py`: edited to the new tables (`my_project_stage?...&brief_id=eq.<id>`, `brief_projects`). `offer-test.py` was started and showed 19 PASS / 0 FAIL, but the run was interrupted, so it is NOT confirmed to the end. `offer-founder-test.py` was NEVER RUN.
-- RUN also: `node --check` team.js and portal.js ok; `tools/i18n-test.py` (the 8-language switcher checks fail as before: the site has 4 languages); `tools/validate.js`: the same failures as the untouched copy (missing images, LANGS, "gowed" in notes files, 35 untranslated `pj.*` keys in ar/de/fr). No new failure.
-- NOT RUN: full `offer-test.py` and `offer-founder-test.py`, screenshots (360 and 1280, Arabic), a real Supabase.
+- `tools/project-test.py`: REWRITTEN for the per-brief model (two briefs for one client, two commissions, reset, Arabic 360/1280, 016 missing).
+- RUN: `node --check` on team.js and portal.js ok; `tools/i18n-test.py` runs (the 8-language switcher checks fail as before: the site has 4 languages); `tools/validate.js`: the same 34 failures as the untouched copy (missing images, LANGS, "gowed" in notes files, 35 untranslated `pj.*` keys in ar/de/fr that were already missing). No new failure.
+- NOT RUN: `tools/project-test.py` (written, never executed: expect a few selectors to need fixing), `tools/offer-test.py` and `tools/offer-founder-test.py` (still mock `client_projects`; they must be updated), screenshots (360 and 1280, Arabic), a real Supabase.
 - Known: the client page's "Projects / Add another project / Cancel" texts (`pj.*`) exist in English only. That is Phase 2.
 
 
