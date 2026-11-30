@@ -55,7 +55,7 @@ const s=await AU().session();if(!$('#cv')||!s)return;
 const br=await AU().rest('client_briefs?select=id,ref,status&order=updated_at.desc&limit=1',s);if(!$('#cv'))return;
 if(!br.ok||!Array.isArray(br.data)){CS.ctx={err:true};cvPaint();return}
 const b=br.data[0];if(!b||b.status==='draft'){box.innerHTML='';const h=box.previousElementSibling;if(h&&h.classList.contains('cvt'))h.hidden=true;return}
-const q=enc(b.id),[ms,mt]=await Promise.all([AU().rest('brief_messages?select=id,sender,kind,body,price_text,meeting_id,created_at&brief_id=eq.'+q+'&order=created_at.asc&limit=200',s),AU().rest('meetings?select=id,starts_at,timezone,duration_min,status,teams_url&brief_id=eq.'+q+'&order=starts_at.desc&limit=20',s)]);
+ofLoad(b,s);const q=enc(b.id),[ms,mt]=await Promise.all([AU().rest('brief_messages?select=id,sender,kind,body,price_text,meeting_id,created_at&brief_id=eq.'+q+'&order=created_at.asc&limit=200',s),AU().rest('meetings?select=id,starts_at,timezone,duration_min,status,teams_url&brief_id=eq.'+q+'&order=starts_at.desc&limit=20',s)]);
 if(!$('#cv'))return;if(!ms.ok||!mt.ok||!Array.isArray(ms.data)||!Array.isArray(mt.data)){CS.ctx={err:true};cvPaint();return}
 CS.ctx={uid:s.user.id,brief:b};CS.msgs=ms.data;CS.mts=mt.data;cvPaint()}
 const cvWhy=r=>{const m=String((r.data&&r.data.message)||'');if(r.offline||r.status===0)return CV.errOffline;if(r.status===401)return CV.errAuth;if(/too many/i.test(m))return CV.errRate;return CV.errGeneric};
@@ -71,7 +71,7 @@ cvFail(cvWhy(r2))}
 document.addEventListener('click',e=>{const x=e.target.closest('button');if(!x||x.dataset.cv===undefined||!$('#cv'))return;const a=x.dataset.cv;
 if(a==='send')cvSend();else if(a==='retry')cvLoad()});
 document.addEventListener('input',e=>{const t=e.target;if(!$('#cv'))return;if(t.id==='cvbody'){CS.body=t.value;const c=$('#cvcnt');c&&(c.textContent=fill(CV.count,{n:t.value.length}))}});
-const convo=()=>{CS={...CS,ctx:null,msgs:[],mts:[],busy:false,msg:'',ok:false,body:'',rid:uuid()};return cvLoad()};
+const convo=()=>{OF=ofFresh();OFN++;CS={...CS,ctx:null,msgs:[],mts:[],busy:false,msg:'',ok:false,body:'',rid:uuid()};return cvLoad()};
 /* ---------- the call card on the account page ---------- */
 function card(mt){MS.last=mt||null;let h=`<h2>${esc(A.meetH)}</h2>`;
 const msg=MS.msg?`<p class="${MS.ok?'note okm':'err'}" role="${MS.ok?'status':'alert'}" id="mcmsg" tabindex="-1">${esc(MS.msg)}</p>`:'';
@@ -101,11 +101,81 @@ document.addEventListener('click',e=>{const x=e.target.closest('button[data-iv]'
 if(a==='accept')answer(id,'confirmed');else if(a==='decline')answer(id,'declined');else if(a==='cancel-yes')answer(id,'cancelled');
 else if(a==='cancel'){MS.ask=id;MS.msg='';repaintCard();const k=$('[data-iv="cancel-no"]');k&&k.focus()}
 else if(a==='cancel-no'){MS.ask=null;repaintCard();const k=$('[data-iv="cancel"]');k&&k.focus()}});
+/* ---------- the written offer (Phase 4) ----------
+   The Founder writes an offer (price in USD, what is included, duration). The client reads it here (table brief_offers, his own rows only) and answers it
+   with ONE PATCH of status (+ his reason) on the open offer; then the page tells /api/notify. The browser never sends an amount, a date or any other column.
+   The duration is built from the structured columns (the server stores English text only). The project amount (client_projects.amount_usd) is never read here.
+   No date is promised anywhere. All strings live in L.of and L.pg. */
+const OFT=L.of,PG=L.pg;
+const OQ='brief_offers?select=id,price_usd,duration_text,dur_unit,dur_min_days,dur_max_days,scope,terms,status,answer_note,created_at&brief_id=eq.';
+const ofFresh=()=>({b:null,offers:[],stage:'',ok:true,hide:false,busy:false,ask:'',askId:'',note:'',msg:'',good:false});
+let OF=ofFresh(),OFN=0;
+const UD={days:1,weeks:7,months:30},iso=s=>L.dir==='rtl'?'\u2066'+s+'\u2069':s;
+const money=n=>{const v=Number(n);try{return new Intl.NumberFormat(L.locale,{style:'currency',currency:'USD',currencyDisplay:'code',minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2}).format(v)}catch(e){return 'USD '+n}};
+function durOf(o){const k=UD[o.dur_unit],a=Number(o.dur_min_days),z=Number(o.dur_max_days);
+if(!k||!Number.isInteger(a/k)||!Number.isInteger(z/k)||a<k||z<a)return String(o.duration_text||'');
+const f=a/k,t=z/k,u=OFT.u[o.dur_unit],u1=(OFT.u1||{})[o.dur_unit]||{};let c;try{c=new Intl.PluralRules(L.lang).select(t)}catch(e){c='other'}
+if(f===t)return u1[c]||`${iso(String(t))} ${u[c]||u.other}`;
+if(c==='two'||c==='one'||c==='zero')c='few';   /* a range never takes the singular or the dual */
+return `${iso(f+'–'+t)} ${u[c]||u.other}`}
+const ofLatest=()=>OF.offers.find(o=>o.status==='sent'||o.status==='accepted'||o.status==='declined')||null;
+const ofStL=s=>OFT.st[s]||s,ofPill=s=>`<span class="pill of-${esc(s)}">${esc(ofStL(s))}</span>`;
+const ofFocus=()=>{const m=$('#ofmsg');m&&m.focus()};
+function ofActs(o){const dis=OF.busy?'disabled':'';
+if(OF.askId===o.id&&OF.ask==='accept')return `<div class="card cb" role="group" aria-label="${esc(OFT.accept)}"><p style="color:var(--ivory)">${esc(OFT.askAccept).replace('{price}',`<bdi dir="ltr">${esc(money(o.price_usd))}</bdi>`)}</p><p><button type="button" class="btn p" data-of="accept-yes" data-id="${esc(o.id)}" ${dis}>${esc(OFT.yes)}</button> <button type="button" class="btn" data-of="back" id="ofback">${esc(OFT.back)}</button></p></div>`;
+if(OF.askId===o.id&&OF.ask==='decline')return `<div class="card cb" role="group" aria-label="${esc(OFT.decline)}"><label style="color:var(--ivory)">${esc(OFT.reasonL)}<textarea id="ofnote" rows="4" maxlength="1000" dir="auto" placeholder="${esc(OFT.reasonPh)}">${esc(OF.note)}</textarea><span class="note" id="ofcnt">${esc(fill(OFT.count,{n:OF.note.length}))}</span></label><p><button type="button" class="btn p" data-of="decline-yes" data-id="${esc(o.id)}" ${dis}>${esc(OFT.declineYes)}</button> <button type="button" class="btn" data-of="back" id="ofback">${esc(OFT.back)}</button></p></div>`;
+return `<p class="ofc-acts"><button type="button" class="btn p" data-of="accept" data-id="${esc(o.id)}" ${dis}>${esc(OFT.accept)}</button> <button type="button" class="btn" data-of="decline" data-id="${esc(o.id)}" ${dis}>${esc(OFT.decline)}</button></p>`}
+function ofCard(o){let h=`<article class="ofc-card o-${esc(o.status)}"><p class="ofc-top">${ofPill(o.status)}</p><dl class="ofc-dl"><div><dt>${esc(OFT.price)}</dt><dd dir="ltr">${esc(money(o.price_usd))}</dd></div><div><dt>${esc(OFT.dur)}</dt><dd dir="auto">${esc(durOf(o))}</dd></div></dl><p class="note">${esc(OFT.priceNote)}</p>`;
+h+=`<h3 class="ofc-h">${esc(OFT.scope)}</h3><p class="ofc-tx" dir="auto">${esc(o.scope)}</p>`;
+if(o.terms&&String(o.terms).trim())h+=`<h3 class="ofc-h">${esc(OFT.terms)}</h3><p class="ofc-tx" dir="auto">${esc(o.terms)}</p>`;
+if(o.status==='declined'&&o.answer_note&&String(o.answer_note).trim())h+=`<h3 class="ofc-h">${esc(OFT.reason)}</h3><p class="ofc-tx" dir="auto">${esc(o.answer_note)}</p>`;
+if(o.status==='sent')h+=ofActs(o);return h+'</article>'}
+function ofPaint(){const b=$('#of');if(!b)return;
+if(OF.hide){b.innerHTML='';return}
+const head=`<h2 class="cvt" id="ofh" style="margin-block-start:2.5rem">${esc(OFT.h)}</h2>`;
+if(!OF.ok){b.innerHTML=`<section class="ofc" aria-labelledby="ofh">${head}<p role="alert">${esc(OFT.loadErr)}</p><p><button type="button" class="btn p" data-of="retry">${esc(M.tryAgain)}</button></p></section>`;return}
+if(!OF.offers.length){b.innerHTML='';return}   /* no offer: no heading, no section */
+const cur=ofLatest(),old=OF.offers.filter(x=>x!==cur);
+const msg=OF.msg?`<p class="${OF.good?'note okm':'err'}" role="${OF.good?'status':'alert'}" id="ofmsg" tabindex="-1">${esc(OF.msg)}</p>`:'';
+b.innerHTML=`<section class="ofc" aria-labelledby="ofh">${head}${cur&&cur.status==='sent'?`<p class="note">${esc(OFT.lead)}</p>`:''}${msg}${cur?ofCard(cur):''}${old.length?`<h3 class="ofc-h">${esc(OFT.older)}</h3><ul class="rl">${old.map(x=>`<li>${ofPill(x.status)} <span class="note"><span dir="ltr">${esc(money(x.price_usd))}</span> · <span dir="auto">${esc(durOf(x))}</span></span></li>`).join('')}</ul>`:''}</section>`}
+/* the follow-up bar: no dates. submitted 0 · reading 1 · open offer 2 · accepted offer or "won" 3 · building 4 · delivered 5. A declined offer lifts nothing. */
+function pgIndex(st){let i=st==='submitted'?0:(st==='in_review'||st==='scheduled'||st==='in_discussion')?1:st==='won'?3:0;const c=ofLatest();
+if(c&&c.status==='sent')i=Math.max(i,2);if(c&&c.status==='accepted')i=Math.max(i,3);if(OF.stage==='building')i=Math.max(i,4);if(OF.stage==='delivered')i=Math.max(i,5);return i}
+function trackInner(st,ref){const i=pgIndex(st);return `<h2 style="margin-block-start:2.5rem">${esc(R.statusH)}</h2><p class="note">${esc(R.statusLead)} <span dir="ltr">${esc(ref)}</span></p><ol class="tl">${PG.steps.map((x,k)=>`<li class="${k<i?'dn':k===i?'nw':''}" ${k===i?'aria-current="step"':''}><span class="tk" aria-hidden="true">${k<i?'✓':k+1}</span><div><b>${esc(x[0])}</b> <span class="sr">(${esc(k<i?R.stepsDone:k===i?R.stepsNow:R.stepsNext)})</span><span class="note">${esc(x[1])}</span></div></li>`).join('')}</ol>`}
+const pgPaint=()=>{const e=$('#pgt');if(e&&OF.b)e.innerHTML=trackInner(OF.b.status,OF.b.ref)};
+async function ofLoad(b,s){OF.b=b;const t=++OFN;
+const [o,p]=await Promise.all([AU().rest(OQ+enc(b.id)+'&order=created_at.desc&limit=10',s),AU().rest('my_project_stage?select=stage&limit=1',s)]);
+if(t!==OFN||(!$('#of')&&!$('#pgt')))return;
+if(o.ok&&Array.isArray(o.data)){OF.offers=o.data;OF.ok=true;OF.hide=false}
+else if(o.offline||o.status===0){OF.ok=false;OF.hide=false}   /* connection lost: say so, with Retry */
+else{OF.hide=true;OF.offers=[]}                                /* table missing (migration not run) or refused: hide the section, say nothing */
+OF.stage=p.ok&&Array.isArray(p.data)&&p.data[0]&&(p.data[0].stage==='building'||p.data[0].stage==='delivered')?p.data[0].stage:'';
+ofPaint();pgPaint()}
+async function ofAnswer(id,to){if(OF.busy)return;const o=OF.offers.find(x=>x.id===id);if(!o||o.status!=='sent')return;
+OF.busy=true;OF.msg='';OF.good=false;ofPaint();
+const s=await AU().session();
+if(!s){OF.busy=false;OF.ask='';OF.msg=OFT.errAuth;ofPaint();ofFocus();return}
+const body=to==='accepted'?{status:'accepted'}:{status:'declined',answer_note:OF.note.trim().slice(0,1000)};
+const r=await AU().restW('brief_offers?id=eq.'+enc(id)+'&status=eq.sent',s,{method:'PATCH',prefer:'return=representation',body});
+OF.busy=false;OF.ask='';OF.askId='';
+if(r.ok&&Array.isArray(r.data)&&r.data[0]){try{AU().notify&&AU().notify('offer',r.data[0].id)}catch(e){}OF.msg=to==='accepted'?OFT.okAccepted:OFT.okDeclined;OF.good=true;OF.note=''}
+else if(r.ok)OF.msg=OFT.errChanged;   /* zero rows: the offer is no longer open (withdrawn, replaced or answered). Do not retry. */
+else OF.msg=(r.offline||r.status===0)?OFT.errOffline:r.status===401?OFT.errAuth:OFT.errGeneric;
+if(r.ok&&OF.b)await ofLoad(OF.b,s);else ofPaint();
+ofFocus()}
+document.addEventListener('click',e=>{const x=e.target.closest('button[data-of]');if(!x||!x.closest('#of'))return;const a=x.dataset.of,id=x.dataset.id||'';
+if(a==='retry'){if(OF.b){AU().session().then(s=>s&&ofLoad(OF.b,s))}return}
+if(a==='back'){const was=OF.ask;OF.ask='';OF.askId='';ofPaint();const k=$('[data-of="'+was+'"]');k&&k.focus();return}
+if(!UUIDRE.test(id))return;
+if(a==='accept'||a==='decline'){OF.ask=a;OF.askId=id;OF.msg='';ofPaint();const k=a==='decline'?$('#ofnote'):$('#ofback');k&&k.focus()}
+else if(a==='accept-yes')ofAnswer(id,'accepted');else if(a==='decline-yes')ofAnswer(id,'declined')});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='ofnote'&&$('#of')){OF.note=t.value;const c=$('#ofcnt');c&&(c.textContent=fill(OFT.count,{n:t.value.length}))}});
 function timeline(br){if(!br)return '';const st=br.status,i=R.steps.findIndex(x=>x[0]===st);
 if(i<0)return `<h2 style="margin-block-start:2.5rem">${esc(R.statusH)}</h2><p><span dir="ltr">${esc(br.ref)}</span> · <span class="pill">${esc(A.st[st]||st)}</span></p><p class="note">${esc(fill(st==='lost'?R.closedNote:R.archivedNote,{email:C().email}))}</p>`;
 return `<h2 style="margin-block-start:2.5rem">${esc(R.statusH)}</h2><p class="note">${esc(R.statusLead)} <span dir="ltr">${esc(br.ref)}</span></p><ol class="tl">${R.steps.map((x,k)=>`<li class="${k<i?'dn':k===i?'nw':''}" ${k===i?'aria-current="step"':''}><span class="tk" aria-hidden="true">${k<i?'✓':k+1}</span><div><b>${esc(x[1])}</b> <span class="sr">(${esc(k<i?R.stepsDone:k===i?R.stepsNow:R.stepsNext)})</span><span class="note">${esc(x[2])}</span></div></li>`).join('')}</ol>`}
 const pricing=()=>`<h2 style="margin-block-start:2.5rem">${esc(R.priceH)}</h2><div class="pgrid">${R.price.map(p=>`<article class="pr"><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></article>`).join('')}</div><p class="note">${esc(R.priceNote)}</p>`;
-const extras=br=>(br&&br.status!=='draft'?`<h2 class="cvt" style="margin-block-start:2.5rem">${esc(CV.h)}</h2><div id="cv" aria-live="polite"><p>${esc(CV.loading)}</p></div>`:'')+timeline(br)+pricing();
+const live=br=>!!br&&br.status!=='draft'&&br.status!=='lost'&&br.status!=='archived';
+const extras=br=>(br&&br.status!=='draft'?`<div id="of"></div><h2 class="cvt" style="margin-block-start:2.5rem">${esc(CV.h)}</h2><div id="cv" aria-live="polite"><p>${esc(CV.loading)}</p></div>`:'')+(live(br)?`<div id="pgt">${trackInner(br.status,br.ref)}</div>`:timeline(br))+pricing();
 /* ---------- data export / deletion requests ---------- */
 let DR={list:[],ok:true,ask:false,msg:'',good:false,busy:false};
 const kindL=k=>k==='export'?R.kindExport:R.kindDeletion,pend=k=>DR.list.find(x=>x.kind===k&&(x.status==='open'||x.status==='in_progress'));

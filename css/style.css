@@ -502,3 +502,9 @@ form[data-form=ann] .btn.p{min-inline-size:9rem;margin-block-start:1.4rem;border
 .flf img{display:block;inline-size:100%;block-size:auto;max-block-size:14rem;object-fit:contain;background:var(--mid);border:1px solid var(--line2);border-radius:4px}
 .flf a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .flf figcaption{margin-block-start:.4rem;overflow-wrap:anywhere}
+/* Phase 4: the written offer and the follow-up bar (client account) */
+.ofc{margin-block-start:2.5rem}.ofc-card{border:1px solid var(--line2);background:var(--mid);padding:1.2rem 1.4rem;margin-block:1rem}.ofc-card.o-sent{border-color:var(--gold)}
+.ofc-top{margin:0 0 .6rem}.ofc-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1rem;margin:.8rem 0}.ofc-dl dt{font-size:.8rem;color:var(--steel)}.ofc-dl dd{margin:.15rem 0 0;font-size:1.45rem;color:var(--ivory);overflow-wrap:anywhere}
+.ofc-h{font-size:1rem;margin:1.2rem 0 .3rem;color:var(--gold)}.ofc-tx{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ivory);margin:.2rem 0}.ofc-acts{display:flex;gap:.7rem;flex-wrap:wrap;margin-block-start:1.2rem}
+.ofc textarea{display:block;inline-size:100%;box-sizing:border-box;margin-block-start:.4rem}
+.pill.of-sent{border-color:var(--gold);color:var(--gold)}.pill.of-accepted{background:var(--gold);border-color:var(--gold);color:var(--ink)}.pill.of-declined,.pill.of-withdrawn,.pill.of-replaced{color:var(--steel)}

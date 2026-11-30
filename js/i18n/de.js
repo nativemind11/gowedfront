@@ -211,12 +211,12 @@ window.I18N_PACK={
      "Sie beschreiben das gewünschte Ergebnis. Das dauert wenige Minuten, Details sind optional."
     ],
     [
-     "Erstgespräch",
-     "Wir treffen uns auf Microsoft Teams, um Ziele, Nutzer, Rahmenbedingungen und das, was nicht zum Umfang gehört, zu klären."
+     "Antwort innerhalb von 24 Stunden",
+     "Wir lesen Ihr Briefing und antworten innerhalb von 24 Stunden. Falls etwas zu klären ist, lädt Sie unser Team eventuell zu einem kurzen Gespräch ein."
     ],
     [
-     "Umfang und Plan",
-     "Sie erhalten vor Beginn der Arbeiten einen schriftlichen Leistungsumfang mit Meilensteinen und Zuständigkeiten."
+     "Schriftliches Angebot",
+     "Sie erhalten ein schriftliches Angebot mit dem Preis in US-Dollar, dem Leistungsumfang und der Dauer, die unser Team veranschlagt. Sie nehmen es in Ihrem Konto an oder lehnen es ab. Vor Ihrer Zustimmung beginnt keine Arbeit."
     ],
     [
      "Umsetzung in Etappen",
@@ -283,8 +283,8 @@ window.I18N_PACK={
    "lead": "Jedes Projekt ist anders, deshalb veröffentlichen wir keine Preise. Sie wissen immer, wozu Sie zustimmen, bevor die Arbeit beginnt.",
    "steps": [
     [
-     "Ihr erstes Gespräch ist kostenlos",
-     "Wir hören zu, stellen Fragen und sagen Ihnen ehrlich, ob wir das richtige Team sind."
+     "Wir lesen Ihr Briefing",
+     "Wir lesen es sorgfältig und sagen Ihnen ehrlich, ob wir das richtige Team sind."
     ],
     [
      "Wir grenzen Ihr Briefing ein",
@@ -296,7 +296,7 @@ window.I18N_PACK={
     ]
    ],
    "note": "Ein Angebot nennt, was enthalten ist und was nicht. Gebaut wird erst nach Ihrer Freigabe.",
-   "cta": "Mit einem kostenlosen Gespräch starten"
+   "cta": "Briefing senden"
   },
   "ready": {
    "kick": "Gebaut für komplexe Organisationen",
@@ -397,7 +397,7 @@ window.I18N_PACK={
   },
   "closing": {
    "h": "Sagen Sie uns, was Sie erreichen möchten.",
-   "sub": "Ein kurzes Briefing genügt für den Start. Wir melden uns, um ein Erstgespräch zu vereinbaren."
+   "sub": "Ein kurzes Briefing genügt für den Start. Wir antworten innerhalb von 24 Stunden mit den nächsten Schritten."
   },
   "catalog": {
    "kick": "Katalog",
@@ -453,12 +453,12 @@ window.I18N_PACK={
     "Sagen Sie uns, welches Ergebnis Sie brauchen."
    ],
    [
-    "Gespräch",
-    "Wir treffen uns auf Microsoft Teams, um die Details zu klären."
+    "Antwort",
+    "Wir lesen Ihr Briefing und antworten innerhalb von 24 Stunden."
    ],
    [
-    "Plan",
-    "Sie erhalten einen schriftlichen Leistungsumfang und die nächsten Schritte."
+    "Angebot",
+    "Sie erhalten ein schriftliches Angebot mit Preis, Leistungsumfang und Dauer und nehmen es in Ihrem Konto an."
    ],
    [
     "Umsetzung",
@@ -476,16 +476,16 @@ window.I18N_PACK={
     "Ihre Ziele, wer es nutzen wird und alle Beispiele, die Ihnen gefallen."
    ],
    [
-    "Wer sollte teilnehmen?",
-    "Alle, die entscheiden oder den Bedarf im Alltag kennen."
+    "Wer sollte einbezogen werden?",
+    "Alle, die entscheiden oder den Bedarf im Alltag kennen, sollten Ihr Briefing und unser Angebot lesen."
    ],
    [
     "Welche Sprachen?",
-    "Nennen Sie uns Ihre Sprache, wenn wir ein Gespräch vereinbaren."
+    "Die Website gibt es auf Englisch, Arabisch, Deutsch und Französisch. Schreiben Sie Ihr Briefing in der Sprache, die Ihnen am liebsten ist."
    ],
    [
     "Sind meine Angaben vertraulich?",
-    "Wir verwenden Ihre Angaben nur, um das Gespräch vorzubereiten und nachzubereiten."
+    "Wir verwenden Ihre Angaben nur, um Ihr Angebot vorzubereiten und mit Ihnen in Kontakt zu bleiben."
    ]
   ],
   "about": {
@@ -567,8 +567,8 @@ window.I18N_PACK={
    "refBy": "Vorgestellt durch Partnercode {code}",
    "direct": "Direktkunde",
    "nextH": "Wie es weitergeht",
-   "next": ["Teilen Sie Ihr Briefing in einfachen Worten.", "Sie erhalten eine Einladung zu einem kostenlosen Erstgespräch.", "Erhalten Sie ein schriftliches Angebot, bevor die Arbeit beginnt."],
-   "pricing": "Ihr erstes Gespräch ist kostenlos. Wir grenzen Ihr Briefing ein und senden ein klares schriftliches Angebot, bevor die Arbeit beginnt.",
+   "next": ["Teilen Sie Ihr Briefing in einfachen Worten.", "Wir antworten innerhalb von 24 Stunden.", "Erhalten Sie ein schriftliches Angebot, bevor die Arbeit beginnt."],
+   "pricing": "Wir grenzen Ihr Briefing ein und senden ein klares schriftliches Angebot, bevor die Arbeit beginnt.",
    "staff": "Sie sind als {role} angemeldet. Ihre Werkzeuge finden Sie im Team-Dashboard.",
    "roles": {
     "founder": "Projektmanager",
@@ -945,6 +945,105 @@ window.I18N_PACK={
    "okAccepted": "Sie haben die Einladung angenommen. Der Meeting-Link wird hier angezeigt.",
    "okDeclined": "Sie haben die Einladung abgelehnt."
   },
+  "of": {
+   "h": "Ihr schriftliches Angebot",
+   "lead": "Unser Team hat dieses Angebot für Ihr Briefing erstellt. Ohne Ihre Zustimmung beginnt keine Arbeit.",
+   "st": {
+    "sent": "Wartet auf Ihre Antwort",
+    "accepted": "Sie haben dieses Angebot angenommen",
+    "declined": "Sie haben dieses Angebot abgelehnt",
+    "withdrawn": "Von uns zurückgezogen",
+    "replaced": "Durch ein neueres Angebot ersetzt"
+   },
+   "price": "Preis",
+   "dur": "Dauer",
+   "scope": "Was enthalten ist",
+   "terms": "Zahlungsbedingungen",
+   "reason": "Ihr Grund",
+   "priceNote": "Preis in US-Dollar (USD).",
+   "accept": "Angebot annehmen",
+   "decline": "Angebot ablehnen",
+   "askAccept": "Dieses Angebot für {price} annehmen?",
+   "yes": "Ja, annehmen",
+   "back": "Zurück",
+   "reasonL": "Grund (optional)",
+   "reasonPh": "Wenn Sie möchten, nennen Sie uns den Grund.",
+   "count": "{n} / 1000",
+   "declineYes": "Angebot ablehnen",
+   "okAccepted": "Danke. Sie haben das Angebot angenommen, und unser Team wurde informiert. Wir schreiben Ihnen hier und per E-Mail.",
+   "okDeclined": "Danke. Wir haben Ihre Antwort festgehalten und unser Team informiert.",
+   "errChanged": "Dieses Angebot hat sich inzwischen geändert, daher wurde Ihre Antwort nicht gespeichert. Der aktuelle Stand steht unten.",
+   "errAuth": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+   "errOffline": "Keine Verbindung. Ihre Antwort wurde nicht gesendet. Bitte versuchen Sie es erneut.",
+   "errGeneric": "Wir konnten Ihre Antwort nicht speichern. Bitte versuchen Sie es erneut.",
+   "loadErr": "Wir konnten Ihr Angebot nicht laden.",
+   "older": "Frühere Angebote",
+   "u": {
+    "days": {
+     "one": "Tag",
+     "two": "Tage",
+     "few": "Tage",
+     "many": "Tage",
+     "other": "Tage"
+    },
+    "weeks": {
+     "one": "Woche",
+     "two": "Wochen",
+     "few": "Wochen",
+     "many": "Wochen",
+     "other": "Wochen"
+    },
+    "months": {
+     "one": "Monat",
+     "two": "Monate",
+     "few": "Monate",
+     "many": "Monate",
+     "other": "Monate"
+    }
+   },
+   "u1": {
+    "days": {
+     "one": "1 Tag",
+     "two": "2 Tage"
+    },
+    "weeks": {
+     "one": "1 Woche",
+     "two": "2 Wochen"
+    },
+    "months": {
+     "one": "1 Monat",
+     "two": "2 Monate"
+    }
+   }
+  },
+  "pg": {
+   "steps": [
+    [
+     "Eingegangen",
+     "Ihr Briefing liegt unserem Team vor."
+    ],
+    [
+     "In Prüfung",
+     "Wir lesen Ihr Briefing im Detail."
+    ],
+    [
+     "Angebot",
+     "Ein schriftliches Angebot unseres Teams, das Sie annehmen oder ablehnen."
+    ],
+    [
+     "Angebot angenommen",
+     "Sie haben dem Angebot zugestimmt."
+    ],
+    [
+     "Projekt in Arbeit",
+     "Unser Team setzt es in Etappen um."
+    ],
+    [
+     "Übergeben",
+     "Ihr Projekt wurde übergeben."
+    ]
+   ]
+  },
   "dr": {
    "statusH": "Wo Ihr Projekt steht",
    "statusLead": "Das folgt Ihrem Briefing, während unser Team es voranbringt.",
@@ -970,7 +1069,7 @@ window.I18N_PACK={
     [
      "scheduled",
      "Gespräch geplant",
-     "Ihr kostenloses Erstgespräch ist vereinbart."
+     "Ein Gespräch mit unserem Team ist vereinbart."
     ],
     [
      "in_discussion",
@@ -988,8 +1087,8 @@ window.I18N_PACK={
    "priceH": "So funktioniert die Preisgestaltung",
    "price": [
     [
-     "Ihr erstes Gespräch ist kostenlos",
-     "Wir hören zu, stellen Fragen und sagen Ihnen ehrlich, ob wir das richtige Team sind."
+     "Wir lesen Ihr Briefing",
+     "Wir lesen es sorgfältig und sagen Ihnen ehrlich, ob wir das richtige Team sind."
     ],
     [
      "Wir grenzen Ihr Briefing ein",

@@ -211,12 +211,12 @@ window.I18N_PACK={
      "Vous décrivez le résultat attendu. Cela prend quelques minutes, et le détail est facultatif."
     ],
     [
-     "Entretien de cadrage",
-     "Nous nous retrouvons sur Microsoft Teams pour confirmer les objectifs, les utilisateurs, les contraintes et ce qui est hors périmètre."
+     "Réponse sous 24 heures",
+     "Nous lisons votre brief et répondons sous 24 heures. Si un point demande à être discuté, notre équipe peut vous inviter à un court appel."
     ],
     [
-     "Périmètre et plan",
-     "Vous recevez un périmètre écrit avec jalons et responsabilités avant le début des travaux."
+     "Offre écrite",
+     "Vous recevez une offre écrite indiquant le prix en dollars américains, ce qui est inclus et la durée estimée par notre équipe. Vous l’acceptez ou la refusez depuis votre compte. Aucun travail ne commence avant votre accord."
     ],
     [
      "Réalisation par étapes",
@@ -283,8 +283,8 @@ window.I18N_PACK={
    "lead": "Chaque projet est différent, c’est pourquoi nous ne publions pas de tarifs. Vous savez toujours à quoi vous vous engagez avant le début de tout travail.",
    "steps": [
     [
-     "Votre premier appel est gratuit",
-     "Nous écoutons, posons des questions et vous disons honnêtement si nous sommes la bonne équipe."
+     "Nous lisons votre brief",
+     "Nous le lisons attentivement et vous disons honnêtement si nous sommes la bonne équipe."
     ],
     [
      "Nous cadrons votre brief",
@@ -296,7 +296,7 @@ window.I18N_PACK={
     ]
    ],
    "note": "Un devis indique ce qui est inclus et ce qui ne l’est pas. Rien n’est construit avant votre accord.",
-   "cta": "Commencer par un appel gratuit"
+   "cta": "Envoyer votre brief"
   },
   "ready": {
    "kick": "Conçu pour les organisations complexes",
@@ -397,7 +397,7 @@ window.I18N_PACK={
   },
   "closing": {
    "h": "Dites-nous ce que vous voulez accomplir.",
-   "sub": "Un bref brief suffit pour commencer. Nous vous répondons pour organiser un entretien de cadrage."
+   "sub": "Un bref brief suffit pour commencer. Nous répondons sous 24 heures avec les prochaines étapes."
   },
   "catalog": {
    "kick": "Catalogue",
@@ -453,12 +453,12 @@ window.I18N_PACK={
     "Dites-nous le résultat dont vous avez besoin."
    ],
    [
-    "Entretien",
-    "Nous nous retrouvons sur Microsoft Teams pour confirmer les détails."
+    "Réponse",
+    "Nous lisons votre brief et répondons sous 24 heures."
    ],
    [
-    "Plan",
-    "Vous recevez un périmètre écrit et les prochaines étapes."
+    "Offre",
+    "Vous recevez une offre écrite avec le prix, ce qui est inclus et la durée, et l’acceptez depuis votre compte."
    ],
    [
     "Réalisation",
@@ -476,16 +476,16 @@ window.I18N_PACK={
     "Vos objectifs, les futurs utilisateurs et les exemples qui vous plaisent."
    ],
    [
-    "Qui doit participer ?",
-    "Toute personne qui décide ou qui connaît le besoin au quotidien."
+    "Qui doit être impliqué ?",
+    "Toute personne qui décide ou qui connaît le besoin au quotidien devrait lire votre brief et notre offre."
    ],
    [
     "Quelles langues ?",
-    "Indiquez-nous votre langue lorsque nous organisons un appel."
+    "Le site est disponible en anglais, arabe, allemand et français. Rédigez votre brief dans la langue qui vous convient."
    ],
    [
     "Ce que je partage est-il confidentiel ?",
-    "Nous n’utilisons ce que vous partagez que pour préparer et suivre l’entretien."
+    "Nous n’utilisons ce que vous partagez que pour préparer votre offre et vous recontacter."
    ]
   ],
   "about": {
@@ -567,8 +567,8 @@ window.I18N_PACK={
    "refBy": "Présenté par le partenaire de code {code}",
    "direct": "Client direct",
    "nextH": "Et ensuite",
-   "next": ["Partagez votre brief, avec des mots simples.", "Recevez une invitation à un premier appel gratuit.", "Recevez un devis écrit avant le début de tout travail."],
-   "pricing": "Votre premier appel est gratuit. Nous cadrons votre brief et envoyons un devis écrit clair avant le début de tout travail.",
+   "next": ["Partagez votre brief, avec des mots simples.", "Nous vous répondons sous 24 heures.", "Recevez un devis écrit avant le début de tout travail."],
+   "pricing": "Nous cadrons votre brief et envoyons un devis écrit clair avant le début de tout travail.",
    "staff": "Vous êtes connecté en tant que {role}. Vos outils se trouvent dans le tableau de bord de l’équipe.",
    "roles": {
     "founder": "Chef de projet",
@@ -945,6 +945,105 @@ window.I18N_PACK={
    "okAccepted": "Vous avez accepté l’invitation. Le lien de la réunion s’affiche ici.",
    "okDeclined": "Vous avez refusé l’invitation."
   },
+  "of": {
+   "h": "Votre offre écrite",
+   "lead": "Notre équipe a préparé cette offre pour votre brief. Rien ne commence sans votre accord.",
+   "st": {
+    "sent": "En attente de votre réponse",
+    "accepted": "Vous avez accepté cette offre",
+    "declined": "Vous avez refusé cette offre",
+    "withdrawn": "Retirée par nos soins",
+    "replaced": "Remplacée par une offre plus récente"
+   },
+   "price": "Prix",
+   "dur": "Durée",
+   "scope": "Ce qui est inclus",
+   "terms": "Conditions de paiement",
+   "reason": "Votre motif",
+   "priceNote": "Prix en dollars américains (USD).",
+   "accept": "Accepter cette offre",
+   "decline": "Refuser cette offre",
+   "askAccept": "Accepter cette offre pour {price} ?",
+   "yes": "Oui, accepter",
+   "back": "Retour",
+   "reasonL": "Motif (facultatif)",
+   "reasonPh": "Si vous le souhaitez, dites-nous pourquoi.",
+   "count": "{n} / 1000",
+   "declineYes": "Refuser l’offre",
+   "okAccepted": "Merci. Vous avez accepté l’offre et notre équipe a été informée. Nous vous écrirons ici et par e-mail.",
+   "okDeclined": "Merci. Nous avons enregistré votre réponse et informé notre équipe.",
+   "errChanged": "Cette offre a changé entre-temps, votre réponse n’a donc pas été enregistrée. L’état actuel est affiché ci-dessous.",
+   "errAuth": "Votre session a expiré. Veuillez vous reconnecter.",
+   "errOffline": "Pas de connexion. Votre réponse n’a pas été envoyée. Veuillez réessayer.",
+   "errGeneric": "Nous n’avons pas pu enregistrer votre réponse. Veuillez réessayer.",
+   "loadErr": "Nous n’avons pas pu charger votre offre.",
+   "older": "Offres précédentes",
+   "u": {
+    "days": {
+     "one": "jour",
+     "two": "jours",
+     "few": "jours",
+     "many": "jours",
+     "other": "jours"
+    },
+    "weeks": {
+     "one": "semaine",
+     "two": "semaines",
+     "few": "semaines",
+     "many": "semaines",
+     "other": "semaines"
+    },
+    "months": {
+     "one": "mois",
+     "two": "mois",
+     "few": "mois",
+     "many": "mois",
+     "other": "mois"
+    }
+   },
+   "u1": {
+    "days": {
+     "one": "1 jour",
+     "two": "2 jours"
+    },
+    "weeks": {
+     "one": "1 semaine",
+     "two": "2 semaines"
+    },
+    "months": {
+     "one": "1 mois",
+     "two": "2 mois"
+    }
+   }
+  },
+  "pg": {
+   "steps": [
+    [
+     "Reçu",
+     "Votre brief est chez notre équipe."
+    ],
+    [
+     "En cours d’examen",
+     "Nous lisons votre brief en détail."
+    ],
+    [
+     "Offre",
+     "Une offre écrite de notre équipe, que vous acceptez ou refusez."
+    ],
+    [
+     "Offre acceptée",
+     "Vous avez accepté l’offre."
+    ],
+    [
+     "Projet en cours",
+     "Notre équipe le construit par étapes."
+    ],
+    [
+     "Livré",
+     "Votre projet a été remis."
+    ]
+   ]
+  },
   "dr": {
    "statusH": "Où en est votre projet",
    "statusLead": "Ce suivi accompagne votre brief à mesure que notre équipe le fait avancer.",
@@ -970,7 +1069,7 @@ window.I18N_PACK={
     [
      "scheduled",
      "Appel planifié",
-     "Votre premier appel gratuit est fixé."
+     "Un appel avec notre équipe est fixé."
     ],
     [
      "in_discussion",
@@ -988,8 +1087,8 @@ window.I18N_PACK={
    "priceH": "Comment fonctionne la tarification",
    "price": [
     [
-     "Votre premier appel est gratuit",
-     "Nous écoutons, posons des questions et vous disons honnêtement si nous sommes la bonne équipe."
+     "Nous lisons votre brief",
+     "Nous le lisons attentivement et vous disons honnêtement si nous sommes la bonne équipe."
     ],
     [
      "Nous cadrons votre brief",
