@@ -200,6 +200,14 @@ with sync_playwright() as p:
     r = pg.locator('#tmlist tbody tr:has-text("Cara Two")').inner_text()
     ok('Website in progress' in r and 'Agreed' not in r.replace('Agreed,', ''), 'list: one unified pill ("Website in progress"), not two: %r' % r)
     ok(pg.locator('#tmlist .pjrow.pc0').count() >= 4, 'list: rows carry the project colour')
+    # the list filter uses the SAME grouped list
+    fg = pg.eval_on_selector_all('[data-f=st] optgroup', "g=>g.map(x=>x.label)")
+    ok(fg == ['Before agreement', 'Project', 'Closed'], 'filter: same three groups: %s' % fg)
+    pg.select_option('[data-f=st]', 'building'); w(300)
+    ok('Cara Two' in txt('#tmlist') and 'Gina Three' not in txt('#tmlist') and 'Dirk Five' not in txt('#tmlist'), 'filter "Website in progress" shows only the client with that project')
+    pg.select_option('[data-f=st]', 'agreed'); w(300)
+    ok('Direct Dan' in txt('#tmlist') and 'Cara Two' not in txt('#tmlist'), 'filter "Agreed, not started" shows only Direct Dan')
+    pg.select_option('[data-f=st]', ''); w(200)
     # a submitted brief cannot show amounts or a project form
     openc('Gina'); ok(pg.input_value('#st') == 'submitted' and not pg.locator('#pjw').is_visible(), 'a submitted brief shows "Submitted"')
     # Director / Partner: no control at all

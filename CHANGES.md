@@ -1,3 +1,13 @@
+# Phase 7b: filter, client's own account, class clash
+CHANGED: js/team.js, js/auth.js, css/style.css, tools/status-test.py.
+- The "Brief status" filter in the Founder's client list now uses the same 3 groups as the status select (filter by the unified status, incl. "Closed" = lost).
+- The client's own account: each project card and the open project section take the project's colour (same colour as the Founder sees).
+- FIXED a clash I caused in 7: my classes .pcards/.pc-n/.pc-t were also used by the client's account; mine were renamed to .pjcards/.pjn/.pjt.
+- "Closed" (lost): still hidden in the status select unless the brief already has it; it IS in the filter. (Decision taken by me, not yet confirmed by the owner.)
+RUN: node --check team.js, auth.js; tools/status-test.py = 0 failed (BEFORE the filter checks were added); node tools/validate.js = only the old known failures (gowed, images, LANGS 4 not 8); screenshots of the client's account EN 1280 and AR 360 looked at (no sideways scroll).
+NOT RUN: the new filter checks in status-test.py (added, not run), i18n-test.py, project-test.py (stale since Phase 6), real Supabase, real phone, Founder pages at 360 by eye.
+NOTE: the mock used for the client's account screenshot does not filter client_briefs by id, so the "Where your project stands" ref in that screenshot is the mock's, not a bug.
+
 # Phase 7 (UI): simpler client page, one colour per project, ONE status list
 CHANGED: js/team.js, css/style.css, js/i18n/{en,ar,de,fr}.js (2 new keys: tm.stOneL, tm.sg), tools/status-test.py (new). No database change, no back-end change.
 - Founder client page: project cards (one colour each), one panel per project (status, calls), client details + account below. The two old forms (brief status with 9 choices + project stage with 3) became ONE select with 3 groups: Before agreement / Project / Closed (10 choices; "Closed (lost)" shows only if the brief already has it). Amount boxes (Partner, Director) appear only for "Website delivered". Saving writes the brief status first (won when needed) and then the stage.

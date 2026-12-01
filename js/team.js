@@ -196,12 +196,12 @@ return h}
 /* ---------- clients ---------- */
 function filtered(){const q=S.f.q.trim().toLowerCase();return D.clients.filter(c=>{const p=D.pm.get(c.profile_id),bl=D.bb.get(c.profile_id)||[];
 if(q&&!((p?p.full_name+' '+p.email:'')+' '+c.company).toLowerCase().includes(q))return false;
-if(S.f.st==='none'?bl.length>0:S.f.st&&!bl.some(x=>x.status===S.f.st))return false;
+if(S.f.st==='none'?bl.length>0:S.f.st&&!bl.some(x=>curSt(x,D.bp&&D.bp.get(x.id))===S.f.st))return false;
 if(S.f.p==='direct'?!!c.partner_id:S.f.p&&c.partner_id!==S.f.p)return false;return true}).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))}
 function ownerOpts(sel,withDirect){const ppl=D.partners.map(x=>D.pm.get(x.profile_id)).filter(Boolean).sort((a,b)=>nm(a).localeCompare(nm(b)));
 return `<option value="">${esc(withDirect?T.fAll:T.fDirect)}</option>${withDirect?`<option value="direct"${sel==='direct'?' selected':''}>${esc(T.fDirect)}</option>`:''}${ppl.map(p=>`<option value="${esc(p.id)}"${sel===p.id?' selected':''}>${esc(p.id===S.me.id?T.fYou:nm(p))}</option>`).join('')}`}
 function clientsTab(){return `<div class="tmf"><label>${esc(isF()?T.q:T.colName)}<input type="search" data-f="q" value="${esc(S.f.q)}" maxlength="80" autocomplete="off"></label>
-${!isF()?'':`<label>${esc(T.fStatus)}<select data-f="st"><option value="">${esc(T.fAll)}</option><option value="none"${S.f.st==='none'?' selected':''}>${esc(T.fNoBrief)}</option>${['draft',...BST].map(k=>`<option value="${k}"${S.f.st===k?' selected':''}>${esc(A.st[k])}</option>`).join('')}</select></label>`}
+${!isF()?'':`<label>${esc(T.fStatus)}<select data-f="st"><option value="">${esc(T.fAll)}</option><option value="none"${S.f.st==='none'?' selected':''}>${esc(T.fNoBrief)}</option>${[[T.sg.a,['draft','submitted','in_review','scheduled','in_discussion']],[T.sg.b,U3],[T.sg.c,['rejected','cancelled','archived','lost']]].map(([l,ks])=>`<optgroup label="${esc(l)}">${ks.map(k=>`<option value="${k}"${S.f.st===k?' selected':''}>${esc(stLabel(k))}</option>`).join('')}</optgroup>`).join('')}</select></label>`}
 ${seesOwner()?`<label>${esc(T.fPartner)}<select data-f="p">${ownerOpts(S.f.p,true)}</select></label>`:''}</div>${isF()?exportBar():''}<div id="tmlist">${clientList()}</div>`}
 /* Partner and Director: ONLY the client's name and the project's name (the services asked for). No status, amount, call, date or answers. */
 function slimList(){const q=S.f.q.trim().toLowerCase(),nmOf=c=>nm(D.pm.get(c.profile_id));
@@ -209,7 +209,7 @@ let rows=D.clients.filter(c=>!q||nmOf(c).toLowerCase().includes(q));
 if(isDir()&&S.f.p)rows=rows.filter(c=>S.f.p==='direct'?!c.partner_id:c.partner_id===S.f.p);
 rows.sort((a,b)=>nmOf(a).localeCompare(nmOf(b)));
 if(!rows.length)return `<p>${esc(T.noMatch)}</p>`;
-const projCell=c=>{const l=pjList(c);if(l&&l.length>1)return l.map(x=>`<div class="pj-line pc${(x.n-1)%6}"><span class="pc-n">${x.n}</span> ${esc(projText(x.types)||'—')}</div>`).join('');return esc(projText(l&&l.length?l[0].types:projOf(c.profile_id))||'—')};
+const projCell=c=>{const l=pjList(c);if(l&&l.length>1)return l.map(x=>`<div class="pj-line pc${(x.n-1)%6}"><span class="pjn">${x.n}</span> ${esc(projText(x.types)||'—')}</div>`).join('');return esc(projText(l&&l.length?l[0].types:projOf(c.profile_id))||'—')};
 return `<p class="note">${esc(T.stClients)}: ${rows.length}</p><div class="tw"><table class="tm slim"><caption class="sr">${esc(T.tabs.clients)}</caption><thead><tr><th scope="col">${esc(T.colClient)}</th><th scope="col">${esc(PJ.projectsH)}</th></tr></thead><tbody>${rows.slice(0,S.lim).map(c=>`<tr data-cid="${esc(c.profile_id)}"><th scope="row"><b>${esc(nmOf(c))}</b></th><td>${projCell(c)}</td></tr>`).join('')}</tbody></table></div>${rows.length>S.lim?`<p><button class="btn" type="button" data-tm="more">${esc(T.more)} (${rows.length-S.lim})</button></p>`:''}`}
 /* Phase 6: ONE ROW PER PROJECT. A client with 2 or more projects gets one table row for each project, so the status, the amount, the brief, the services and the call of a project sit on ONE line
    and each project is clearly separate from the next. The client, the owner, the join date and the button span all the rows of that client (rowspan). One project or an old database (no migration 016): the old single row. */
@@ -232,7 +232,7 @@ const paintList=()=>{const l=$('#tmlist');if(l)l.innerHTML=S.tab==='meetings'?me
 const pcC=b=>'pc'+((((b&&D.num.get(b.id))||1)-1)%6);
 const uKey=b=>curSt(b,D.bp&&D.bp.get(b.id));
 const uPill=b=>b.status==='draft'?bpill('draft'):pill('u-'+uKey(b),stLabel(uKey(b)));
-const pcN=b=>`<span class="pc-n" aria-hidden="true">${(b&&D.num.get(b.id))||'·'}</span>`;
+const pcN=b=>`<span class="pjn" aria-hidden="true">${(b&&D.num.get(b.id))||'·'}</span>`;
 function statusBlock(id,c,b){if(b.status==='draft')return `<p class="note">${esc(T.draftNote)}</p>`;
 const hasP=!!(D.ex&&D.ex.proj),x=(D.bp&&D.bp.get(b.id))||{},cur=curSt(b,x),hp=hasPartner(c),hd=hasDirector(c);
 const grp=[[T.sg.a,['submitted','in_review','scheduled','in_discussion']],[T.sg.b,hasP?U3:['agreed']],[T.sg.c,['rejected','cancelled','archived',...(cur==='lost'?['lost']:[])]]];
@@ -245,7 +245,7 @@ return `<form class="cform tmform stform" novalidate data-form="status" data-id=
 function clientView(id){const c=D.cm.get(id),p=D.pm.get(id);if(!c)return `<p>${esc(T.none)}</p><p><button class="btn" type="button" data-tm="back">${esc(T.back)}</button></p>`;
 const bl=D.bb.get(id)||[],b=pickB(id),ml=D.mc.get(id)||[],dt=S.det&&S.det.id===id?S.det:null,nSent=sentOf(id).length;
 let h=`<p><button class="btn" type="button" data-tm="back">${esc(T.back)}</button></p><div class="cl-head"><h2 class="h2s" id="tmh" tabindex="-1">${esc(nm(p))}</h2><p class="note">${[c.company,c.country].filter(Boolean).map(esc).join(' · ')}</p></div>`;
-if(bl.length)h+=`<h3 class="cl-sub">${esc(PJ.projectsH)}</h3>${nSent>1?`<p class="note">${esc(fill(T.pjMany,{n:nSent}))}</p>`:''}<div class="pcards">${bl.map(x=>`<button type="button" class="pcard ${pcC(x)}${b&&x.id===b.id?' on':''}" data-tm="bpick" data-id="${esc(id)}" data-v="${esc(x.id)}"${b&&x.id===b.id?' aria-current="true"':''}>${pcN(x)}<span class="pc-t"><b>${esc(projText(x.selected_types)||'—')}</b><span class="note" dir="ltr">${esc(x.ref)}</span></span>${uPill(x)}${newTag(x)}</button>`).join('')}</div>`;
+if(bl.length)h+=`<h3 class="cl-sub">${esc(PJ.projectsH)}</h3>${nSent>1?`<p class="note">${esc(fill(T.pjMany,{n:nSent}))}</p>`:''}<div class="pjcards">${bl.map(x=>`<button type="button" class="pcard ${pcC(x)}${b&&x.id===b.id?' on':''}" data-tm="bpick" data-id="${esc(id)}" data-v="${esc(x.id)}"${b&&x.id===b.id?' aria-current="true"':''}>${pcN(x)}<span class="pjt"><b>${esc(projText(x.selected_types)||'—')}</b><span class="note" dir="ltr">${esc(x.ref)}</span></span>${uPill(x)}${newTag(x)}</button>`).join('')}</div>`;
 if(!b)h+=`<p>${esc(T.briefNone)}</p>`;else{
 h+=`<section class="pjpanel ${pcC(b)}"><div class="pp-top">${pcN(b)}<div class="pp-t"><h3>${esc(projText(b.selected_types)||'—')}</h3><p class="note">${D.num.has(b.id)&&nSent>1?`${esc(fill(T.pjOf,{n:D.num.get(b.id),m:nSent}))} · `:''}<span dir="ltr">${esc(b.ref)}</span></p></div><div>${uPill(b)}${newTag(b)}</div></div>`
 +(D.prevClosed.has(b.id)?`<p class="note">${esc(fill(T.pjNewNote,{p:reqN(D.prevClosed.get(b.id)),st:A.st[D.prevClosed.get(b.id).status]||D.prevClosed.get(b.id).status}))}</p>`:'')
