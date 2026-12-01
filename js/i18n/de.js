@@ -111,6 +111,7 @@ window.I18N_PACK={
     "phone": "Telefon:",
     "start": "Ausgangslage:",
     "goal": "Ziel:",
+    "custom": "Individuelle Anfrage:",
     "timing": "Zeitrahmen:",
     "pref": "(eine Präferenz, keine Verpflichtung)",
     "types": "Typen:",
@@ -1747,6 +1748,7 @@ window.I18N_PACK={
    "answersLoad": "Antworten werden geladen…",
    "answersNone": "Noch keine Antworten gespeichert.",
    "ans": {
+    "custom": "Individuelle Anfrage (keine fertige Leistung)",
     "intent": "Ziel",
     "launch": "Zeitplan",
     "goal": "Ziel in den Worten des Kunden",

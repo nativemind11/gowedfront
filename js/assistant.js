@@ -167,6 +167,8 @@ var SEC=[
 ['finance',['Finance','المالية','Finance','Finanzen'],'بنك;تمويل;قروض;محاسبة;bank;finance;loans;accounting;banque;bank']
 ].map(function(x){return{id:x[0],l:x[1],t:x[2].split(';').map(function(p){return stoks(p)}).filter(function(a){return a.length})}});
 
+/* a possible match with a score under this is treated as weak (custom request); the "what is it for" answer needs this many characters */
+var CUTOP=3,CUMIN=20;
 var INTENT={'websites-showcase':'showcase','ecommerce':'sell','booking-services':'bookings','platforms-systems':'operate','industry-systems':'operate','ai-data':'ai','studios-3d':'showcase','services-addons':'operate'};
 
 /* ---------- index (built on first use, after the language pack has translated the catalogue) ---------- */
@@ -233,13 +235,15 @@ function analyze(text){
  /* "possible" needs more than one weak signal: two matched words, or one exact word. Words about things we do not build (space, rockets...) never give a weak match. */
  var t0=res[0],weak=!t0||!(t0.exact||t0.why.length>=2),odd=toks(text).some(function(w){return ODD.has(w)||ODD.has(stem(w))});
  var level=!q.length?'empty':top>=4.2?'strong':(top>=2.4&&!weak&&!odd)?'possible':'none';
+ /* custom request: not one of the ready-made services (nothing close, or only a weak match). Strong matches stay normal even if a word like "rocket" appears. */
+ var custom=level==='none'||(level==='possible'&&top<CUTOP);
  var picks=res.filter(function(r,i){return i===0||r.score>=top*.45}).slice(0,3);
  var sig=present(SIG,text),sec=present(SEC,text);
  /* a service already named by a detail does not need repeating */
  var intents={};picks.forEach(function(r){var k=INTENT[r.cat];if(k)intents[k]=(intents[k]||0)+r.score});
  var intent=Object.keys(intents).sort(function(a,b){return intents[b]-intents[a]})[0]||'';
  var words=q.length;
- return{text:text,level:level,words:words,res:res,picks:picks,sig:sig,sec:sec,intent:intent,li:li,lang:L,
+ return{text:text,level:level,custom:custom,words:words,res:res,picks:picks,sig:sig,sec:sec,intent:intent,li:li,lang:L,
   cover:function(r){return showWords(text,r.why)}}}
 
 /* ---------- the note that goes into the brief (English, for the team) ---------- */
@@ -251,7 +255,7 @@ function noteBlock(a,chosen){
  if(a.sec.length)l.push('Sector hint: '+a.sec.map(function(x){return x.l[0]}).join(', '));
  var pk=(chosen&&chosen.length?chosen:a.picks.map(function(p){return p.slug}));
  if(pk.length)l.push('Closest services: '+pk.map(function(s){var r=a.res.filter(function(x){return x.slug===s})[0];return (EN[s]||s)+(r?(r.score>=4.2?' (strong match)':' (possible match)'):' (picked by the visitor)')}).join('; '));
- l.push('Outside the ready-made services: '+(a.level==='strong'?'probably not':a.level==='possible'?'unclear, please check':'yes, written as the visitor described it'));
+ l.push('Outside the ready-made services: '+(a.custom?'yes, the visitor answered the custom-request questions (see Custom request)':a.level==='strong'?'probably not':a.level==='possible'?'unclear, please check':'yes, written as the visitor described it'));
  l.push('Language of the request: '+a.lang);
  return l.join('\n')}
 
@@ -265,7 +269,8 @@ var S={
   use:'Use this in my brief',used:'Added to your brief. You can edit the text below at any time.',unsureHint:'Tip: if you are not sure, you can also just continue. We review every brief and reply within 24 hours.',
   priv:'Analysed instantly in your browser. Nothing is sent until you send your brief, and our team reviews everything.',
   sr:'Closest to your search',srNone:'Nothing matches that exactly.',srNoneP:'Describe it to the assistant above and we will match it for you, or clear the search to browse everything.',srAsk:'Describe it to the assistant',srClear:'Clear search',browse:'Browse all types',selected:'selected',count:'{n} types',
-  sp:'Search by name or by what you need, for example CRM, bookings, online shop',noteHead:'Your own words'},
+  sp:'Search by name or by what you need, for example CRM, bookings, online shop',noteHead:'Your own words',
+  cuP:'This is not one of our ready-made services, so we will treat it as a custom project. To brief our team well, please answer these 3 short questions. We keep your answers as one clear custom request.',cuQ1:'What is it for? What should it do for you or your users?',cuQ1ph:'Example: a mobile app to schedule and track our fleet of delivery drones',cuQ2:'Who will use it?',cuQ2ph:'Example: our dispatchers and about 50 pilots',cuQ3:'Is there a similar site or app we can look at? (optional)',cuQ3ph:'A name or a link',cuNeed:'Please tell us in a few words what it is for (at least 20 characters). Without it our team cannot price or plan a custom request.',cuPicsV:'Pictures help a lot: a sketch, a screenshot of a similar app, your logo. You can add up to 6 pictures and 1 logo. They are uploaded after you send your brief.',cuPicsC:'Pictures help a lot: a sketch, a screenshot of a similar app, your logo. You can add up to 6 pictures and 1 logo. They are uploaded as soon as you choose them.',cuPicBtn:'Add pictures',cuUse:'Add this to my brief',cuWeak:'If one of these is close, you can tick it too (optional).'},
  ar:{h:'ابدأ بوصف ما تحتاجه',p:'اكتب طلبك بكلماتك الخاصة وبأي لغة. يقرأ المساعد كلامك ويقترح أقرب الخدمات ويضع في موجزك ملخصًا واضحًا. يعمل داخل متصفحك وبالمجان.',ph:'مثال: لدي عيادة وأريد أن يحجز المرضى ويدفعوا إلكترونيًا مع تذكير عبر واتساب',run:'افهم طلبي',again:'حلّل مرة أخرى',ex:'جرّب مثالًا',exs:['لدي عيادة وأريد أن يحجز المرضى ويدفعوا إلكترونيًا مع تذكير عبر واتساب','أحتاج إلى متابعة فريق المبيعات والعملاء في مكان واحد مع تقارير','أريد بيع منتجات يدوية عبر الإنترنت والشحن إلى عدة دول'],
   short:'من فضلك اكتب قليلًا أكثر، جملة أو جملتان تكفيان.',
   gotH:'هكذا فهمنا طلبك',closeH:'أقرب الخدمات',closeP:'حدّد ما تريده ضمن موجزك. ويمكنك تغييره لاحقًا.',strong:'تطابق قوي',possible:'تطابق محتمل',because:'ذكرتَ',detH:'تفاصيل لاحظناها',secH:'المجال',
@@ -274,7 +279,8 @@ var S={
   use:'استخدم هذا في موجزي',used:'أُضيف إلى موجزك. ويمكنك تعديل النص أدناه في أي وقت.',unsureHint:'نصيحة: إن لم تكن متأكدًا يمكنك المتابعة مباشرة. نراجع كل موجز ونردّ خلال 24 ساعة.',
   priv:'تحليل فوري داخل متصفحك. لا يُرسل شيء قبل أن ترسل موجزك، ويراجع فريقنا كل شيء.',
   sr:'الأقرب إلى بحثك',srNone:'لا يوجد ما يطابق ذلك تمامًا.',srNoneP:'صِف طلبك للمساعد بالأعلى وسنبحث لك عن الأنسب، أو امسح البحث لتتصفح كل الأنواع.',srAsk:'صِف طلبك للمساعد',srClear:'مسح البحث',browse:'تصفّح كل الأنواع',selected:'محدد',count:'{n} أنواع',
-  sp:'ابحث بالاسم أو بما تحتاجه، مثل CRM أو حجوزات أو متجر إلكتروني',noteHead:'كلماتك أنت'},
+  sp:'ابحث بالاسم أو بما تحتاجه، مثل CRM أو حجوزات أو متجر إلكتروني',noteHead:'كلماتك أنت',
+  cuP:'هذا ليس من خدماتنا الجاهزة، لذلك سنتعامل معه كمشروع مخصص. حتى يفهمه فريقنا جيدًا، أجب عن هذه الأسئلة الثلاثة القصيرة. نحفظ إجاباتك في طلب مخصص واحد واضح.',cuQ1:'ما الغرض منه؟ وماذا يجب أن يفعل لك أو لمستخدميك؟',cuQ1ph:'مثال: تطبيق جوال لجدولة وتتبع أسطول طائرات التوصيل المسيّرة',cuQ2:'من سيستخدمه؟',cuQ2ph:'مثال: موظفو التشغيل وحوالي 50 طيارًا',cuQ3:'هل هناك موقع أو تطبيق مشابه يمكننا الاطلاع عليه؟ (اختياري)',cuQ3ph:'اسم أو رابط',cuNeed:'من فضلك اكتب في بضع كلمات الغرض منه (20 حرفًا على الأقل). بدون ذلك لا يستطيع فريقنا تسعير الطلب المخصص أو التخطيط له.',cuPicsV:'الصور تفيد كثيرًا: رسم تقريبي أو لقطة شاشة لتطبيق مشابه أو شعارك. يمكنك إضافة حتى 6 صور وشعار واحد. تُرفع بعد أن ترسل موجزك.',cuPicsC:'الصور تفيد كثيرًا: رسم تقريبي أو لقطة شاشة لتطبيق مشابه أو شعارك. يمكنك إضافة حتى 6 صور وشعار واحد. تُرفع فور اختيارك لها.',cuPicBtn:'أضف صورًا',cuUse:'أضف هذا إلى موجزي',cuWeak:'إن كانت إحدى هذه الخدمات قريبة فيمكنك تحديدها أيضًا (اختياري).'},
  fr:{h:'Commencez par décrire votre besoin',p:'Écrivez avec vos propres mots, dans n\u2019importe quelle langue. Notre assistant lit votre texte, propose les services les plus proches et place un résumé clair dans votre brief. Il fonctionne dans votre navigateur, gratuitement.',ph:'Exemple : j\u2019ai un cabinet et je veux que les patients réservent et paient en ligne, avec des rappels WhatsApp',run:'Comprendre ma demande',again:'Analyser à nouveau',ex:'Essayer un exemple',exs:['J\u2019ai un cabinet et je veux que les patients réservent et paient en ligne, avec des rappels WhatsApp','Je dois suivre mon équipe commerciale et mes clients au même endroit avec des rapports','Je veux vendre des produits artisanaux en ligne et expédier dans plusieurs pays'],
   short:'Merci d\u2019écrire un peu plus, une ou deux phrases suffisent.',
   gotH:'Voici comment nous avons compris votre demande',closeH:'Services les plus proches',closeP:'Cochez ceux que vous voulez dans votre brief. Vous pourrez les modifier plus tard.',strong:'Correspondance forte',possible:'Correspondance possible',because:'Vous avez mentionné',detH:'Détails repérés',secH:'Secteur',
@@ -283,7 +289,8 @@ var S={
   use:'Utiliser dans mon brief',used:'Ajouté à votre brief. Vous pouvez modifier le texte ci-dessous à tout moment.',unsureHint:'Astuce : si vous hésitez, vous pouvez simplement continuer. Nous examinons chaque brief et répondons sous 24 heures.',
   priv:'Analyse instantanée dans votre navigateur. Rien n\u2019est envoyé avant l\u2019envoi de votre brief, et notre équipe relit tout.',
   sr:'Le plus proche de votre recherche',srNone:'Rien ne correspond exactement.',srNoneP:'Décrivez votre besoin à l\u2019assistant ci-dessus, ou effacez la recherche pour tout parcourir.',srAsk:'Décrire à l\u2019assistant',srClear:'Effacer la recherche',browse:'Parcourir tous les types',selected:'sélectionné',count:'{n} types',
-  sp:'Cherchez par nom ou par besoin, par exemple CRM, réservations, boutique en ligne',noteHead:'Vos propres mots'},
+  sp:'Cherchez par nom ou par besoin, par exemple CRM, réservations, boutique en ligne',noteHead:'Vos propres mots',
+  cuP:'Ce n\u2019est pas l\u2019un de nos services prêts à l\u2019emploi, nous le traiterons donc comme un projet sur mesure. Pour bien informer notre équipe, répondez à ces 3 courtes questions. Nous gardons vos réponses sous la forme d\u2019une demande sur mesure claire.',cuQ1:'À quoi sert-il\u00a0? Que doit-il faire pour vous ou vos utilisateurs\u00a0?',cuQ1ph:'Exemple\u00a0: une application mobile pour planifier et suivre notre flotte de drones de livraison',cuQ2:'Qui l\u2019utilisera-t-il\u00a0?',cuQ2ph:'Exemple\u00a0: nos régulateurs et une cinquantaine de pilotes',cuQ3:'Existe-t-il un site ou une application similaire que nous pouvons consulter\u00a0? (facultatif)',cuQ3ph:'Un nom ou un lien',cuNeed:'Dites-nous en quelques mots à quoi il sert (20 caractères au minimum). Sans cela, notre équipe ne peut ni chiffrer ni planifier une demande sur mesure.',cuPicsV:'Les images aident beaucoup\u00a0: un croquis, une capture d\u2019écran d\u2019une application similaire, votre logo. Vous pouvez ajouter jusqu\u2019à 6 images et 1 logo. Elles sont envoyées après l\u2019envoi de votre brief.',cuPicsC:'Les images aident beaucoup\u00a0: un croquis, une capture d\u2019écran d\u2019une application similaire, votre logo. Vous pouvez ajouter jusqu\u2019à 6 images et 1 logo. Elles sont envoyées dès que vous les choisissez.',cuPicBtn:'Ajouter des images',cuUse:'Ajouter à mon brief',cuWeak:'Si l\u2019un de ces services s\u2019en approche, vous pouvez aussi le cocher (facultatif).'},
  de:{h:'Beginnen Sie mit einer Beschreibung Ihres Bedarfs',p:'Schreiben Sie in eigenen Worten, in jeder Sprache. Unser Assistent liest Ihren Text, schlägt die passendsten Leistungen vor und legt eine klare Zusammenfassung in Ihr Briefing. Er läuft in Ihrem Browser und ist kostenlos.',ph:'Beispiel: Ich habe eine Praxis und möchte, dass Patienten online buchen und bezahlen, mit WhatsApp-Erinnerungen',run:'Meine Anfrage verstehen',again:'Erneut analysieren',ex:'Beispiel ausprobieren',exs:['Ich habe eine Praxis und möchte, dass Patienten online buchen und bezahlen, mit WhatsApp-Erinnerungen','Ich muss mein Vertriebsteam und meine Kunden an einem Ort verfolgen und Berichte sehen','Ich möchte handgemachte Produkte online verkaufen und in mehrere Länder versenden'],
   short:'Bitte schreiben Sie etwas mehr, ein bis zwei Sätze genügen.',
   gotH:'So haben wir Ihre Anfrage verstanden',closeH:'Passendste Leistungen',closeP:'Wählen Sie, was in Ihr Briefing soll. Sie können es später ändern.',strong:'Starke Übereinstimmung',possible:'Mögliche Übereinstimmung',because:'Sie haben erwähnt',detH:'Erkannte Details',secH:'Branche',
@@ -292,9 +299,10 @@ var S={
   use:'In mein Briefing übernehmen',used:'Zu Ihrem Briefing hinzugefügt. Sie können den Text unten jederzeit bearbeiten.',unsureHint:'Tipp: Wenn Sie unsicher sind, machen Sie einfach weiter. Wir prüfen jedes Briefing und antworten innerhalb von 24 Stunden.',
   priv:'Sofortige Analyse in Ihrem Browser. Nichts wird gesendet, bevor Sie Ihr Briefing absenden, und unser Team prüft alles.',
   sr:'Am nächsten an Ihrer Suche',srNone:'Nichts passt genau.',srNoneP:'Beschreiben Sie es dem Assistenten oben, oder löschen Sie die Suche, um alles zu durchsuchen.',srAsk:'Dem Assistenten beschreiben',srClear:'Suche löschen',browse:'Alle Arten durchsuchen',selected:'gewählt',count:'{n} Arten',
-  sp:'Suchen Sie nach Namen oder Bedarf, z. B. CRM, Buchungen, Onlineshop',noteHead:'Ihre eigenen Worte'}
+  sp:'Suchen Sie nach Namen oder Bedarf, z. B. CRM, Buchungen, Onlineshop',noteHead:'Ihre eigenen Worte',
+  cuP:'Das ist keine unserer fertigen Leistungen, deshalb behandeln wir es als individuelles Projekt. Damit unser Team es gut versteht, beantworten Sie bitte diese 3 kurzen Fragen. Wir halten Ihre Antworten als eine klare individuelle Anfrage fest.',cuQ1:'Wofür ist es gedacht? Was soll es für Sie oder Ihre Nutzer leisten?',cuQ1ph:'Beispiel: eine mobile App, um unsere Lieferdrohnen-Flotte zu planen und zu verfolgen',cuQ2:'Wer wird es nutzen?',cuQ2ph:'Beispiel: unsere Disponenten und etwa 50 Piloten',cuQ3:'Gibt es eine ähnliche Website oder App, die wir uns ansehen können? (optional)',cuQ3ph:'Ein Name oder ein Link',cuNeed:'Bitte beschreiben Sie in ein paar Worten, wofür es gedacht ist (mindestens 20 Zeichen). Ohne diese Angabe kann unser Team eine individuelle Anfrage weder kalkulieren noch planen.',cuPicsV:'Bilder helfen sehr: eine Skizze, ein Screenshot einer ähnlichen App, Ihr Logo. Sie können bis zu 6 Bilder und 1 Logo hinzufügen. Sie werden hochgeladen, nachdem Sie Ihr Briefing absenden.',cuPicsC:'Bilder helfen sehr: eine Skizze, ein Screenshot einer ähnlichen App, Ihr Logo. Sie können bis zu 6 Bilder und 1 Logo hinzufügen. Sie werden hochgeladen, sobald Sie sie auswählen.',cuPicBtn:'Bilder hinzufügen',cuUse:'Zu meinem Briefing hinzufügen',cuWeak:'Wenn eine dieser Leistungen nah dran ist, können Sie sie zusätzlich wählen (optional).'}
 };
 function strings(){return S[lang()]||S.en}
 
-window.CulmeraAssist={norm:norm,rank:rank,analyze:analyze,strings:strings,noteBlock:noteBlock,stripNote:stripNote,intentOf:function(cat){return INTENT[cat]||''},lang:lang,_lev:lev,_stoks:stoks};
+window.CulmeraAssist={cuMin:CUMIN,norm:norm,rank:rank,analyze:analyze,strings:strings,noteBlock:noteBlock,stripNote:stripNote,intentOf:function(cat){return INTENT[cat]||''},lang:lang,_lev:lev,_stoks:stoks};
 })();

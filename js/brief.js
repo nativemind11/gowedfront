@@ -29,30 +29,46 @@ return `<div class="card cb pickd" role="status" id="pickd">${!ks.length?`<p>${B
 /* ---------- the assistant card and the search (js/assistant.js; runs in the browser, nothing is sent) ---------- */
 const CA=()=>window.CulmeraAssist,AST={text:'',res:null,chosen:new Set(),used:false,usedText:'',short:false};
 const resetAst=()=>{AST.text='';AST.res=null;AST.chosen=new Set();AST.used=false;AST.usedText='';AST.short=false};
+/* ---------- custom request (a service that is not one of the ready-made ones) ----------
+   The 3 short answers live in the local draft only (B()._cq, B()._cm: never sent, never saved to the account). What is sent is ONE text, project.custom (1500 characters at most),
+   written with English labels so the team always reads the same layout; the client's own words stay as typed. */
+const CQL=['What it is for: ','Who will use it: ','Similar site or app: '],CQK=['a','b','c'],CQM=[700,300,300];
+const cqFlat=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+const cqGet=()=>{ens();const b=B();if(b._cq&&typeof b._cq==='object')return b._cq;const o={a:'',b:'',c:''};String(b.project.custom||'').split('\n').forEach(l=>CQL.forEach((x,i)=>{if(l.indexOf(x)===0)o[CQK[i]]=l.slice(x.length)}));return o};
+const cqText=q=>CQK.map((k,i)=>{const v=cqFlat(q[k]).slice(0,CQM[i]);return v?CQL[i]+v:''}).filter(Boolean).join('\n');
+/* custom mode is on while the assistant said "not a ready-made service" and no ready-made service is picked */
+const cuOn=()=>{const b=B();return !!b._cm&&!Object.keys(b.items||{}).length};
+const cuNeed=()=>cuOn()&&cqFlat(cqGet().a).length<CA().cuMin;
+function cuForm(S){const q=cqGet(),pc=acct&&acct.role==='client',rq=cuOn()?` <i class="rq" title="${esc(L.x.req)}">*</i>`:'';
+return `<div class="cuf" id="cuf"><label><span>${esc(S.cuQ1)}${rq}</span><textarea id="cq1" data-cq="a" rows="3" maxlength="${CQM[0]}" dir="auto" placeholder="${esc(S.cuQ1ph)}" ${bad('project.custom')}>${esc(q.a)}</textarea>${fe('project.custom')}</label><label><span>${esc(S.cuQ2)}</span><input data-cq="b" type="text" maxlength="${CQM[1]}" dir="auto" placeholder="${esc(S.cuQ2ph)}" value="${esc(q.b)}"></label><label><span>${esc(S.cuQ3)}</span><input data-cq="c" type="text" maxlength="${CQM[2]}" dir="auto" placeholder="${esc(S.cuQ3ph)}" value="${esc(q.c)}"></label><p class="note">${esc(pc?S.cuPicsC:S.cuPicsV)}</p>${CF()?`<p><button type="button" class="btn" data-cpick>${esc(S.cuPicBtn)}</button></p>`:''}</div>`}
+const cuBlock=S=>`<h4 class="asrh">${esc(S.noneH)}</h4><p class="note">${esc(S.cuP)}</p>${cuForm(S)}`;
+function asPicks(S,a){return `<ul class="aslist">${a.picks.map(r=>{const t=G().S[r.slug];if(!t)return '';const w=a.cover(r),strong=r.score>=4.2;
+return `<li><label class="asp1"><input type="checkbox" data-ap="${esc(r.slug)}" ${AST.chosen.has(r.slug)?'checked':''}><span class="asn"><b>${esc(t.name)}</b> <span class="pill ${strong?'won':'requested'}">${esc(strong?S.strong:S.possible)}</span>${w.length?`<span class="note">${esc(S.because)}: ${w.map(esc).join(', ')}</span>`:''}</span></label></li>`}).join('')}</ul>`}
 function asResult(S,a){const i=a.li,sec=a.sec.map(x=>x.l[i]),sig=a.sig.map(x=>x.l[i]);
 let h=`<div class="asr" id="asres" tabindex="-1" aria-live="polite"><h4 class="asrh">${esc(S.gotH)}</h4><blockquote class="asq2" dir="auto">${esc(a.text)}</blockquote>`;
 if(sec.length)h+=`<p class="note"><b>${esc(S.secH)}:</b> ${sec.map(esc).join(', ')}</p>`;
 if(sig.length)h+=`<p class="note"><b>${esc(S.detH)}:</b></p><ul class="astags">${sig.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
-if(a.level==='none')h+=`<h4 class="asrh">${esc(S.noneH)}</h4><p class="note">${esc(S.noneP)}</p>`;
-else{h+=`<h4 class="asrh">${esc(S.closeH)}</h4><p class="note">${esc(a.level==='possible'?S.possibleP:S.closeP)}</p><ul class="aslist">${a.picks.map(r=>{const t=G().S[r.slug];if(!t)return '';const w=a.cover(r),strong=r.score>=4.2;
-return `<li><label class="asp1"><input type="checkbox" data-ap="${esc(r.slug)}" ${AST.chosen.has(r.slug)?'checked':''}><span class="asn"><b>${esc(t.name)}</b> <span class="pill ${strong?'won':'requested'}">${esc(strong?S.strong:S.possible)}</span>${w.length?`<span class="note">${esc(S.because)}: ${w.map(esc).join(', ')}</span>`:''}</span></label></li>`}).join('')}</ul>`}
-h+=`<p><button type="button" class="btn p" data-ause>${esc(S.use)}</button></p><p class="note okm" id="asmsg" role="status" aria-live="polite">${AST.used?esc(S.used):''}</p>`;
-if(!AST.used&&a.level!=='strong')h+=`<p class="note">${esc(S.unsureHint)}</p>`;
+if(a.custom){h+=cuBlock(S);if(a.level==='possible'&&a.picks.length)h+=`<p class="note">${esc(S.cuWeak)}</p>${asPicks(S,a)}`}
+else h+=`<h4 class="asrh">${esc(S.closeH)}</h4><p class="note">${esc(a.level==='possible'?S.possibleP:S.closeP)}</p>${asPicks(S,a)}`;
+h+=`<p><button type="button" class="btn p" data-ause>${esc(a.custom?S.cuUse:S.use)}</button></p><p class="note okm" id="asmsg" role="status" aria-live="polite">${AST.used?esc(S.used):''}</p>`;
+if(!AST.used&&a.level!=='strong'&&!a.custom)h+=`<p class="note">${esc(S.unsureHint)}</p>`;
 return h+'</div>'}
 function asCard(){const S=CA().strings(),a=AST.res;
-return `<div class="card cb asc"><h3 class="wzq asq">${esc(S.h)}</h3><p class="note">${esc(S.p)}</p><label class="asl"><span class="sr">${esc(S.h)}</span><textarea id="asin" rows="4" maxlength="1000" dir="auto" placeholder="${esc(S.ph)}" aria-describedby="ascnt">${esc(AST.text)}</textarea></label><p class="note asn2"><span id="ascnt">${AST.text.length}/1000</span></p><div class="asex" role="group" aria-label="${esc(S.ex)}"><span class="note">${esc(S.ex)}:</span>${S.exs.map((x,i)=>`<button type="button" class="chip" data-aex="${i}">${esc(x)}</button>`).join('')}</div><p><button type="button" class="btn p" data-arun>${esc(a?S.again:S.run)}</button></p><p class="err" id="asshort" role="alert">${AST.short?esc(S.short):''}</p>${a?asResult(S,a):''}<p class="note asp">${esc(S.priv)}</p></div>`}
+return `<div class="card cb asc"><h3 class="wzq asq">${esc(S.h)}</h3><p class="note">${esc(S.p)}</p><label class="asl"><span class="sr">${esc(S.h)}</span><textarea id="asin" rows="4" maxlength="1000" dir="auto" placeholder="${esc(S.ph)}" aria-describedby="ascnt">${esc(AST.text)}</textarea></label><p class="note asn2"><span id="ascnt">${AST.text.length}/1000</span></p><div class="asex" role="group" aria-label="${esc(S.ex)}"><span class="note">${esc(S.ex)}:</span>${S.exs.map((x,i)=>`<button type="button" class="chip" data-aex="${i}">${esc(x)}</button>`).join('')}</div><p><button type="button" class="btn p" data-arun>${esc(a?S.again:S.run)}</button></p><p class="err" id="asshort" role="alert">${AST.short?esc(S.short):''}</p>${a?asResult(S,a):(cuOn()?`<div class="asr" id="asres">${cuBlock(S)}</div>`:'')}<p class="note asp">${esc(S.priv)}</p></div>`}
 const asPaint=()=>{const e=$('#asx');if(e)e.innerHTML=asCard()};
 function asRun(){const t=(AST.text||'').trim(),a=CA().analyze(t);
 if(t.length<6||a.level==='empty'){AST.res=null;AST.short=true;asPaint();const x=$('#asin');x&&x.focus();return}
-AST.short=false;AST.res=a;AST.used=false;AST.chosen=new Set(a.picks.map(r=>r.slug));asPaint();const r=$('#asres');r&&r.focus({preventScroll:true});r&&r.scrollIntoView({block:'nearest',behavior:G().reduced?'auto':'smooth'})}
+AST.short=false;AST.res=a;AST.used=false;AST.chosen=a.custom?new Set():new Set(a.picks.map(r=>r.slug));ens();if(a.custom)B()._cm=1;else delete B()._cm;G().save();asPaint();const r=$('#asres');r&&r.focus({preventScroll:true});r&&r.scrollIntoView({block:'nearest',behavior:G().reduced?'auto':'smooth'})}
 /* "Use this in my brief": adds the ticked services (keeps the ones already there), sets the start if it is empty or "not sure", and writes the visitor's words + the assistant note into the goal (2000 characters at most; the visitor's text is cut, never the note) */
 function asUse(){const a=AST.res;if(!a)return;ens();const b=B(),p=b.project,chosen=[...AST.chosen].filter(s=>G().S[s]);
+if(a.custom&&!chosen.length&&!Object.keys(b.items).length&&cqFlat(cqGet().a).length<CA().cuMin){ferr['project.custom']=CA().strings().cuNeed;asPaint();const e=$('#cq1');e&&e.focus();return}
+const ct=cqText(cqGet());if(ct)p.custom=ct;
 chosen.forEach(s=>{if(!b.items[s]){b.items[s]={};OPEN[s]=true}});
 if(!p.intent||p.intent==='unsure'){let k='';if(chosen.length)k=CA().intentOf(G().S[chosen[0]].cat)||a.intent||'';if(k)p.intent=k;else if(!chosen.length&&!Object.keys(b.items).length)p.intent='unsure'}
 const raw=(AST.text||'').trim(),note=CA().noteBlock(a,chosen);let base=CA().stripNote(p.goal||'').trim(),txt;
 if(!base||base===AST.usedText)txt=raw;else if(base.indexOf(raw)>=0)txt=base;else txt=base+'\n\n'+raw;
 txt=txt.slice(0,Math.max(0,2000-note.length-2)).replace(/\s+$/,'');p.goal=(txt?txt+'\n\n':'')+note;AST.usedText=raw;AST.used=true;
-delete ferr._types;delete ferr['project.goal'];G().save();keep(()=>zr('12'))}
+delete ferr._types;delete ferr['project.goal'];delete ferr['project.custom'];G().save();keep(()=>zr('12'))}
 /* the type picker: while the visitor searches, ONE list ordered by closeness; otherwise collapsible groups with a count of what is selected */
 function pickBody(){const b=B(),S=CA().strings(),q=String(val('_q')||'').trim();
 const card=t=>{const on=!!b.items[t.slug];return `<button type="button" class="chip pick tcard ${on?'on':''}" aria-pressed="${on}" data-pick="${t.slug}"><b>${esc(t.name)}</b><span class="td">${esc(t.desc)}</span></button>`};
@@ -99,19 +115,20 @@ const checks=()=>{ens();const b=B(),y=b.you,p=b.project,c=BL.checks,r=[[c[0],has
 const need=()=>{ens();const b=B(),y=b.you,p=b.project,e={};
 if(!hasStart()||(p.intent&&p.intent!=='unsure'&&!Object.keys(b.items).length))e._types=BL.pickNone;
 if(!unsure()&&!(p.goal||'').trim())e['project.goal']=BL.goalMiss;
+if(cuNeed())e['project.custom']=CA().strings().cuNeed;
 if(!acct){if(!(y.name||'').trim()||y.name.trim().length<2)e['you.name']=L.x.e.name;if(!EM.test(y.email||''))e['you.email']=L.x.e.email;if((y.country||'').trim()&&y.country.trim().length<2)e['you.country']=L.x.e.country;if((y.phone||'').trim()&&!PH.test(y.phone.trim()))e['you.phone']=BL.phoneBad;if(!y.consent)e['you.consent']=L.x.e.consent}
 return e};
 /* re-draw only the sections that changed, so the spam-check widget and what the visitor is typing are never touched; keyboard focus stays on the same control */
-const FK=['goal','pkg','pick','ref','ms','mod','chg','rmlang','fpick','frm','fretry','arun','ause','ap','aex','sclr','askas'],Z={1:z1,2:z2,3:z3};
+const FK=['goal','pkg','pick','ref','ms','mod','chg','rmlang','fpick','frm','fretry','arun','ause','ap','aex','sclr','askas','cq','cpick'],Z={1:z1,2:z2,3:z3};
 function keep(fn){const a=document.activeElement;let sel='';if(a&&a.dataset){for(const k of FK)if(a.dataset[k]!==undefined){sel=`[data-${k}="${CSS.escape(a.dataset[k])}"]`+(k==='ms'?`[data-v="${CSS.escape(a.dataset.v||'')}"]`:'');break}}fn();if(sel){const e=$(sel);e&&e.focus({preventScroll:true})}}
 function zr(ids='123'){for(const n of ids){const e=$('#z'+n);if(e)e.innerHTML=Z[n]()}const s=$('#sum');if(s)s.innerHTML=side();const q=$('#sumtxt');if(q)q.textContent=sumText('');if(!Object.keys(ferr).length&&errs.length===1&&errs[0]===L.x.e.step){errs=[];const m=$('#err');m&&(m.textContent='')}}
-function showErrs(){keep(()=>zr('123'));const e=$('#err');if(e)e.textContent=errs.join(' · ');const f=$('#z1 .fe')||$('[aria-invalid="true"]');if(f){f.scrollIntoView({block:'center',behavior:G().reduced?'auto':'smooth'});if(f.matches('input,textarea,select'))f.focus({preventScroll:true})}else if(e)e.scrollIntoView({block:'center'})}
+function showErrs(){keep(()=>zr('123'));const e=$('#err');if(e)e.textContent=errs.join(' · ');const f=$('#z1 .fe')||$('[aria-invalid="true"]');if(f){f.scrollIntoView({block:'center',behavior:G().reduced?'auto':'smooth'});if(f.matches('input,textarea,select'))f.focus({preventScroll:true})}else if(e)e.scrollIntoView({block:'center'});const cq=$('#cq1[aria-invalid="true"]');if(cq)cq.focus({preventScroll:true})}
 function errShow(){const e=$('#err');if(e){e.textContent=errs.join(' · ');e.scrollIntoView({block:'center'})}}
 const pct=()=>{const c=checks();return Math.round(c.filter(x=>x[1]).length/c.length*100)};
 const mustCount=()=>Object.values(B().items).reduce((n,i)=>n+Object.values(i.mods||{}).filter(v=>v===1).length,0);
 function side(){const k=Object.keys(B().items);return `${prev()}<h3>${BL.mine}</h3>${k.length?`<ul class="m">${k.map(s=>`<li>${esc(G().S[s]?.name||s)}</li>`).join('')}</ul>`:`<p class="note">${BL.noTypes}</p>`}<p class="note">${esc(G().fill(BL.typesN,{n:k.length}))} · ${esc(G().fill(L.x.mustN,{n:mustCount()}))}</p><div class="meter" role="progressbar" aria-label="${esc(BL.mine)}" aria-valuenow="${pct()}" aria-valuemin="0" aria-valuemax="100"><i style="inline-size:${pct()}%"></i></div><p class="note">${esc(G().fill(BL.complete,{n:pct()}))}</p><button type="button" class="btn" data-reset>${BL.reset}</button>`}
 /* ---------- summary text (always English, for the studio) ---------- */
-function sumText(ref){ens();const b=B(),y=b.you,p=b.project,gl=(BL.goals.find(g=>g[0]===p.intent)||[])[1]||'',o=[`${L.x.sum.title}${ref?' '+ref:''}`,'',`${L.x.sum.name} ${y.name||''}`,`${L.x.sum.email} ${y.email||''}`,...(y.company||y.role?[`${L.x.sum.company} ${y.company||'-'}${y.role?' ('+y.role+')':''}`]:[]),...(y.country?[`${L.x.sum.country} ${y.country}`]:[]),...(y.phone?[`${L.x.sum.phone} ${y.phone}`]:[]),'',...(gl?[`${L.x.sum.start} ${gl}`]:[]),`${L.x.sum.goal} ${p.goal||''}`,...(p.launch?[`${L.x.sum.timing} ${p.launch}`]:[]),'',L.x.sum.types];
+function sumText(ref){ens();const b=B(),y=b.you,p=b.project,gl=(BL.goals.find(g=>g[0]===p.intent)||[])[1]||'',o=[`${L.x.sum.title}${ref?' '+ref:''}`,'',`${L.x.sum.name} ${y.name||''}`,`${L.x.sum.email} ${y.email||''}`,...(y.company||y.role?[`${L.x.sum.company} ${y.company||'-'}${y.role?' ('+y.role+')':''}`]:[]),...(y.country?[`${L.x.sum.country} ${y.country}`]:[]),...(y.phone?[`${L.x.sum.phone} ${y.phone}`]:[]),'',...(gl?[`${L.x.sum.start} ${gl}`]:[]),`${L.x.sum.goal} ${p.goal||''}`,...(p.launch?[`${L.x.sum.timing} ${p.launch}`]:[]),...(p.custom?['',L.x.sum.custom,p.custom]:[]),'',L.x.sum.types];
 if(!Object.keys(b.items).length)o.push(L.x.sum.none);
 for(const [s,i] of Object.entries(b.items)){o.push(`- ${G().S[s]?.name||s}`);const m=Object.entries(i.mods||{});if(m.length)o.push('  '+L.x.sum.modules+' '+m.map(([k,v])=>TR(k)+' '+(v===1?L.x.sum.mustTag:L.x.sum.niceTag)).join(', '));if(i.threeD)o.push('  '+L.x.sum.threeD+' '+OL(i.threeD));if(i.text)o.push('  '+L.x.sum.notes+' '+i.text)}
 return o.join('\n')}
@@ -214,10 +231,11 @@ return '<!doctype html><html lang="'+esc(L.lang)+'" dir="'+esc(document.document
 +'<h1>'+esc(S.title)+'</h1>'+(y.company||y.name?'<p class="for">'+esc(lb('company'))+': <b dir="auto">'+esc(y.company||y.name)+'</b></p>':'')
 +'<div class="grid" style="margin-block-start:6px">'+row('name',y.name)+row('email',y.email,1)+row('company',(y.company||'')+(y.role?' ('+y.role+')':''))+row('country',y.country)+row('phone',y.phone,1)+'</div>'
 +'<h2>'+esc(lb('goal'))+'</h2>'+(gl?'<div class="grid">'+row('start',gl)+row('timing',p.launch)+'</div>':(p.launch?'<div class="grid">'+row('timing',p.launch)+'</div>':''))+(goal?'<p class="goal" dir="auto">'+esc(goal)+'</p>':'')
++(String(p.custom||'').trim()?'<h2>'+esc(lb('custom'))+'</h2><p class="goal" dir="auto">'+esc(String(p.custom).trim())+'</p>':'')
 +'<h2>'+esc(lb('types'))+'</h2>'+items
 +'<div class="foot"><span>'+esc(C().brand||'CULMERA')+' · '+esc(C().email||'')+'</span><span dir="ltr">'+esc(ref||'')+'</span></div></body></html>'}
 function pdf(ref,m,full){const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;inline-size:0;block-size:0;border:0;opacity:0';document.body.appendChild(f);const w=f.contentWindow,d=w.document;d.open();d.write(pdfDoc(ref,m,full));d.close();w.onafterprint=()=>f.remove();setTimeout(()=>{try{w.focus();w.print()}catch(e){f.remove()}},300);setTimeout(()=>f.remove(),120000)}
-function textFrom(ref,m){const {y,p,ents}=srcOf(m),S=L.x.sum,gl=(BL.goals.find(g=>g[0]===p.intent)||[])[1]||'',o=[`${S.title}${ref?' '+ref:''}`,'',`${S.name} ${y.name||''}`,`${S.email} ${y.email||''}`,...(y.company||y.role?[`${S.company} ${y.company||'-'}${y.role?' ('+y.role+')':''}`]:[]),...(y.country?[`${S.country} ${y.country}`]:[]),...(y.phone?[`${S.phone} ${y.phone}`]:[]),'',...(gl?[`${S.start} ${gl}`]:[]),`${S.goal} ${p.goal||''}`,...(p.launch?[`${S.timing} ${p.launch}`]:[]),'',S.types];
+function textFrom(ref,m){const {y,p,ents}=srcOf(m),S=L.x.sum,gl=(BL.goals.find(g=>g[0]===p.intent)||[])[1]||'',o=[`${S.title}${ref?' '+ref:''}`,'',`${S.name} ${y.name||''}`,`${S.email} ${y.email||''}`,...(y.company||y.role?[`${S.company} ${y.company||'-'}${y.role?' ('+y.role+')':''}`]:[]),...(y.country?[`${S.country} ${y.country}`]:[]),...(y.phone?[`${S.phone} ${y.phone}`]:[]),'',...(gl?[`${S.start} ${gl}`]:[]),`${S.goal} ${p.goal||''}`,...(p.launch?[`${S.timing} ${p.launch}`]:[]),...(p.custom?['',S.custom,p.custom]:[]),'',S.types];
 if(!ents.length)o.push(S.none);
 for(const [sl,i] of ents){o.push(`- ${G().S[sl]?.name||sl}`);const mm=Object.entries(i.mods||{});if(mm.length)o.push('  '+S.modules+' '+mm.map(([k,v])=>TR(k)+' '+(v===1?S.mustTag:S.niceTag)).join(', '));if(i.threeD)o.push('  '+S.threeD+' '+OL(i.threeD));if(i.text)o.push('  '+S.notes+' '+i.text)}
 return o.join('\n')}
@@ -261,7 +279,7 @@ const lg=Array.isArray(i.langs)?[...new Set(i.langs.map(x=>TS(x,60)).filter(Bool
 if(i.rtl)o.rtl=true;S('countries',300);if(IN(i.threeD,O.threeD))o.threeD=i.threeD;A('mood',O.mood);['r0','r1','r2'].forEach(k=>S(k,500));S('avoid',300);S('text',2000);return o}
 function clean(a){a=a&&typeof a==='object'?a:{};const p=a.project||{},r=a.refine||{},pr={},rf={};
 if(IN(p.intent,O.intents))pr.intent=p.intent;if(typeof p.launch==='string'&&p.launch.length<=60&&(LRE.test(p.launch)||p.launch==='No fixed timeline'||IN(p.launch,O.launch)))pr.launch=p.launch;
-[['goal',2000],['industry',160],['success',400],['systems',400]].forEach(([k,n])=>{const x=TS(p[k],n);if(x)pr[k]=x});const st=TS(String(p.stake??''),4);if(/^[1-9]\d{0,2}$/.test(st))pr.stake=st;
+[['goal',2000],['custom',1500],['industry',160],['success',400],['systems',400]].forEach(([k,n])=>{const x=TS(p[k],n);if(x)pr[k]=x});const st=TS(String(p.stake??''),4);if(/^[1-9]\d{0,2}$/.test(st))pr.stake=st;
 if(IN(r.who,BL.who.map(x=>x[0])))rf.who=r.who;if(IN(r.scale,O.scale))rf.scale=r.scale;if(IN(r.login,BL.login.map(x=>x[0])))rf.login=r.login;
 const items={};for(const [s,i] of Object.entries(a.items||{}))if(G().S[s]&&i&&typeof i==='object')items[s]=cleanItem(s,i);return{project:pr,refine:rf,items}}
 const toAnswers=()=>{ens();const b=B();return{v:1,...clean({project:b.project,refine:b.refine,items:b.items})}};
@@ -358,6 +376,7 @@ if(d.act==='pdf'){try{await pdf(sent&&sent.ref)}catch(er){$('#amsg').textContent
 if(!$('#bp')&&!sent)return;
 if(d.fpick){pickFiles(d.fpick);return}if(d.frm){rmFile(d.frm);return}if(d.fretry!==undefined){retryFiles();return}
 if(d.svretry!==undefined){sv.tries=0;sv.pend=true;flush();return}if(d.newbrief!==undefined){startNew();return}if(d.acctretry!==undefined){acct=null;initAcct();return}
+if(d.cpick!==undefined){pickFiles('image');return}
 if(d.arun!==undefined){asRun();return}
 if(d.aex!==undefined){const S=CA().strings(),t=S.exs[+d.aex]||'';AST.text=t.slice(0,1000);AST.short=false;const ta=$('#asin'),c=$('#ascnt'),sh=$('#asshort');if(ta){ta.value=AST.text;ta.focus()}if(c)c.textContent=AST.text.length+'/1000';if(sh)sh.textContent='';return}
 if(d.ause!==undefined){asUse();return}
@@ -381,6 +400,9 @@ if(d.reset!==undefined){if(confirm(acct?L.pb.confirmClear:BL.confirmReset)){cons
 if(d.send!==undefined&&!busy){acct&&acct.role==='client'?submitAcct(x):send(x)}});
 const sync=e=>{const t=e.target;if(!$('#bp'))return;
 if(t.id==='asin'){AST.text=t.value;AST.short=false;const c=$('#ascnt'),sh=$('#asshort');if(c)c.textContent=t.value.length+'/1000';if(sh)sh.textContent='';return}
+if(t.dataset&&t.dataset.cq){ens();const b=B(),q={...cqGet(),[t.dataset.cq]:t.value};b._cq=q;const ct=cqText(q);if(ct)b.project.custom=ct;else delete b.project.custom;G().save();
+if(ferr['project.custom']&&cqFlat(q.a).length>=CA().cuMin){delete ferr['project.custom'];const a1=$('#cq1');a1&&a1.removeAttribute('aria-invalid');document.querySelectorAll('#cuf .fe').forEach(x=>x.remove());if(!Object.keys(ferr).length&&errs.length===1&&errs[0]===L.x.e.step){errs=[];const m=$('#err');m&&(m.textContent='')}}
+const s2=$('#sum');if(s2)s2.innerHTML=side();const q2=$('#sumtxt');if(q2)q2.textContent=sumText('');return}
 if(t.dataset&&t.dataset.ap!==undefined){if(t.checked)AST.chosen.add(t.dataset.ap);else AST.chosen.delete(t.dataset.ap);AST.used=false;const m=$('#asmsg');if(m)m.textContent='';return}
 if(t.dataset&&t.dataset.dur){const v=durSync();if(e.type==='change'&&v){const n=parseL(v),f=document.querySelector('[data-dur="from"]'),to=document.querySelector('[data-dur="to"]');if(!n.none){f.value=n.from;to.value=n.to}}{const s=$('#sum');if(s)s.innerHTML=side();const q=$('#sumtxt');if(q)q.textContent=sumText('')}return}if(t.id==='bs'){if(String(val('_q')||'')===t.value)return;/* blur fires 'change' with the same text: redrawing here replaced the clicked button before mouseup, so its click never happened */setP('_q',t.value);const r=$('#bsr');if(r)r.innerHTML=pickBody();return}
 if(t.dataset.lang&&e.type==='change'){const v=t.value.trim();if(v){const it=B().items[t.dataset.lang];it.langs=[...new Set([...(it.langs||[]),v])];G().save();rr(false)}return}

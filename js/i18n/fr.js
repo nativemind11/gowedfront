@@ -111,6 +111,7 @@ window.I18N_PACK={
     "phone": "Téléphone :",
     "start": "Point de départ :",
     "goal": "Objectif :",
+    "custom": "Demande sur mesure :",
     "timing": "Plage de durée :",
     "pref": "(une préférence, pas un engagement)",
     "types": "Types :",
@@ -1747,6 +1748,7 @@ window.I18N_PACK={
    "answersLoad": "Chargement des réponses…",
    "answersNone": "Aucune réponse enregistrée pour l’instant.",
    "ans": {
+    "custom": "Demande sur mesure (hors services prêts à l’emploi)",
     "intent": "Objectif",
     "launch": "Calendrier",
     "goal": "Objectif selon le client",
