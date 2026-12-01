@@ -1,3 +1,11 @@
+# Phase 8 (front): Project Manager numbers + 5 ready offer packages  [browser-checked with a mock, en + ar]
+CHANGED: js/team.js, css/style.css, js/i18n/{en,ar,de,fr}.js (new keys tof.pk and tof.fn), tools/numbers-pkg-test.py (new). Back end NOT changed. No migration.
+- **Numbers** (Project Manager overview, top): a table with This month | Last month | All time: offers accepted, accepted offers in USD, projects delivered, delivered income, commissions on delivered projects (Partner + Director), income after commissions, and "delivered projects toward 1000" with a progress bar (GOAL in team.js). Read only. brief_projects now also reads updated_at.
+- Rules: income = price of the project's accepted offer (a delivered project with no accepted offer adds 0). Delivery date = last time the project was saved. The site does NOT record whether a commission was paid, so the table shows commissions on delivered projects, not "still unpaid".
+- **Packages**: five buttons inside the offer form (client brief and visitor brief). A click fills price, duration, unit and what is included; payment terms stay empty. Everything is still editable and nothing is sent until Send. Edit the PKG list in team.js (names, prices, durations, text). Prices of Landing page 150, Company website 300 (asked) and Online store 800 (asked); Booking system 1500 and Custom system 3000 are placeholders.
+RAN: node --check team.js + 4 packs; tools/numbers-pkg-test.py 25 pass / 0 fail (en+ar, 1280 and 360, director sees nothing, offers table missing, the edited package is what is sent); validate.js = same old failures only; 360px Arabic screenshot looked at.
+NOT RUN: de/fr in a browser, real Supabase, real phone. tools/offer-founder-test.py was already failing on the original (it waits for #tmans).
+
 # Phase 7b: filter, client's own account, class clash
 CHANGED: js/team.js, js/auth.js, css/style.css, tools/status-test.py.
 - The "Brief status" filter in the Founder's client list now uses the same 3 groups as the status select (filter by the unified status, incl. "Closed" = lost).
