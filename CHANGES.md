@@ -1,3 +1,13 @@
+# Phase 6c (front): Director's Team tab  [mock-checked, en + ar]
+- A partner whose profile has no name showed as a bare dash. `nm()` now shows "Partner without a name · CODE" (en/ar/de/fr, key `unnamedP`). The real fix for the data is to give that partner a name.
+- The Director's partner list was built from two sources (`partners` + `director_team`) without removing duplicates, so one partner could appear as two cards. Now de-duplicated by profile id.
+
+# Phase 6b (front): the client's brief answers read first  [browser-checked with a mock, en only]
+- team.js `clientView`: the brief answers now sit RIGHT UNDER the client's details (before project status, reply, offer, conversation). Before, they were the last big block, ~5400px down.
+- Title shows "Answers · Project n of m · CB-ref". Choosing a project (list button, or the new "Open" button on each project row of the table, `data-v` = brief id) scrolls straight to that title (`#tmbrief`).
+- `answers()` re-laid out: gold-tagged sections (Project overview, Selected services), the client's free text as a quote block, each service in its own card. `ans.overview` added to en/ar/de/fr. CSS `.ans-*`.
+- NOT RUN: Arabic/de/fr screenshots of this block, 360px width.
+
 # Phase 6 (front): commission email in the Founder page, "one row per project" tables, clearer client project list  [CODE DONE; partly browser-checked]
 **Deploy with the Phase 6 back end.** Files: js/team.js, js/auth.js, css/style.css, js/i18n/{en,ar,de,fr}.js.
 - **Founder** (`team.js`): the two commission fields (Partner / Director) already existed and still show only when the stage is "delivered". NEW: saving a delivered project with an amount calls `commission_mail` automatically (`commMail`), a note under the fields says so, and a "Send the commission email now" box (`commBox`, `data-tm=ocomm`) lets him press it again. Texts: `tof.comm.*` in 4 languages.
