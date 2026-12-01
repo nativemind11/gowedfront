@@ -717,3 +717,39 @@ h2.pcb{border-inline-start:5px solid var(--pc);padding-inline-start:.8rem}
 .pc[class*=" pc"] .pc-n{color:var(--pc)}
 .pc.cur[class*=" pc"]{border-color:var(--pc);box-shadow:0 0 0 1px var(--pc);background:color-mix(in srgb,var(--pc) 16%,transparent)}
 .pcur[class*=" pc"]{border-block-start:3px solid var(--pc)}.pcur[class*=" pc"] h2{color:var(--pc)}
+
+/* Phase 8: the Founder's client page is split in tabs inside each project */
+.cl-contact{margin:.1rem 0 0;display:flex;flex-wrap:wrap;gap:.2rem 1rem;font-size:.92rem;color:var(--steel)}.cl-contact a{color:var(--ivory)}
+.pjcards{display:flex;gap:.6rem;overflow-x:auto;padding-block-end:.4rem;margin-block:.5rem 1rem;scrollbar-width:thin}
+.pjcards .pcard{flex:0 0 auto;min-inline-size:14rem;max-inline-size:18rem;padding:.6rem .8rem}
+.pjpanel{padding:1.1rem 1.3rem 1.4rem;margin-block:.4rem 1.2rem}
+.pjpanel.nopj{border-inline-start-width:1px;background:none}
+.ct-tabs{display:flex;gap:.25rem;overflow-x:auto;margin-block:1rem 1.2rem;border-block-end:1px solid var(--line2);scrollbar-width:none}
+.ct-tabs::-webkit-scrollbar{display:none}
+.ct-tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:.45rem;min-block-size:44px;padding:.5rem 1rem;background:none;border:0;border-block-end:3px solid transparent;margin-block-end:-1px;color:var(--steel);font:500 .95rem var(--sans);cursor:pointer;white-space:nowrap}
+.ct-tab:hover{color:var(--ivory)}
+.ct-tab[aria-selected=true]{color:var(--ivory);border-block-end-color:var(--pc,var(--gold));background:color-mix(in srgb,var(--pc,var(--gold)) 10%,transparent)}
+.ct-n{min-inline-size:1.35rem;padding:0 .4rem;border-radius:999px;background:var(--line2);color:var(--ivory);font-size:.75rem;line-height:1.35rem;text-align:center}
+.ct-body{max-inline-size:56rem}
+.ct-body>h2.h2s:first-child{margin-block-start:0}
+.pjpanel .ct-body .cform{max-inline-size:none}
+.ct-body .tm-box{margin-block:.8rem}
+/* status picker: coloured chips instead of the native list */
+.stpick{border:0;margin:0;padding:0;min-inline-size:0}.stpick legend{padding:0;margin-block-end:.7rem;color:var(--steel);font-size:.9rem}
+.stgrp{display:grid;grid-template-columns:8.5rem 1fr;gap:.4rem 1rem;align-items:start;padding-block:.65rem;border-block-start:1px solid var(--line)}
+.stgl{color:var(--steel);font-size:.85rem;padding-block-start:.55rem}
+.stchips{display:flex;flex-wrap:wrap;gap:.5rem}
+.stchip{min-block-size:42px;padding:.4rem 1rem;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ivory);font:400 .92rem var(--sans);cursor:pointer;transition:background .2s,border-color .2s}
+.stchip:hover{background:#ffffff0f}
+.stchip.u-submitted,.stchip.u-in_review,.stchip.u-scheduled,.stchip.u-in_discussion{border-color:#7f93ad66}
+.stchip.u-agreed,.stchip.u-building{border-color:#c9a96e88}
+.stchip.u-delivered{border-color:#6cc08c88}
+.stchip.u-rejected,.stchip.u-cancelled,.stchip.u-lost,.stchip.u-archived{border-color:var(--line2);color:var(--steel)}
+.stchip.on{color:#07090d;font-weight:600}
+.stchip.on.u-submitted,.stchip.on.u-in_review,.stchip.on.u-scheduled,.stchip.on.u-in_discussion{background:#9fb2cc;border-color:#9fb2cc}
+.stchip.on.u-agreed,.stchip.on.u-building{background:var(--gold);border-color:var(--gold)}
+.stchip.on.u-delivered{background:#6cc08c;border-color:#6cc08c}
+.stchip.on.u-rejected,.stchip.on.u-cancelled,.stchip.on.u-lost,.stchip.on.u-archived{background:#8a93a8;border-color:#8a93a8}
+/* offer form: tighter */
+.ofform .note{font-size:.85rem;margin-block:.15rem .5rem}.ofform label{margin-block:.6rem}.ofform textarea{min-block-size:0}
+@media(max-width:600px){.stgrp{grid-template-columns:1fr}.stgl{padding:0}.pjpanel{padding:.9rem}.ct-tab{padding:.5rem .75rem}.pjcards .pcard{min-inline-size:12rem}}

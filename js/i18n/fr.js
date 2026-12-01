@@ -1706,6 +1706,7 @@ window.I18N_PACK={
    "saveStatus": "Enregistrer le statut",
    "stOneL": "Statut du projet",
    "sg": {"a": "Avant l'accord", "b": "Projet", "c": "Clôturé"},
+   "ct": {"aria":"Sections du projet","status":"Statut","calls":"Appels","answers":"Réponses","chat":"Conversation","offer":"Offre","client":"Client"},
    "projH": "Statut du projet",
    "projLead": "Ce statut appartient au brief sélectionné. Chaque partenaire et chaque directeur ne voit que sa propre commission. Le projet ne peut commencer qu’une fois le brief « Convenu ». Le client ne voit jamais de montant.",
    "pstL": "Statut du projet du client",

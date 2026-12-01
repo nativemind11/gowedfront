@@ -236,30 +236,37 @@ const pcN=b=>`<span class="pjn" aria-hidden="true">${(b&&D.num.get(b.id))||'·'}
 function statusBlock(id,c,b){if(b.status==='draft')return `<p class="note">${esc(T.draftNote)}</p>`;
 const hasP=!!(D.ex&&D.ex.proj),x=(D.bp&&D.bp.get(b.id))||{},cur=curSt(b,x),hp=hasPartner(c),hd=hasDirector(c);
 const grp=[[T.sg.a,['submitted','in_review','scheduled','in_discussion']],[T.sg.b,hasP?U3:['agreed']],[T.sg.c,['rejected','cancelled','archived',...(cur==='lost'?['lost']:[])]]];
-const opts=grp.map(([l,ks])=>`<optgroup label="${esc(l)}">${ks.map(k=>`<option value="${k}"${k===cur?' selected':''}>${esc(stLabel(k))}</option>`).join('')}</optgroup>`).join('');
-return `<form class="cform tmform stform" novalidate data-form="status" data-id="${esc(b.id)}" data-cid="${esc(id)}"><label>${esc(T.stOneL)}<select id="st">${opts}</select></label><div id="pjw"${cur==='delivered'?'':' hidden'}>`
+const chips=grp.map(([l,ks])=>`<div class="stgrp"><span class="stgl">${esc(l)}</span><div class="stchips">${ks.map(k=>`<button type="button" class="stchip u-${k}${k===cur?' on':''}" data-tm="stpick" data-v="${k}" aria-pressed="${k===cur}">${esc(stLabel(k))}</button>`).join('')}</div></div>`).join('');
+return `<form class="cform tmform stform" novalidate data-form="status" data-id="${esc(b.id)}" data-cid="${esc(id)}"><fieldset class="stpick"><legend>${esc(T.stOneL)}</legend><input type="hidden" id="st" value="${cur}">${chips}</fieldset><div id="pjw"${cur==='delivered'?'':' hidden'}>`
 +`<div class="amts">`+(hp?`<div class="amt"><label>${esc(T.amtPL)}<input id="pja" type="text" inputmode="decimal" dir="ltr" autocomplete="off" maxlength="14" value="${amtVal(x.partner_amount_usd)}"></label><p class="note">${esc(T.amtPHint)}</p></div>`:'')
 +(hd?`<div class="amt"><label>${esc(T.amtDL)}<input id="pjd" type="text" inputmode="decimal" dir="ltr" autocomplete="off" maxlength="14" value="${amtVal(x.director_amount_usd)}"></label><p class="note">${esc(T.amtDHint)}</p></div>`:'')+`</div>`
 +(!hp&&!hd?`<p class="note">${esc(T.amtNone)}</p>`:'')
 +((hp||hd)?`<p class="note">${esc(TOF.comm.auto)}</p>`:'')+`</div>${hasP?`<p class="note">${esc(T.projReset)}</p>`:`<p class="note">${esc(T.projNoTable)}</p>`}<p><button class="btn p" type="submit">${esc(T.saveStatus)}</button></p></form>`}
-function clientView(id){const c=D.cm.get(id),p=D.pm.get(id);if(!c)return `<p>${esc(T.none)}</p><p><button class="btn" type="button" data-tm="back">${esc(T.back)}</button></p>`;
-const bl=D.bb.get(id)||[],b=pickB(id),ml=D.mc.get(id)||[],dt=S.det&&S.det.id===id?S.det:null,nSent=sentOf(id).length;
-let h=`<p><button class="btn" type="button" data-tm="back">${esc(T.back)}</button></p><div class="cl-head"><h2 class="h2s" id="tmh" tabindex="-1">${esc(nm(p))}</h2><p class="note">${[c.company,c.country].filter(Boolean).map(esc).join(' · ')}</p></div>`;
-if(bl.length)h+=`<h3 class="cl-sub">${esc(PJ.projectsH)}</h3>${nSent>1?`<p class="note">${esc(fill(T.pjMany,{n:nSent}))}</p>`:''}<div class="pjcards">${bl.map(x=>`<button type="button" class="pcard ${pcC(x)}${b&&x.id===b.id?' on':''}" data-tm="bpick" data-id="${esc(id)}" data-v="${esc(x.id)}"${b&&x.id===b.id?' aria-current="true"':''}>${pcN(x)}<span class="pjt"><b>${esc(projText(x.selected_types)||'—')}</b><span class="note" dir="ltr">${esc(x.ref)}</span></span>${uPill(x)}${newTag(x)}</button>`).join('')}</div>`;
-if(!b)h+=`<p>${esc(T.briefNone)}</p>`;else{
-h+=`<section class="pjpanel ${pcC(b)}"><div class="pp-top">${pcN(b)}<div class="pp-t"><h3>${esc(projText(b.selected_types)||'—')}</h3><p class="note">${D.num.has(b.id)&&nSent>1?`${esc(fill(T.pjOf,{n:D.num.get(b.id),m:nSent}))} · `:''}<span dir="ltr">${esc(b.ref)}</span></p></div><div>${uPill(b)}${newTag(b)}</div></div>`
-+(D.prevClosed.has(b.id)?`<p class="note">${esc(fill(T.pjNewNote,{p:reqN(D.prevClosed.get(b.id)),st:A.st[D.prevClosed.get(b.id).status]||D.prevClosed.get(b.id).status}))}</p>`:'')
-+(canManage()?statusBlock(id,c,b):'')
-+`<div id="tmcalls"><h4>${esc(T.callsH)}</h4>${ml.length?ml.map(m=>meetCard(m)).join(''):`<p class="note">${esc(T.callNone)}</p>`}</div></section>`}
-h+=`<div class="acct cl-acct"><div><h2>${esc(T.infoH)}</h2><dl class="tm-dl">${isF()?`<dt>${esc(T.email)}</dt><dd dir="ltr">${p?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:'—'}</dd><dt>${esc(T.phone)}</dt><dd dir="ltr">${esc(c.phone||'—')}</dd>`:''}<dt>${esc(T.joined)}</dt><dd>${esc(when(c.created_at,undefined,true))}</dd>${isF()?`<dt>${esc(T.usedCode)}</dt><dd dir="ltr">${esc(c.code_used||'—')}</dd><dt>${esc(T.lang)}</dt><dd>${esc(p?p.locale:'—')}</dd>`:''}<dt>${esc(T.ownerH)}</dt><dd>${esc(ownerLabel(c))}</dd>${isF()?`<dt>${esc(T.rp.directorH)}</dt><dd>${esc(dirLabel(c))}</dd>`:''}</dl></div>`;
-if(isF()){h+=`<div><form class="cform tmform" novalidate data-form="reassign"><label>${esc(T.reassign)}<select id="ro">${ownerOpts(c.partner_id||'',false)}</select></label><p class="note">${esc(T.reassignHint)}</p><p><button class="btn" type="submit">${esc(T.reassign)}</button></p></form>${acctActions(id,p)}</div>`}
+const CTX=['status','calls','answers','chat','offer','client'];
+const ctabs=()=>isF()?CTX:['calls','answers','client'];
+function clientTab(tab,id,c,p,b,bl,ml,dt){
+if(tab==='status')return (canManage()?statusBlock(id,c,b):'')+(isF()?projBlock(id,c,b):'');
+if(tab==='calls')return `<div id="tmcalls">${ml.length?ml.map(m=>meetCard(m)).join(''):`<p class="note">${esc(T.callNone)}</p>`}</div>`+(isF()&&b.status!=='draft'?inviteForm(b):'');
+if(tab==='answers')return `<div id="tmbrief" tabindex="-1">${docBar(b.ref,'client')}<div class="tm-box ans-box ${pcC(b)}" id="tmans">${dt&&dt.answers!==undefined?answers(dt.answers,b):`<p class="note">${esc(T.answersLoad)}</p>`}</div></div>`+(isF()?clientFiles(bl,b):'');
+if(tab==='chat')return b.status==='draft'?`<p class="note">${esc(T.draftNote)}</p>`:convBlock(b);
+if(tab==='offer')return b.status==='draft'?`<p class="note">${esc(T.draftNote)}</p>`:'<div id="tmoffer"></div>'+offerSection(b,false);
+let h=`<div class="acct cl-acct"><div><h2>${esc(T.infoH)}</h2><dl class="tm-dl">${isF()?`<dt>${esc(T.email)}</dt><dd dir="ltr">${p?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:'—'}</dd><dt>${esc(T.phone)}</dt><dd dir="ltr">${esc(c.phone||'—')}</dd>`:''}<dt>${esc(T.joined)}</dt><dd>${esc(when(c.created_at,undefined,true))}</dd>${isF()?`<dt>${esc(T.usedCode)}</dt><dd dir="ltr">${esc(c.code_used||'—')}</dd><dt>${esc(T.lang)}</dt><dd>${esc(p?p.locale:'—')}</dd>`:''}<dt>${esc(T.ownerH)}</dt><dd>${esc(ownerLabel(c))}</dd>${isF()?`<dt>${esc(T.rp.directorH)}</dt><dd>${esc(dirLabel(c))}</dd>`:''}</dl></div>`;
+if(isF())h+=`<div><form class="cform tmform" novalidate data-form="reassign"><label>${esc(T.reassign)}<select id="ro">${ownerOpts(c.partner_id||'',false)}</select></label><p class="note">${esc(T.reassignHint)}</p><p><button class="btn" type="submit">${esc(T.reassign)}</button></p></form>${acctActions(id,p)}</div>`;
 h+=`</div>`;
-if(b)h+=`<h2 class="h2s pcb ${pcC(b)}" id="tmbrief" tabindex="-1">${esc(T.answersH)}${D.num.has(b.id)&&nSent>1?` · ${esc(fill(T.pjOf,{n:D.num.get(b.id),m:nSent}))}`:''} · <span dir="ltr">${esc(b.ref)}</span></h2>${docBar(b.ref,'client')}<div class="tm-box ans-box ${pcC(b)}" id="tmans">${dt&&dt.answers!==undefined?answers(dt.answers,b):`<p class="note">${esc(T.answersLoad)}</p>`}</div>`;
-if(isF())h+=projBlock(id,c,b);
-if(isF()&&b&&b.status!=='draft')h+=convBlock(b);
-if(isF()&&b)h+=clientFiles(bl,b);
 if(isF())h+=`<h2 class="h2s">${esc(T.notesH)}</h2><p class="note">${esc(T.notesHint)}</p><form class="cform tmform" novalidate data-form="note" data-id="${esc(id)}"><label>${esc(T.noteLabel)}<textarea id="nb" rows="3" maxlength="4000"></textarea></label><p><button class="btn p" type="submit">${esc(T.noteAdd)}</button></p></form><div id="tmnotes">${dt&&dt.notes?notes(dt.notes):''}</div>`;
 return h}
+function clientView(id){const c=D.cm.get(id),p=D.pm.get(id);if(!c)return `<p>${esc(T.none)}</p><p><button class="btn" type="button" data-tm="back">${esc(T.back)}</button></p>`;
+const bl=D.bb.get(id)||[],b=pickB(id),ml=D.mc.get(id)||[],dt=S.det&&S.det.id===id?S.det:null,nSent=sentOf(id).length;
+const tabs=b?ctabs():['client'],tab=tabs.includes(S.ctab)?S.ctab:tabs[0];
+let h=`<p><button class="btn" type="button" data-tm="back">${esc(T.back)}</button></p><div class="cl-head"><h2 class="h2s" id="tmh" tabindex="-1">${esc(nm(p))}</h2><p class="note">${[c.company,c.country].filter(Boolean).map(esc).join(' · ')}</p>${isF()&&p&&p.email?`<p class="cl-contact" dir="ltr"><a href="mailto:${esc(p.email)}">${esc(p.email)}</a>${c.phone?` <span>${esc(c.phone)}</span>`:''}</p>`:''}</div>`;
+if(bl.length>1)h+=`<h3 class="cl-sub">${esc(PJ.projectsH)}</h3><div class="pjcards">${bl.map(x=>`<button type="button" class="pcard ${pcC(x)}${b&&x.id===b.id?' on':''}" data-tm="bpick" data-id="${esc(id)}" data-v="${esc(x.id)}"${b&&x.id===b.id?' aria-current="true"':''}>${pcN(x)}<span class="pjt"><b>${esc(projText(x.selected_types)||'—')}</b><span class="note" dir="ltr">${esc(x.ref)}</span></span>${uPill(x)}${newTag(x)}</button>`).join('')}</div>`;
+if(!b)h+=`<p>${esc(T.briefNone)}</p>`;
+const nmsg=isF()&&b&&D.ex&&D.ex.msgs?(D.mm.get(b.id)||[]).length:0,cnt={calls:ml.length,chat:nmsg};
+const bar=`<div class="ct-tabs" role="tablist" aria-label="${esc(T.ct.aria)}">${tabs.map(k=>`<button type="button" role="tab" class="ct-tab" id="ct-${k}" aria-selected="${k===tab}" aria-controls="tmctab" tabindex="${k===tab?0:-1}" data-tm="ctab" data-v="${k}">${esc(T.ct[k])}${cnt[k]?`<span class="ct-n">${cnt[k]}</span>`:''}</button>`).join('')}</div>`;
+const inner=`<div class="ct-body" id="tmctab" role="tabpanel" aria-labelledby="ct-${tab}">${clientTab(tab,id,c,p,b,bl,ml,dt)}</div>`;
+if(!b)return h+`<section class="pjpanel nopj">${bar}${inner}</section>`;
+return h+`<section class="pjpanel ${pcC(b)}" id="tmpanel" tabindex="-1"><div class="pp-top">${pcN(b)}<div class="pp-t"><h3>${esc(projText(b.selected_types)||'—')}</h3><p class="note">${D.num.has(b.id)&&nSent>1?`${esc(fill(T.pjOf,{n:D.num.get(b.id),m:nSent}))} · `:''}<span dir="ltr">${esc(b.ref)}</span></p></div><div>${uPill(b)}${newTag(b)}</div></div>`
++(D.prevClosed.has(b.id)?`<p class="note">${esc(fill(T.pjNewNote,{p:reqN(D.prevClosed.get(b.id)),st:A.st[D.prevClosed.get(b.id).status]||D.prevClosed.get(b.id).status}))}</p>`:'')+bar+inner+`</section>`}
 /* Phase 5: the project belongs to ONE brief (the selected one). The Founder types the Partner's and the Director's commission by hand. */
 const ownRole=c=>{const o=c.partner_id&&D.pm.get(c.partner_id);return o?o.role:''};
 const hasPartner=c=>ownRole(c)==='partner';
@@ -289,9 +296,9 @@ return `<form class="cform tmform" novalidate data-form="${k}" data-id="${esc(id
 <label>${esc(T.rp.priceOpt)}<input name="rp" maxlength="120" autocomplete="off" placeholder="${esc(T.rp.pricePh)}"></label>
 <p><button class="btn p" type="submit">${esc(T.rp.send)}</button></p></form>`}
 function convBlock(b){const ok=D.ex&&D.ex.msgs,list=ok?(D.mm.get(b.id)||[]):[];
-let h=`<h2 class="h2s">${esc(T.rp.convH)}</h2><p class="cvinfo" role="note">${esc(T.rp.convLead)}</p>`;
+let h=`<p class="cvinfo" role="note">${esc(T.rp.convLead)}</p>`;
 if(!ok)return h+`<p role="alert">${esc(T.rp.msgsErr)}</p>`;
-return h+`<div class="cvl" id="tmconv">${list.length?window.CulmeraChat.list(list,tz(),m=>msgLine(m,b.ref,nm(D.pm.get(b.client_id)))):`<p class="note">${esc(T.rp.convNone)}</p>`}</div>`+replyForm(b.client_id,b.ref,'reply')+'<div id="tmoffer"></div>'+offerSection(b,false)+inviteForm(b)}
+return h+`<div class="cvl" id="tmconv">${list.length?window.CulmeraChat.list(list,tz(),m=>msgLine(m,b.ref,nm(D.pm.get(b.client_id)))):`<p class="note">${esc(T.rp.convNone)}</p>`}</div>`+replyForm(b.client_id,b.ref,'reply')}
 /* The Project Manager invites an ACCOUNT client to a call: time, length, https link, optional note. He types the time in his own time zone;
    the client sees it in his. One open invitation per brief: a new one replaces it; a confirmed call has to be cancelled or finished first. */
 function inviteForm(b){const open=D.meetings.find(m=>m.brief_id===b.id&&(m.status==='invited'||m.status==='confirmed'));
@@ -337,7 +344,7 @@ const pj={...(a.project||{})},cu=typeof pj.custom==='string'?pj.custom:'';delete
 return `<div class="ans-wrap">${cu?`<div class="ans-quote"><h3>${esc(lab('custom'))}</h3><p class="tm-pre">${esc(cu)}</p></div>`:''}${ov?`<section class="ans-sec"><h3>${esc(T.ans.overview||T.briefH)}</h3><dl class="tm-dl ans-dl">${ov}</dl></section>`:''}${items?`<section class="ans-sec"><h3>${esc(T.ans.packs)}</h3><div class="ans-cards">${items}</div></section>`:''}</div>`}
 function notes(list){if(!list.length)return `<p class="note">${esc(T.noteNone)}</p>`;
 return `<ul class="tm-list">${list.map(n=>{const a=D.pm.get(n.author_id),b=n.brief_id?D.briefs.find(x=>x.id===n.brief_id):null;return `<li><span class="note">${esc(n.author_id===S.me.id?T.you:(a?nm(a):T.teamMember))} · ${esc(when(n.created_at,tz(),false))}${b?` · ${sentOf(b.client_id).length>1&&reqN(b)?`${esc(reqN(b))} · `:''}${esc(fill(T.noteBrief,{ref:b.ref}))}`:''}</span><span class="tm-pre">${esc(n.body)}</span></li>`}).join('')}</ul>`}
-async function openClient(id,toBrief){S.open={k:'client',id};S.ask=null;S.det={id};say('');paintBody();const h=$(toBrief?'#tmbrief':'#tmh');if(h){h.focus({preventScroll:true});h.scrollIntoView({block:'start'})}
+async function openClient(id,toBrief){S.open={k:'client',id};S.ask=null;S.det={id};say('');paintBody();const h=$(toBrief&&$('#tmpanel')?'#tmpanel':'#tmh');if(h){h.focus({preventScroll:true});h.scrollIntoView({block:'start'})}
 const b=pickB(id),[an,nt]=await Promise.all([b?rd((isF()?'client_briefs':'director_briefs')+'?select=answers&id=eq.'+enc(b.id)):{ok:true,rows:[]},isF()?rd('notes?select=id,author_id,body,brief_id,created_at&client_id=eq.'+enc(id)+'&order=created_at.desc&limit=200'):{ok:true,rows:[]}]);
 if(!S.open||S.open.id!==id)return;S.det={id,answers:an.ok&&an.rows[0]?an.rows[0].answers||{}:(an.ok?{}:null),notes:nt.ok?nt.rows:[]};
 const a=$('#tmans');if(a)a.innerHTML=S.det.answers===null?`<p role="alert">${esc(T.err.generic)}</p>`:answers(S.det.answers,b);const n=$('#tmnotes');if(n)n.innerHTML=notes(S.det.notes);
@@ -470,13 +477,13 @@ function paintOffers(ref){if(!REFOK.test(ref))return;const el=document.querySele
 function offerSection(b,vis){const ref=b.ref;let h=`<h2 class="h2s">${esc(TOF.h)}</h2>`;
 if(!D.ex||!D.ex.offers)return h+`<p class="note">${esc(TOF.noTable)}</p>`;
 const open=(D.oref.get(ref)||[]).some(o=>o.status==='sent'),mx=clientMax(b);
-h+=`<p class="note">${esc(TOF.lead)}</p><form class="cform tmform" novalidate data-form="${vis?'voffer':'offer'}" data-ref="${esc(ref)}" data-max="${mx||''}">${vis?`<p class="note">${esc(TOF.visNote)}</p>`:''}${open?`<p class="note" role="status">${esc(TOF.openNote)}</p>`:''}
+h+=`<p class="note">${esc(TOF.lead)}</p><form class="cform tmform ofform" novalidate data-form="${vis?'voffer':'offer'}" data-ref="${esc(ref)}" data-max="${mx||''}">${vis?`<p class="note">${esc(TOF.visNote)}</p>`:''}${open?`<p class="note" role="status">${esc(TOF.openNote)}</p>`:''}
 <label>${esc(TOF.priceL)}<input name="op" type="text" inputmode="decimal" dir="ltr" autocomplete="off" maxlength="12"></label><p class="note">${esc(TOF.priceHint)}</p>
 <div class="three"><label><span>${esc(TOF.durFrom)}</span><input name="of" type="text" inputmode="numeric" dir="ltr" autocomplete="off" maxlength="4"></label><label><span>${esc(TOF.durTo)}</span><input name="ot" type="text" inputmode="numeric" dir="ltr" autocomplete="off" maxlength="4"></label><label><span>${esc(TOF.durUnit)}</span><select name="ou">${Object.keys(UD).map(u=>`<option value="${u}"${u==='weeks'?' selected':''}>${esc(TOF.u[u])}</option>`).join('')}</select></label></div>
 <p class="note">${esc(TOF.durHint)}</p><p class="note ofwarn" data-warn role="status" hidden></p>
-<label>${esc(TOF.scopeL)}<textarea name="os" rows="6" maxlength="4000"></textarea></label><p class="note">${esc(TOF.scopeHint)}</p>
-<label>${esc(TOF.termsL)}<textarea name="oterms" rows="3" maxlength="1000"></textarea></label><p class="note">${esc(TOF.termsHint)}</p>
-<label>${esc(TOF.noteL)}<textarea name="onote" rows="4" maxlength="4000"></textarea></label><p class="note">${esc(TOF.noteHint)}</p>
+<label>${esc(TOF.scopeL)}<textarea name="os" rows="4" maxlength="4000"></textarea></label><p class="note">${esc(TOF.scopeHint)}</p>
+<label>${esc(TOF.termsL)}<textarea name="oterms" rows="2" maxlength="1000"></textarea></label><p class="note">${esc(TOF.termsHint)}</p>
+<label>${esc(TOF.noteL)}<textarea name="onote" rows="3" maxlength="4000"></textarea></label><p class="note">${esc(TOF.noteHint)}</p>
 <p><button class="btn p" type="submit">${esc(open?TOF.sendRep:TOF.send)}</button></p></form>
 <h3>${esc(TOF.listH)}</h3><div class="tm-box" data-ofbox="${esc(ref)}">${offerRows(ref,mx)}</div>`;return h}
 async function offerStatus(ref,id,to){if(!REFOK.test(ref)||!UUID.test(id))return;const rid=uuid();if(!rid)return say(T.err.generic);
@@ -528,8 +535,10 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-tm]
 const lock=async fn=>{el.disabled=true;try{await fn()}finally{el.disabled=false}};
 if(a==='tab'){S.tab=v;S.open=null;S.ask=null;S.lim=100;say('');paint();const t=$('#tt-'+v);if(t)t.focus()}
 else if(a==='signout'){await AU().signOut();location.hash='#/signin';location.reload()}
-else if(a==='openc'&&isF()){if(UUID.test(v||''))(S.bsel||(S.bsel={}))[id]=v;else if(S.bsel)delete S.bsel[id];await openClient(id,UUID.test(v||''))}
+else if(a==='openc'&&isF()){S.ctab=null;if(UUID.test(v||''))(S.bsel||(S.bsel={}))[id]=v;else if(S.bsel)delete S.bsel[id];await openClient(id,UUID.test(v||''))}
 else if(a==='bpick'&&isF()&&UUID.test(v||'')){(S.bsel||(S.bsel={}))[id]=v;await openClient(id,true)}
+else if(a==='stpick'){const f=el.closest('form'),hi=f&&f.querySelector('#st');if(hi){hi.value=v;f.querySelectorAll('.stchip').forEach(x=>{const on=x===el;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});const w=f.querySelector('#pjw');if(w)w.hidden=v!=='delivered'}}
+else if(a==='ctab'&&v){S.ctab=v;paintBody();const t=$('#ct-'+v);if(t)t.focus({preventScroll:true});const br=$('.ct-tabs');if(br&&br.getBoundingClientRect().top<0)br.scrollIntoView({block:'start'})}
 else if(a==='openu'&&isF()){S.open={k:'user',id};S.ask=null;say('');paintBody();const h=$('#tmh');if(h)h.focus()}
 else if(a==='openp'&&isF()){S.open={k:'pub',id};S.ask=null;say('');paintBody();const h=$('#tmh');if(h)h.focus()}
 else if(a==='resend'&&isF())await lock(async()=>{const rid=uuid();if(!rid)return say(T.err.generic);const r=await rpl('resend',{ref:el.dataset.ref,id,req_id:rid});if(!r.ok)return say(rwhy(r));const sent=r.data&&r.data.email==='sent';say(sent?T.rp.resentOk:T.rp.resentFail,sent);await refresh()});
@@ -632,10 +641,11 @@ if(e.target.id==='lnkp'){S.f.lk=e.target.value;const i=$('#lnk');if(i)i.value=li
 /* a picture whose link ran out (or a sleeping tab): ask for fresh links, at most once every 15 seconds */
 document.addEventListener('error',e=>{const i=e.target;if(!i||i.tagName!=='IMG'||!i.dataset||!i.dataset.fimg||!$('#tm'))return;const st=S.fs[i.dataset.fimg];if(st&&st.on&&st.st==='ok'&&Date.now()-st.at>15000)fload(i.dataset.fimg,true)},true);
 /* roving keys for the tab list */
-document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[role=tab]');if(!t||!$('#tm'))return;const tabs=[...document.querySelectorAll('.tm-tabs [role=tab]')],i=tabs.indexOf(t),rtl=document.documentElement.dir==='rtl';
+document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[role=tab]');if(!t||!$('#tm'))return;const tl=t.closest('[role=tablist]');if(!tl)return;const tabs=[...tl.querySelectorAll('[role=tab]')],i=tabs.indexOf(t),rtl=document.documentElement.dir==='rtl';
 const n={ArrowRight:rtl?-1:1,ArrowLeft:rtl?1:-1}[e.key];if(n){e.preventDefault();tabs[(i+n+tabs.length)%tabs.length].focus()}else if(e.key==='Home'){e.preventDefault();tabs[0].focus()}else if(e.key==='End'){e.preventDefault();tabs[tabs.length-1].focus()}});
 /* ---------- notifications: a click on a notice opens the exact place (js/notices.js stores the target; window.CulmeraGo.take) ---------- */
-const NA={project_new:'tmbrief',project_cancelled:'tmbrief',message_client:'tmconv',offer_accepted:'tmoffer',offer_declined:'tmoffer',meeting_requested:'tmcalls',meeting_cancelled:'tmcalls',meeting_accepted:'tmcalls',meeting_declined:'tmcalls',client_new:'tmh',client_joined:'tmh',client_stage:'tmproj'};
+const NA={project_new:'tmbrief',project_cancelled:'tmbrief',message_client:'tmconv',offer_accepted:'tmoffer',offer_declined:'tmoffer',meeting_requested:'tmcalls',meeting_cancelled:'tmcalls',meeting_accepted:'tmcalls',meeting_declined:'tmcalls',client_new:'tmh',client_joined:'tmh',client_stage:'tmpanel'};
+const NT={tmbrief:'answers',tmconv:'chat',tmoffer:'offer',tmcalls:'calls',tmh:'client',tmpanel:'status'};
 const byName=w=>{const k=String(w||'').trim().toLowerCase();if(!k)return null;const l=D.clients.filter(c=>nm(D.pm.get(c.profile_id)).toLowerCase()===k);return l.length===1?l[0].profile_id:null};
 const flash=el=>{if(!el)return;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2600)};
 const jump=id=>{const el=id&&document.getElementById(id);if(!el)return false;el.scrollIntoView({block:'start'});flash(el);return true};
@@ -646,7 +656,7 @@ if(k==='visitor_brief'&&isF()){const ok=((D.ex&&D.ex.pub)||[]).some(x=>x.ref===r
 if(k==='data_request'&&isF()){S.tab='requests';S.open=null;paint();return}
 if(k==='partner_joined'){S.tab='team';S.open=null;const pid=isF()?byNameP(g.who):null;if(pid)S.open={k:'user',id:pid};paint();return}
 if(!cid||!D.cm.has(cid)){S.tab='clients';S.open=null;if(NA[k])say(L.nt.gone);paint();return}
-if(isF()){S.tab='clients';S.open=null;if(b)(S.bsel||(S.bsel={}))[cid]=b.id;paint();await openClient(cid,false);jump(NA[k]||'tmh');return}
+if(isF()){S.tab='clients';S.open=null;S.ctab=NT[NA[k]]||null;if(b)(S.bsel||(S.bsel={}))[cid]=b.id;paint();await openClient(cid,false);jump(NA[k]||'tmh');return}
 S.tab='clients';S.open=null;S.f.q='';S.f.p='';S.f.st='';paint();const row=document.querySelector('tr[data-cid="'+cid+'"]');if(row){row.scrollIntoView({block:'center'});flash(row)}}
 const byNameP=w=>{const k=String(w||'').trim().toLowerCase();if(!k)return null;const l=D.partners.map(x=>D.pm.get(x.profile_id)).filter(p=>p&&nm(p).toLowerCase()===k);return l.length===1?l[0].id:null};
 document.addEventListener('culmera:go',()=>{if(!$('#tm')||S.state!=='ok')return;const g=window.CulmeraGo&&window.CulmeraGo.take('team');if(g)goTo(g)});
