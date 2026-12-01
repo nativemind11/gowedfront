@@ -601,3 +601,5 @@ details.grp[open]>summary{border-block-end:1px solid var(--line)}
 .nti i{inline-size:.5rem;block-size:.5rem;border-radius:50%;background:var(--gold);flex:none;align-self:center}.nti.nu .ntx{font-weight:600}
 .ntt-box{display:flex;flex-direction:column;gap:.5rem;align-items:flex-end}
 .ntst{max-inline-size:20rem;text-align:start;background:var(--ink);color:var(--ivory);border:1px solid var(--gold);padding:.7rem .9rem;cursor:pointer;font:inherit}
+/* Phase 5 part 2: "new request" tag (a brief sent after an earlier one was closed) */
+.pill.p-new{border-color:var(--gold);color:var(--gold);white-space:nowrap}.pj-list li{min-inline-size:0}.pj-list .pill{white-space:normal}

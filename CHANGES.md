@@ -1,3 +1,29 @@
+# Phase 5, Phase 2 (front), delivery 1: client cancel, "Send a new request", call card per brief, Arabic/date polish  [CODE DONE; browser tests for A and D NOT WRITTEN; screenshots NOT TAKEN]
+**Deploy order:** this front (it already contains part 1 + part 2 + this) AND the back end first, THEN migration 017 (016 is already done), with a backup before. Never run 017 before the front is live.
+**Files in this delivery (all differ from the old front.zip):** css/style.css, js/auth.js, js/portal.js, js/team.js, js/i18n/{ar,en,de,fr}.js (the first one and the 5 JS files before this entry were the 7 files of front-part2-files.zip; auth.js is new).
+- **A. Client cancel:** `js/portal.js` `pjCancel`: after the PATCH returns ONE row it calls `AU().notify('brief_cancelled', id)` inside try/catch (a failed notify never breaks the cancel). The refusal "work has started" still uses `pj.cancelLocked`.
+- **D. "Send a new request":** `js/auth.js` account page: new button (`pj.newReq`) + a sentence that it is a separate request (`pj.newReqClosed` when the newest sent request is closed, `pj.newReqOpen` when one is open). Primary button when the latest request is closed, normal when one is open; not shown while a draft exists (the draft is the new request). The click clears the selected brief and sets `culmera.brief.new`; `brief.js` was NOT changed (it already opens a draft or starts a new one, never the old brief). New keys in ar/en/de/fr: `pj.newReq`, `pj.newReqClosed`, `pj.newReqOpen`.
+- **Default brief on the account page:** newest OPEN request by `created_at` (was by `updated_at`, so it jumped on every edit), else the draft, else the newest closed one. The account query now orders by `created_at.desc`.
+- **E. Per-brief review** (found by reading, one real bug fixed):
+| Place | Was | Action |
+|---|---|---|
+| Call card on the account page (`auth.js`, `portal.js cardRefresh`) | PER CLIENT (latest call of any brief, `limit=1`) | FIXED: reads calls with `brief_id`, shows the call of the selected brief; refresh uses `brief_id=eq.` |
+| Calls column in the Founder client table and the clients CSV (`team.js callOf`) | per client | FIXED: `callOf(cid, briefId)` |
+| Chat / messages (`brief_messages`) | per brief | OK, no change |
+| Offers (`brief_offers`, one open per brief) | per brief | OK, no change |
+| Project stage (`my_project_stage?brief_id=`, `brief_projects`) | per brief | OK, no change |
+| Notes (`notes.brief_id`) | per brief, shows "Project n" | OK, no change |
+| Files (`brief_files.client_brief_id`) | per brief | OK, not re-tested here |
+| Stage email | per brief (back end, done) | OK |
+| Partner / Director views, status filter, `D.lb`, briefs CSV, `selB` | per brief since part 2 | OK, only read again, not re-tested |
+| Clients CSV (one row per client) | per client by design, uses `D.lb` brief | unchanged; the briefs CSV has one row per brief |
+| Notify queue ids | brief id | OK (`brief_cancelled` uses the brief uuid) |
+| `client_projects` in the front | - | grep: no read or write left (one comment in portal.js) |
+- **F. Arabic / date:** `ar.js rp.directorH` = "مدير الشركاء" (the word already used for `director` and `roleDirector`; the owner has not confirmed it yet). `team.js when()` now takes the locale from the page language and prints day + month name + year (ar "1 نوفمبر 2026", en "1 Nov 2026", de "1. Nov. 2026", fr "1 nov. 2026"). The packs ar/de/fr carried `locale: "en-GB"`; set to ar-EG-u-nu-latn / de-DE / fr-FR (boot.js overrides it on the real site, so the "Nov 2026 1" case was visible in stub pages; on the real site the date was numeric, now it has the month name).
+- **RAN:** `node --check` on every changed JS file: ok. Back end (unchanged here): `npm test` 231/231, `npm run check` ok, `sync:check` ok (77 slugs). Front tests on the FINAL code: `project-test` 74/74. Baseline before the edits (some files were edited while it ran, so treat as indicative): offer-test 64/0; offer-founder-test 68 ok / 7 failed then exit 1 (the 7 were NOT judged yet); roles-test 37/2 (the 2 known old ones).
+- **NOT RUN:** `npm run test:rls` (no pglite, no network here: the 40/40 of the earlier chat is NOT re-confirmed). No browser test for A (cancel OK / refused / notify once / still visible) and none for D (rejected then new, ar+en, 360+1280) were written yet. offer-test and offer-founder-test were not updated. auth, portal, brief, team, onepage, notify, flow, replies, chat-ui, files, launch, announce, testimonials, i18n-test, validate.js: not run on the final code. NO screenshots were taken or looked at (task G). Real Supabase, Vercel, email: never.
+- **Still to ask the owner:** the Arabic word for Director; whether the single `brief_projects` row copied by 016 should hold the old amount as the DIRECTOR's amount.
+
 # Phase 5, part 2b (front): verification round  [only CHANGES.md and tools/stub/run.py changed; NO site code changed]
 - RUN: node --check on team.js, portal.js and the 4 language packs: ok. Stub-page tests (mock REST, NOT the real site): portal.js en/ar/de/fr and team.js en/ar/de/fr: 0 failures. The earlier `en` failure ("Identifier 'L' has already been declared") was the stub page loading en.js twice, not the site; fixed in tools/stub/run.py.
 - LOOKED AT (360 px, Arabic): Founder client page and client request list. RTL is correct, pills wrap, no sideways overflow, "Project 2 of 2" + new-request note + numbered picker read well. The draft in the picker has no "Project n" on purpose.

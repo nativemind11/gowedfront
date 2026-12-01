@@ -5,7 +5,7 @@ window.I18N_PACK={
  "L": {
   "lang": "de",
   "dir": "ltr",
-  "locale": "en-GB",
+  "locale": "de-DE",
   "scope": {
    "L1": "Essenziell",
    "L2": "Standard",
@@ -1719,6 +1719,10 @@ window.I18N_PACK={
     "delivered": "Website geliefert"
    },
    "pjN": "Projekt {n}",
+   "pjNew": "Neue Anfrage",
+   "pjNewNote": "Eine neue Anfrage, gesendet nach {p} ({st}). Sie ist davon getrennt: eigener Status, eigenes Angebot, eigene Gespräche und eigenes Projekt.",
+   "pjMany": "Dieser Kunde hat {n} getrennte Projektanfragen. Jede hat ihren eigenen Status, ihr eigenes Angebot, eigene Gespräche und ein eigenes Projekt. Wählen Sie eine zur Bearbeitung.",
+   "pjOf": "Projekt {n} von {m}",
    "cmP": "Partner",
    "cmD": "Direktor",
    "amtPL": "Provision des Partners (USD)",
@@ -1885,7 +1889,28 @@ window.I18N_PACK={
     "noteLong": "Notizen dürfen bis zu 4000 Zeichen lang sein.",
     "noApi": "Der Verwaltungsdienst ist nicht konfiguriert."
    }
-  }
+  },
+  "pj": {
+   "projectsH": "Projekte",
+   "add": "Weiteres Projekt hinzufügen",
+   "cancel": "Diese Projektanfrage stornieren",
+   "cancelAsk": "Die Anfrage {ref} stornieren? Unser Team wird informiert. Sie können jederzeit ein neues Projekt starten.",
+   "cancelYes": "Ja, Anfrage stornieren",
+   "cancelNo": "Nein, behalten",
+   "cancelDone": "Die Projektanfrage wurde storniert.",
+   "cancelErr": "Die Anfrage konnte nicht storniert werden. Versuchen Sie es erneut oder schreiben Sie uns.",
+   "cancelLocked": "Die Arbeit an diesem Projekt hat begonnen, daher kann es hier nicht mehr storniert werden. Schreiben Sie uns, wenn Sie etwas ändern möchten.",
+   "listH": "Ihre Projektanfragen",
+   "listLead": "Jede Anfrage ist ein eigenes Projekt mit eigenem Status, Angebot und eigenen Gesprächen.",
+   "projN": "Projekt {n}",
+   "here": "unten angezeigt",
+   "newBadge": "Neue Anfrage",
+   "newNote": "Dies ist eine neue Projektanfrage, getrennt von Ihrer früheren Anfrage {ref}. Sie hat ihren eigenen Status, ihr eigenes Angebot und eigene Gespräche; die frühere Anfrage ändert nichts daran.",
+   "newReq": "Neue Anfrage senden",
+   "newReqClosed": "Das startet eine neue, getrennte Anfrage. Ihre frühere Anfrage {ref} bleibt unverändert und behält ihren eigenen Status.",
+   "newReqOpen": "Das startet eine neue, getrennte Anfrage. Ihre aktuelle Anfrage {ref} bleibt unverändert und behält ihren eigenen Status, ihr Angebot und ihre Gespräche."
+  },
+  "nt": {"title": "Benachrichtigungen", "empty": "Nichts Neues.", "all": "Alle als gelesen markieren", "open": "Benachrichtigungen öffnen", "unread": "{n} ungelesen", "k": {"client_new": "Neuer Kunde registriert: {who}", "client_joined": "Ein neuer Kunde ist über Sie beigetreten: {who}", "project_new": "Neue Projektanfrage {ref} von {who}", "project_status": "Ihr Projekt {ref} hat jetzt den Status: {status}", "project_cancelled": "{who} hat die Anfrage {ref} storniert", "message_client": "Neue Nachricht von {who} zu {ref}", "message_founder": "Neue Antwort vom CULMERA-Team zu {ref}", "meeting_invited": "Das Team lädt Sie zu einem Gespräch ein ({ref})", "meeting_confirmed": "Ihr Gespräch ist bestätigt ({ref})", "offer_new": "Ein neues Preisangebot für {ref} liegt vor", "offer_accepted": "{who} hat das Angebot zu {ref} angenommen", "offer_declined": "{who} hat das Angebot zu {ref} abgelehnt", "meeting_requested": "{who} hat ein Gespräch angefragt ({ref})", "meeting_cancelled": "{who} hat das Gespräch abgesagt ({ref})", "meeting_accepted": "{who} hat die Gesprächseinladung angenommen ({ref})", "meeting_declined": "{who} hat die Gesprächseinladung abgelehnt ({ref})", "stage": "Der Status Ihres Projekts hat sich geändert: {stage}", "client_stage": "{who}: Der Anfragestatus ist jetzt {stage}", "partner_joined": "Ein neuer Partner ist Ihrem Team beigetreten: {who}", "data_request": "{who} hat eine Anfrage zu seinen Daten gesendet", "visitor_brief": "Neues Briefing {ref} von einem Besucher: {who}"}}
  },
  "CAT": {
   "Websites & Showcase": "Websites und Showcases",
@@ -2511,17 +2536,5 @@ window.I18N_PACK={
   "Admin handbook": "Admin-Handbuch",
   "Q&A session": "Fragerunde",
   "Templates": "Vorlagen"
- },
- "pj": {
-  "projectsH": "Projekte",
-  "add": "Weiteres Projekt hinzufügen",
-  "cancel": "Diese Projektanfrage stornieren",
-  "cancelAsk": "Die Anfrage {ref} stornieren? Unser Team wird informiert. Sie können jederzeit ein neues Projekt starten.",
-  "cancelYes": "Ja, Anfrage stornieren",
-  "cancelNo": "Nein, behalten",
-  "cancelDone": "Die Projektanfrage wurde storniert.",
-  "cancelErr": "Die Anfrage konnte nicht storniert werden. Versuchen Sie es erneut oder schreiben Sie uns.",
-  "cancelLocked": "Die Arbeit an diesem Projekt hat begonnen, daher kann es hier nicht mehr storniert werden. Schreiben Sie uns, wenn Sie etwas ändern möchten."
- },
- "nt": {"title": "Benachrichtigungen", "empty": "Nichts Neues.", "all": "Alle als gelesen markieren", "open": "Benachrichtigungen öffnen", "unread": "{n} ungelesen", "k": {"client_new": "Neuer Kunde registriert: {who}", "client_joined": "Ein neuer Kunde ist über Sie beigetreten: {who}", "project_new": "Neue Projektanfrage {ref} von {who}", "project_status": "Ihr Projekt {ref} hat jetzt den Status: {status}", "project_cancelled": "{who} hat die Anfrage {ref} storniert", "message_client": "Neue Nachricht von {who} zu {ref}", "message_founder": "Neue Antwort vom CULMERA-Team zu {ref}", "meeting_invited": "Das Team lädt Sie zu einem Gespräch ein ({ref})", "meeting_confirmed": "Ihr Gespräch ist bestätigt ({ref})", "offer_new": "Ein neues Preisangebot für {ref} liegt vor", "offer_accepted": "{who} hat das Angebot zu {ref} angenommen", "offer_declined": "{who} hat das Angebot zu {ref} abgelehnt", "meeting_requested": "{who} hat ein Gespräch angefragt ({ref})", "meeting_cancelled": "{who} hat das Gespräch abgesagt ({ref})", "meeting_accepted": "{who} hat die Gesprächseinladung angenommen ({ref})", "meeting_declined": "{who} hat die Gesprächseinladung abgelehnt ({ref})", "stage": "Der Status Ihres Projekts hat sich geändert: {stage}", "client_stage": "{who}: Der Anfragestatus ist jetzt {stage}", "partner_joined": "Ein neuer Partner ist Ihrem Team beigetreten: {who}", "data_request": "{who} hat eine Anfrage zu seinen Daten gesendet", "visitor_brief": "Neues Briefing {ref} von einem Besucher: {who}"}}
+ }
 };

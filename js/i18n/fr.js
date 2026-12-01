@@ -5,7 +5,7 @@ window.I18N_PACK={
  "L": {
   "lang": "fr",
   "dir": "ltr",
-  "locale": "en-GB",
+  "locale": "fr-FR",
   "scope": {
    "L1": "Essentiel",
    "L2": "Standard",
@@ -1719,6 +1719,10 @@ window.I18N_PACK={
     "delivered": "Site livré"
    },
    "pjN": "Projet {n}",
+   "pjNew": "Nouvelle demande",
+   "pjNewNote": "Une nouvelle demande envoyée après {p} ({st}). Elle en est séparée : son propre statut, sa propre offre, ses propres appels et son propre projet.",
+   "pjMany": "Ce client a {n} demandes de projet distinctes. Chacune a son statut, son offre, ses appels et son projet. Choisissez-en une pour travailler dessus.",
+   "pjOf": "Projet {n} sur {m}",
    "cmP": "Partenaire",
    "cmD": "Directeur",
    "amtPL": "Commission du partenaire (USD)",
@@ -1885,7 +1889,28 @@ window.I18N_PACK={
     "noteLong": "Les notes peuvent contenir jusqu’à 4000 caractères.",
     "noApi": "Le service de gestion n’est pas configuré."
    }
-  }
+  },
+  "pj": {
+   "projectsH": "Projets",
+   "add": "Ajouter un autre projet",
+   "cancel": "Annuler cette demande de projet",
+   "cancelAsk": "Annuler la demande {ref} ? Notre équipe en sera informée. Vous pouvez démarrer un nouveau projet à tout moment.",
+   "cancelYes": "Oui, annuler la demande",
+   "cancelNo": "Non, la garder",
+   "cancelDone": "La demande de projet a été annulée.",
+   "cancelErr": "Nous n’avons pas pu annuler la demande. Réessayez ou écrivez-nous.",
+   "cancelLocked": "Le travail sur ce projet a commencé, il ne peut donc plus être annulé ici. Écrivez-nous si vous avez besoin d’un changement.",
+   "listH": "Vos demandes de projet",
+   "listLead": "Chaque demande est un projet distinct, avec son propre statut, son offre et ses appels.",
+   "projN": "Projet {n}",
+   "here": "affichée ci-dessous",
+   "newBadge": "Nouvelle demande",
+   "newNote": "Ceci est une nouvelle demande de projet, distincte de votre demande précédente {ref}. Elle a son propre statut, sa propre offre et ses propres appels ; la précédente n’y change rien.",
+   "newReq": "Envoyer une nouvelle demande",
+   "newReqClosed": "Cela lance une nouvelle demande distincte. Votre demande précédente {ref} reste telle quelle, avec son propre statut.",
+   "newReqOpen": "Cela lance une nouvelle demande distincte. Votre demande actuelle {ref} reste inchangée et garde son propre statut, son offre et ses appels."
+  },
+  "nt": {"title": "Notifications", "empty": "Rien de nouveau.", "all": "Tout marquer comme lu", "open": "Ouvrir les notifications", "unread": "{n} non lues", "k": {"client_new": "Nouveau client inscrit : {who}", "client_joined": "Un nouveau client vous a rejoint : {who}", "project_new": "Nouvelle demande de projet {ref} de {who}", "project_status": "Votre projet {ref} est maintenant : {status}", "project_cancelled": "{who} a annulé la demande {ref}", "message_client": "Nouveau message de {who} sur {ref}", "message_founder": "Nouvelle réponse de l’équipe CULMERA sur {ref}", "meeting_invited": "L’équipe vous invite à un appel ({ref})", "meeting_confirmed": "Votre appel est confirmé ({ref})", "offer_new": "Une nouvelle offre de prix est prête pour {ref}", "offer_accepted": "{who} a accepté l’offre sur {ref}", "offer_declined": "{who} a refusé l’offre sur {ref}", "meeting_requested": "{who} a demandé un appel ({ref})", "meeting_cancelled": "{who} a annulé l’appel ({ref})", "meeting_accepted": "{who} a accepté l’invitation à l’appel ({ref})", "meeting_declined": "{who} a refusé l’invitation à l’appel ({ref})", "stage": "L’état de votre projet a changé : {stage}", "client_stage": "{who} : l’état de la demande est maintenant {stage}", "partner_joined": "Un nouveau partenaire a rejoint votre équipe : {who}", "data_request": "{who} a envoyé une demande concernant ses données", "visitor_brief": "Nouveau brief {ref} d’un visiteur : {who}"}}
  },
  "CAT": {
   "Websites & Showcase": "Sites web et vitrines",
@@ -2511,17 +2536,5 @@ window.I18N_PACK={
   "Admin handbook": "Manuel d’administration",
   "Q&A session": "Séance de questions-réponses",
   "Templates": "Modèles"
- },
- "pj": {
-  "projectsH": "Projets",
-  "add": "Ajouter un autre projet",
-  "cancel": "Annuler cette demande de projet",
-  "cancelAsk": "Annuler la demande {ref} ? Notre équipe en sera informée. Vous pouvez démarrer un nouveau projet à tout moment.",
-  "cancelYes": "Oui, annuler la demande",
-  "cancelNo": "Non, la garder",
-  "cancelDone": "La demande de projet a été annulée.",
-  "cancelErr": "Nous n’avons pas pu annuler la demande. Réessayez ou écrivez-nous.",
-  "cancelLocked": "Le travail sur ce projet a commencé, il ne peut donc plus être annulé ici. Écrivez-nous si vous avez besoin d’un changement."
- },
- "nt": {"title": "Notifications", "empty": "Rien de nouveau.", "all": "Tout marquer comme lu", "open": "Ouvrir les notifications", "unread": "{n} non lues", "k": {"client_new": "Nouveau client inscrit : {who}", "client_joined": "Un nouveau client vous a rejoint : {who}", "project_new": "Nouvelle demande de projet {ref} de {who}", "project_status": "Votre projet {ref} est maintenant : {status}", "project_cancelled": "{who} a annulé la demande {ref}", "message_client": "Nouveau message de {who} sur {ref}", "message_founder": "Nouvelle réponse de l’équipe CULMERA sur {ref}", "meeting_invited": "L’équipe vous invite à un appel ({ref})", "meeting_confirmed": "Votre appel est confirmé ({ref})", "offer_new": "Une nouvelle offre de prix est prête pour {ref}", "offer_accepted": "{who} a accepté l’offre sur {ref}", "offer_declined": "{who} a refusé l’offre sur {ref}", "meeting_requested": "{who} a demandé un appel ({ref})", "meeting_cancelled": "{who} a annulé l’appel ({ref})", "meeting_accepted": "{who} a accepté l’invitation à l’appel ({ref})", "meeting_declined": "{who} a refusé l’invitation à l’appel ({ref})", "stage": "L’état de votre projet a changé : {stage}", "client_stage": "{who} : l’état de la demande est maintenant {stage}", "partner_joined": "Un nouveau partenaire a rejoint votre équipe : {who}", "data_request": "{who} a envoyé une demande concernant ses données", "visitor_brief": "Nouveau brief {ref} d’un visiteur : {who}"}}
+ }
 };
