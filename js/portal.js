@@ -180,7 +180,7 @@ const CLOSEDP=['lost','rejected','cancelled','archived'];
 async function pjlLoad(b,s){const e=$('#pjl');if(!e)return;const r=await AU().rest('client_briefs?select=id,ref,status,created_at&status=neq.draft&order=created_at.asc&limit=50',s);
 if(!$('#pjl')||!r.ok||!Array.isArray(r.data)||r.data.length<2){const x=$('#pjl');x&&(x.innerHTML='');return}
 const l=r.data,i=l.findIndex(x=>x.id===b.id),prev=i>0?l[i-1]:null,nw=prev&&CLOSEDP.includes(prev.status);
-$('#pjl').innerHTML=`<h2 style="margin-block-start:2.5rem">${esc(PJ.listH)}</h2><p class="note">${esc(PJ.listLead)}</p><ul class="pj-list">${l.map((x,k)=>`<li${x.id===b.id?' aria-current="true"':''}><b>${esc(fill(PJ.projN,{n:k+1}))}</b> <span dir="ltr">${esc(x.ref)}</span> <span class="pill">${esc(A.st[x.status]||x.status)}</span>${x.id===b.id?` <span class="note">${esc(PJ.here)}</span>`:''}${k>0&&CLOSEDP.includes(l[k-1].status)?` <span class="pill p-new">${esc(PJ.newBadge)}</span>`:''}</li>`).join('')}</ul>${nw?`<p class="note">${esc(fill(PJ.newNote,{ref:prev.ref}))}</p>`:''}`}
+$('#pjl').innerHTML=nw?`<p class="note">${esc(fill(PJ.newNote,{ref:prev.ref}))}</p>`:''}
 function pjPaint(){const e=$('#pjc');if(!e)return;const b=OF.b,msg=PC.msg?`<p class="${PC.good?'note okm':'err'}" role="${PC.good?'status':'alert'}" id="pjmsg">${esc(PC.msg)}</p>`:'';
 if(!b||!CANCELLABLE.includes(b.status)){e.innerHTML=msg;return}
 if(OF.stage){e.innerHTML=msg+`<p class="note">${esc(PJ.cancelLocked)}</p>`;return}
@@ -198,9 +198,10 @@ else if(a==='yes')pjCancel()});
 function timeline(br){if(!br)return '';const st=br.status,i=R.steps.findIndex(x=>x[0]===st);
 if(i<0)return `<h2 style="margin-block-start:2.5rem">${esc(R.statusH)}</h2><p><span dir="ltr">${esc(br.ref)}</span> · <span class="pill">${esc(A.st[st]||st)}</span></p><p class="note">${esc(fill(st==='lost'?R.closedNote:st==='rejected'?R.rejectedNote:st==='cancelled'?R.cancelledNote:R.archivedNote,{email:C().email}))}</p>`;
 return `<h2 style="margin-block-start:2.5rem">${esc(R.statusH)}</h2><p class="note">${esc(R.statusLead)} <span dir="ltr">${esc(br.ref)}</span></p><ol class="tl">${R.steps.map((x,k)=>`<li class="${k<i?'dn':k===i?'nw':''}" ${k===i?'aria-current="step"':''}><span class="tk" aria-hidden="true">${k<i?'✓':k+1}</span><div><b>${esc(x[1])}</b> <span class="sr">(${esc(k<i?R.stepsDone:k===i?R.stepsNow:R.stepsNext)})</span><span class="note">${esc(x[2])}</span></div></li>`).join('')}</ol>`}
-const pricing=()=>`<h2 style="margin-block-start:2.5rem">${esc(R.priceH)}</h2><div class="pgrid">${R.price.map(p=>`<article class="pr"><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></article>`).join('')}</div><p class="note">${esc(R.priceNote)}</p>`;
+const pricing=()=>`<details class="acd"><summary>${esc(R.priceH)}</summary><div class="pgrid">${R.price.map(p=>`<article class="pr"><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></article>`).join('')}</div><p class="note">${esc(R.priceNote)}</p></details>`;
 const live=br=>!!br&&br.status!=='draft'&&br.status!=='lost'&&br.status!=='archived'&&br.status!=='rejected'&&br.status!=='cancelled';
-const extras=br=>(CURB=br&&br.id||'',br&&br.status!=='draft'?`<div id="pjl"></div><div id="of"></div><div id="pjc"></div><h2 class="cvt" style="margin-block-start:2.5rem">${esc(CV.h)}</h2><div id="cv" aria-live="polite"><p>${esc(CV.loading)}</p></div>`:'')+(live(br)?`<div id="pgt">${trackInner(br.status,br.ref)}</div>`:timeline(br))+pricing();
+/* one project, in the order a client needs it: where it stands, the offer, the call, the conversation, then cancel; the pricing note is folded away */
+const extras=(br,callHtml)=>(CURB=br&&br.id||'',(br&&br.status!=='draft'?'<div id="pjl"></div>':'')+`<div id="pst">${live(br)?`<div id="pgt">${trackInner(br.status,br.ref)}</div>`:timeline(br)}</div>`+(br&&br.status!=='draft'?'<div id="of"></div>':'')+(callHtml||'')+(br&&br.status!=='draft'?`<h2 class="cvt" style="margin-block-start:2.5rem">${esc(CV.h)}</h2><div id="cv" aria-live="polite"><p>${esc(CV.loading)}</p></div><div id="pjc"></div>`:''))+pricing();
 /* ---------- data export / deletion requests ---------- */
 let DR={list:[],ok:true,ask:false,msg:'',good:false,busy:false};
 const kindL=k=>k==='export'?R.kindExport:R.kindDeletion,pend=k=>DR.list.find(x=>x.kind===k&&(x.status==='open'||x.status==='in_progress'));

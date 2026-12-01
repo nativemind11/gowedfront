@@ -12,7 +12,15 @@ return T.replace('{who}',n.who||'').replace('{ref}',n.ref||'').replace('{status}
 const ago=s=>{try{const d=(new Date(s).getTime()-Date.now())/1000,r=new Intl.RelativeTimeFormat(L.locale,{numeric:'auto'}),a=Math.abs(d);
 return a<60?r.format(0,'second'):a<3600?r.format(Math.round(d/60),'minute'):a<86400?r.format(Math.round(d/3600),'hour'):r.format(Math.round(d/86400),'day')}catch(e){return ''}};
 const unread=()=>rows.filter(n=>!n.read_at).length;
-const target=n=>CLIENT_KINDS.includes(n.kind)?'#/account':'#/team';
+/* A click on a notice opens the exact place, not only the page. The notice (kind, project reference, name) is kept for a short time in sessionStorage;
+   the page that opens (js/auth.js + js/portal.js for the client, js/team.js for the team) reads it with CulmeraGo.take(scope) once its data is ready
+   and scrolls to the project and the part it is about. When the person is already on that page no hashchange happens, so the page is told with an event. */
+const GOK='culmera.go';
+window.CulmeraGo={take(scope){let g=null;try{g=JSON.parse(sessionStorage.getItem(GOK)||'null')}catch(e){}
+if(!g||g.scope!==scope)return null;try{sessionStorage.removeItem(GOK)}catch(e){}return Date.now()-(g.t||0)>120000?null:g}};
+function go(n){const scope=CLIENT_KINDS.includes(n.kind)?'account':'team',h='#/'+scope;
+try{sessionStorage.setItem(GOK,JSON.stringify({scope,kind:n.kind,ref:String(n.ref||'').slice(0,40),who:String(n.who||'').slice(0,160),t:Date.now()}))}catch(e){}
+if(location.hash===h)document.dispatchEvent(new CustomEvent('culmera:go'));else location.hash=h}
 function root(){let r=$('#ntf');if(!r){r=document.createElement('div');r.id='ntf';r.className='ntf';document.body.appendChild(r)}return r}
 function paint(){const r=root(),c=unread();
 const list=rows.length?`<ul class="ntl">${rows.map(n=>`<li><button type="button" class="nti${n.read_at?'':' nu'}" data-nid="${esc(n.id)}">${n.read_at?'':'<i aria-hidden="true"></i>'}<span class="ntx">${esc(text(n))}</span><span class="ntt note">${esc(ago(n.created_at))}</span></button></li>`).join('')}</ul>`:`<p class="note">${esc(NT.empty)}</p>`;
@@ -27,7 +35,7 @@ if(r.ok){rows.forEach(n=>{if(!n.read_at&&(!id||n.id===id))n.read_at=now});paint(
 document.addEventListener('click',e=>{const t=e.target;
 if(t.closest('[data-nbell]')){open=!open;paint();return}
 if(t.closest('[data-nall]')){mark(null);return}
-const b=t.closest('[data-nid]');if(b&&UUID.test(b.dataset.nid||'')){const n=rows.find(x=>x.id===b.dataset.nid);if(n){if(!n.read_at)mark(n.id);open=false;paint();location.hash=target(n)}return}
+const b=t.closest('[data-nid]');if(b&&UUID.test(b.dataset.nid||'')){const n=rows.find(x=>x.id===b.dataset.nid);if(n){if(!n.read_at)mark(n.id);open=false;paint();go(n)}return}
 if(open&&!t.closest('.ntp')){open=false;paint()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){open=false;paint();const b=$('.ntb');b&&b.focus()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
