@@ -672,3 +672,41 @@ table.tm.slim th{inline-size:40%}
 tr.flash>*{animation:cvflash 2.4s ease-out}
 #pcur,#pst,#of,#cv,#mcard,#tmbrief,#tmconv,#tmoffer,#tmcalls,#tmproj,#tmh{scroll-margin-block-start:5rem}
 @media(prefers-reduced-motion:reduce){.flash,tr.flash>*{animation:none;outline:2px solid var(--gold)}}
+
+/* ===== Phase 7: simpler client page, one colour per project, one status list ===== */
+.pc0{--pc:#5fb8b0}.pc1{--pc:#a58cdc}.pc2{--pc:#e39279}.pc3{--pc:#6fa8e6}.pc4{--pc:#dc8fb0}.pc5{--pc:#a9c66f}
+.pc-n{flex:none;display:inline-flex;align-items:center;justify-content:center;inline-size:1.9rem;block-size:1.9rem;border-radius:50%;background:var(--pc,var(--gold));color:#07090d;font-weight:600;font-size:.9rem;line-height:1}
+.cl-head{margin-block-end:1rem}.cl-head .h2s{margin-block-end:.2rem}
+.cl-sub{font-size:1.15rem;margin-block:1.4rem .4rem}
+.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.7rem;margin-block:.8rem 1.2rem}
+.pcard{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .7rem;text-align:start;font:inherit;color:var(--ivory);cursor:pointer;padding:.8rem .9rem;background:color-mix(in srgb,var(--pc) 7%,transparent);border:1px solid color-mix(in srgb,var(--pc) 40%,transparent);border-inline-start:4px solid var(--pc);border-radius:6px}
+.pcard:hover{background:color-mix(in srgb,var(--pc) 14%,transparent)}
+.pcard.on{background:color-mix(in srgb,var(--pc) 18%,transparent);border-color:var(--pc);box-shadow:0 0 0 1px var(--pc)}
+.pcard .pc-t{flex:1 1 7rem;min-inline-size:0;display:grid;gap:.1rem}.pcard .pc-t b{font-weight:500;overflow-wrap:anywhere}
+.pjpanel{padding:1.3rem 1.4rem;margin-block:.6rem 1.4rem;background:color-mix(in srgb,var(--pc) 6%,transparent);border:1px solid color-mix(in srgb,var(--pc) 45%,transparent);border-inline-start:5px solid var(--pc);border-radius:6px}
+.pp-top{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin-block-end:1rem}
+.pp-t{flex:1 1 12rem;min-inline-size:0}.pp-t h3{font-size:1.35rem;margin:0}.pp-t p{margin:.1rem 0 0}
+.pjpanel .stform{margin-block:1rem;padding-block-end:1rem;border-block-end:1px dashed var(--line2)}
+.pjpanel .stform select{border-color:var(--pc)}
+.pjpanel #tmcalls h4{font-size:1rem;margin-block:.4rem}
+.pjpanel .tm-meet{background:rgba(0,0,0,.25)}
+.cl-acct>div{border-radius:6px}
+h2.pcb{border-inline-start:5px solid var(--pc);padding-inline-start:.8rem}
+.tm-box.pc0,.tm-box.pc1,.tm-box.pc2,.tm-box.pc3,.tm-box.pc4,.tm-box.pc5{border-color:color-mix(in srgb,var(--pc) 40%,transparent)}
+/* status pills: calm, by stage */
+.pill.u-submitted,.pill.u-in_review,.pill.u-scheduled,.pill.u-in_discussion{border-color:#7f93ad;color:#b4c3d8}
+.pill.u-agreed{border-color:var(--gold);color:var(--gold);border-style:dashed}
+.pill.u-building{border-color:var(--gold);color:#07090d;background:var(--gold)}
+.pill.u-delivered{border-color:#6cc08c;color:#07090d;background:#6cc08c}
+.pill.u-rejected,.pill.u-cancelled,.pill.u-lost,.pill.u-archived{color:var(--steel);border-color:var(--line2)}
+.pill[class*=u-]{white-space:nowrap}
+/* list rows */
+.pjrow[class*=pc]{align-items:center;padding-inline-start:.7rem;border-inline-start:4px solid var(--pc);margin-block:.35rem;background:color-mix(in srgb,var(--pc) 5%,transparent);border-block-end:0;border-radius:4px;flex-wrap:nowrap}
+.pjrow[class*=pc] .pjmain{flex:1 1 10rem}.pjrow[class*=pc] .pjmeta{flex:none}
+.pjrow[class*=pc] .pj-cm{flex-basis:auto}
+@media(max-width:600px){.pjrow[class*=pc]{flex-wrap:wrap}.pcards{grid-template-columns:1fr}.pjpanel{padding:1rem}}
+.pj-line[class*=pc]{display:flex;align-items:center;gap:.5rem;margin-block:.2rem}.pj-line .pc-n{inline-size:1.5rem;block-size:1.5rem;font-size:.75rem}
+.stform select{max-inline-size:30rem}
+.amts{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.5rem 1.2rem;margin-block-start:.6rem}.amts:empty{display:none}
+.amt .note{font-size:.82rem;margin-block-start:.3rem}
+.pjrow .pj-cm{white-space:nowrap}

@@ -1,3 +1,11 @@
+# Phase 7 (UI): simpler client page, one colour per project, ONE status list
+CHANGED: js/team.js, css/style.css, js/i18n/{en,ar,de,fr}.js (2 new keys: tm.stOneL, tm.sg), tools/status-test.py (new). No database change, no back-end change.
+- Founder client page: project cards (one colour each), one panel per project (status, calls), client details + account below. The two old forms (brief status with 9 choices + project stage with 3) became ONE select with 3 groups: Before agreement / Project / Closed (10 choices; "Closed (lost)" shows only if the brief already has it). Amount boxes (Partner, Director) appear only for "Website delivered". Saving writes the brief status first (won when needed) and then the stage.
+- Client list: one row per project with its colour and ONE status pill (instead of two).
+RUN: node --check on team.js and the 4 i18n files; tools/status-test.py in a browser with the mock (28 PASS, 1 FAIL that was a wrong expectation in the test; the test was corrected but NOT re-run after the correction); screenshots EN/AR at 1280 looked at.
+NOT RUN: validate.js, i18n-test.py, project-test.py (it was ALREADY failing before this change: it still expects Partner/Director tables with status and amounts, but Phase 6 made them names-only), real Supabase, real phone, 360px screenshot looked at by eye.
+NOT DONE: client portal (client's own account), the "Brief status" filter in the list (still the old 9 values), Partner/Director pages.
+
 # Phase 6d (front): simpler projects and accounts, Partner/Director see names only, notifications open the exact place  [CODE DONE; partly tested]
 Files: js/team.js, js/notices.js, js/auth.js, js/portal.js, js/i18n/{en,ar,de,fr}.js (key nt.gone), css/style.css (end), tools/roles-test.py. Back end NOT changed.
 - **Partner and Director**: the clients list has two columns only, client name and project name (the services asked for). No status, amount, call, date, owner, brief reference, answers, client page or CSV. Director: the Calls tab and the client page are gone; his Team tab lists partner -> client -> project name without Open buttons. The page no longer asks for the status, amount or meeting columns (select lists cut in team.js load()). NOTE: this is the page only. The database views (director_*, partner_*) still allow those columns; to block them for real, change the views in a migration.

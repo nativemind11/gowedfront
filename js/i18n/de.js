@@ -1704,6 +1704,8 @@ window.I18N_PACK={
    "briefNone": "Noch kein Briefing.",
    "statusH": "Briefing-Status",
    "saveStatus": "Status speichern",
+   "stOneL": "Projektstatus",
+   "sg": {"a": "Vor der Einigung", "b": "Projekt", "c": "Abgeschlossen"},
    "projH": "Projektstatus",
    "projLead": "Dieser Status gehört zum ausgewählten Briefing. Jeder Partner und jeder Direktor sieht nur die eigene Provision. Das Projekt kann erst beginnen, wenn das Briefing „Vereinbart“ ist. Der Kunde sieht nie einen Betrag.",
    "pstL": "Status des Kundenprojekts",
