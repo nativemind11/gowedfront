@@ -1048,6 +1048,7 @@ window.I18N_PACK={
    ]
   },
   "tof": {
+    "pk": {"h": "Forfaits prêts à l’emploi", "lead": "Choisissez-en un : le prix, la durée et le contenu sont remplis. Modifiez ce qu’il faut avant d’envoyer.", "filled": "Forfait renseigné. Vérifiez, puis envoyez."}, "fn": {"h": "Vos chiffres", "m": "Ce mois-ci", "pm": "Mois dernier", "all": "Total", "agreed": "Offres acceptées", "booked": "Offres acceptées (USD)", "deliv": "Projets livrés", "income": "Revenu des projets livrés (USD)", "comm": "Commissions sur les projets livrés (USD)", "net": "Revenu après commissions (USD)", "goal": "Projets livrés sur {n}", "note": "Le revenu ne compte que les projets livrés ayant une offre acceptée : sans offre acceptée, un projet compte 0. Les commissions sont les montants enregistrés sur les projets livrés ; le site ne suit pas leur paiement. La date de livraison est le dernier enregistrement du projet.", "noOffers": "Les offres ne sont pas encore disponibles, le revenu affiche donc 0."}, 
    "h": "Offre écrite",
    "lead": "Le client voit le prix, la durée et ce qui est inclus dans son compte et par e-mail. Vous écrivez chaque chiffre vous-même : le site n’ajoute rien.",
    "priceL": "Prix en dollars américains (USD)",

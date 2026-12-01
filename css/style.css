@@ -753,3 +753,16 @@ h2.pcb{border-inline-start:5px solid var(--pc);padding-inline-start:.8rem}
 /* offer form: tighter */
 .ofform .note{font-size:.85rem;margin-block:.15rem .5rem}.ofform label{margin-block:.6rem}.ofform textarea{min-block-size:0}
 @media(max-width:600px){.stgrp{grid-template-columns:1fr}.stgl{padding:0}.pjpanel{padding:.9rem}.ct-tab{padding:.5rem .75rem}.pjcards .pcard{min-inline-size:12rem}}
+
+/* Founder numbers + ready packages */
+.fnums table.tm{min-inline-size:0;inline-size:100%;font-size:.88rem}
+.fnums table.tm th,.fnums table.tm td{padding:.55rem .5rem}
+.fnums table.tm thead th{white-space:normal;letter-spacing:0;text-transform:none}
+.fnums td{text-align:end;white-space:nowrap}
+@media(max-width:480px){.fnums table.tm{font-size:.78rem}.fnums table.tm th,.fnums table.tm td{padding:.45rem .3rem}}
+progress{inline-size:100%;block-size:.6rem;accent-color:var(--gold);margin-block:.2rem 1rem}
+.pkgs{margin-block-end:1rem}.pkgs h3{margin-block:.2rem}
+.pkgrow{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:.5rem}
+.pkgchip{border:1px solid var(--line2);background:transparent;color:inherit;padding:.55rem .8rem;font:inherit;cursor:pointer;display:grid;gap:.1rem;text-align:start;min-inline-size:8.5rem;min-block-size:44px}
+.pkgchip .note{margin:0}
+.pkgchip:hover,.pkgchip.on{border-color:var(--gold)}

@@ -83,7 +83,7 @@ pbq(),Promise.resolve(EMPTY)]);
 const [xm,xv,xp,xt,xj]=await Promise.all([rd('brief_messages?select=id,brief_id,client_id,sender,kind,body,price_text,proposes_meeting,meeting_id,email_status,email_at,created_at&order=created_at.asc&limit='+CAP),
 rd('visitor_replies?select=id,brief_ref,body,price_text,proposes_meeting,email_status,email_at,created_at&order=created_at.asc&limit='+CAP),
 rd('briefs?select=ref,created_at,name,email,company,country,timezone,items_count,payload,status&order=created_at.desc&limit=300'),
-rd('meetings?select=id,teams_url&teams_url=not.is.null&limit='+CAP),rd('brief_projects?select=brief_id,client_id,stage,partner_amount_usd,director_amount_usd&limit='+CAP)]);
+rd('meetings?select=id,teams_url&teams_url=not.is.null&limit='+CAP),rd('brief_projects?select=brief_id,client_id,stage,partner_amount_usd,director_amount_usd,updated_at&limit='+CAP)]);
 const xa=await rd('announcements?select=id,title,body,starts_at,expires_at,created_at&order=created_at.desc&limit=200');
 /* Phase 4B: written offers (Project Manager only: Partner and Director never read this table). null when migration 014 is not applied. */
 const xo=await rd('brief_offers?select=id,brief_id,client_id,brief_ref,price_usd,duration_text,dur_unit,dur_min_days,dur_max_days,scope,terms,status,answer_note,answered_at,email_status,email_at,created_at&order=created_at.desc&limit='+CAP);
@@ -179,6 +179,23 @@ const paintBody=()=>{const b=$('#tmbody');if(b){b.innerHTML=body();fWake()}};
 function body(){if(S.open&&S.open.k==='pub'&&isF())return pubView(S.open.id);if(S.open&&S.open.k==='client')return clientView(S.open.id);if(S.open&&S.open.k==='user')return userView(S.open.id);
 return({overview,clients:clientsTab,meetings:meetingsTab,team:teamTab,requests:requestsTab,announcements:annTab,audit:auditTab,playbook:playbookTab,public:publicTab}[S.tab]||overview)()}
 /* ---------- overview ---------- */
+/* ---------- the Project Manager's numbers (read only; nothing new in the database) ----------
+   agreed / booked = accepted offers by the day the client answered. delivered / income / commissions = projects whose stage is "delivered", by the day the project was last saved.
+   Income = the price of the project's accepted offer (a project with no accepted offer adds 0). The site does not record whether a commission was paid. */
+const GOAL=1000;
+const mkey=d=>{const x=new Date(d);return isNaN(x.getTime())?'':x.getFullYear()+'-'+x.getMonth()};
+function fNums(){if(!isF()||!D.bp)return '';const F=TOF.fn,now=new Date(),cur=now.getFullYear()+'-'+now.getMonth(),pv=new Date(now.getFullYear(),now.getMonth()-1,1),prev=pv.getFullYear()+'-'+pv.getMonth();
+const offers=(D.ex&&D.ex.offers)||[],acc=offers.filter(o=>o.status==='accepted'),by=new Map();for(const o of acc){if(o.brief_id&&!by.has(o.brief_id))by.set(o.brief_id,o)}
+const dl=[...D.bp.values()].filter(x=>x.stage==='delivered');
+const col=k=>{const ia=acc.filter(o=>!k||mkey(o.answered_at||o.created_at)===k),id=dl.filter(x=>!k||mkey(x.updated_at)===k);
+let inc=0,cm=0;for(const x of id){const o=by.get(x.brief_id);if(o)inc+=Number(o.price_usd)||0;cm+=(Number(x.partner_amount_usd)||0)+(Number(x.director_amount_usd)||0)}
+return{ag:ia.length,bk:ia.reduce((t,o)=>t+(Number(o.price_usd)||0),0),dv:id.length,inc,cm,net:inc-cm}};
+const cs=[col(cur),col(prev),col('')],row=(l,f,b)=>`<tr><th scope="row">${esc(l)}</th>${cs.map(c=>`<td dir="ltr">${b?'<b>':''}${esc(f(c))}${b?'</b>':''}</td>`).join('')}</tr>`,n=x=>String(x);
+const tot=cs[2].dv;
+return `<h2 class="h2s">${esc(F.h)}</h2><div class="tw fnums"><table class="tm"><caption class="sr">${esc(F.h)}</caption><thead><tr><th scope="col"></th><th scope="col">${esc(F.m)}</th><th scope="col">${esc(F.pm)}</th><th scope="col">${esc(F.all)}</th></tr></thead><tbody>`
++row(F.agreed,c=>n(c.ag))+row(F.booked,c=>money(c.bk))+row(F.deliv,c=>n(c.dv),1)+row(F.income,c=>money(c.inc),1)+row(F.comm,c=>money(c.cm))+row(F.net,c=>money(c.net),1)
++`</tbody></table></div><p class="note">${esc(fill(F.goal,{n:GOAL}))}: <b dir="ltr">${tot} / ${GOAL}</b></p><progress max="${GOAL}" value="${Math.min(tot,GOAL)}" aria-label="${esc(fill(F.goal,{n:GOAL}))}">${tot}</progress>`
++(D.ex&&D.ex.offers?'':`<p class="note" role="status">${esc(F.noOffers)}</p>`)+`<p class="note">${esc(F.note)}</p>`}
 function stat(n,l){return `<div><b class="tm-n">${esc(n)}</b><span class="note">${esc(l)}</span></div>`}
 function overview(){const cl=D.clients;let h='';
 if(D.pa.has(S.me.id)){const c=myCode();h+=`<div class="tm-box"><h2>${esc(T.codeH)}</h2><p class="note">${esc(T.codeP)}</p><p>${esc(T.code)}: <b dir="ltr" class="tm-code" id="tmcode">${esc(c)}</b> <button class="btn" type="button" data-tm="copy" data-v="${esc(c)}">${esc(T.copy)}</button></p>
@@ -187,6 +204,7 @@ if(D.pa.has(S.me.id)){const c=myCode();h+=`<div class="tm-box"><h2>${esc(T.codeH
 if(!isF()){h+=`<h2 class="h2s">${esc(T.tabs.clients)}</h2><div class="tm-cards">${stat(cl.length,T.stClients)}${isDir()?stat(D.partners.filter(p=>p.profile_id!==S.me.id).length,T.stPartners):''}</div>`;return h}
 const bs={};let nb=0;for(const c of cl){if(!(D.bb.get(c.profile_id)||[]).length)nb++}for(const b of D.briefs)if(D.cm.has(b.client_id))bs[b.status]=(bs[b.status]||0)+1
 const week=cl.filter(c=>Date.now()-new Date(c.created_at).getTime()<WEEK).length;
+h+=fNums();
 h+=`<h2 class="h2s">${esc(T.statsH)}</h2><div class="tm-cards">${stat(cl.length,T.stClients)}${stat(week,T.stNew)}${stat(nb,T.stNoBrief)}${['draft',...BST].map(k=>stat(bs[k]||0,A.st[k])).join('')}</div>`;
 if(isDir())h+=`<div class="tm-cards">${stat(D.partners.filter(p=>p.profile_id!==S.me.id).length,T.stPartners)}</div>`;
 if(canManage()){const parts=D.partners.filter(p=>p.profile_id!==S.me.id);h+=`<div class="tm-cards">${stat(parts.length,T.stPartners)}${stat(D.inv.length,T.stInv)}</div>`;
@@ -450,6 +468,14 @@ const f=a/k,t=z/k,u=OFT.u[o.dur_unit],u1=(OFT.u1||{})[o.dur_unit]||{};let c;try{
 if(f===t)return u1[c]||`${iso(String(t))} ${u[c]||u.other}`;
 if(c==='two'||c==='one'||c==='zero')c='few';
 return `${iso(f+'–'+t)} ${u[c]||u.other}`}
+/* Ready packages (Project Manager only): they only FILL the offer form. Every field stays editable and nothing is sent until the Project Manager presses Send.
+   Edit this list to change a name, price, duration or the text. unit is days | weeks | months. Payment terms are left empty on purpose: the Project Manager writes them. */
+const PKG=[
+{n:'Landing page',price:150,from:5,to:7,unit:'days',scope:'One-page website: hero, services, contact form and WhatsApp button, mobile-friendly design, one round of revisions.'},
+{n:'Company website',price:300,from:1,to:2,unit:'weeks',scope:'Company website of up to 5 pages, mobile-friendly design, contact form and WhatsApp button, basic search-engine setup, two rounds of revisions.'},
+{n:'Online store',price:800,from:3,to:4,unit:'weeks',scope:'Online store: product catalogue, cart and checkout, payment setup, order notifications, a panel to manage products and orders, mobile-friendly design, two rounds of revisions.'},
+{n:'Booking or management system',price:1500,from:4,to:6,unit:'weeks',scope:'A system for bookings or daily management: client accounts, a dashboard, notifications, mobile-friendly design, two rounds of revisions. The exact features are agreed with the client.'},
+{n:'Custom system',price:3000,from:8,to:12,unit:'weeks',scope:'A custom platform or app built around the client\u2019s brief. Starting price: the final scope and price are confirmed after a short discovery call.'}];
 const OFT_BAD=['closed','not_found','open_offer','draft','not_resendable'];
 const owhy=r=>{const d=r.data||{},c=d.code||({404:'not_found',413:'too_large',429:'rate_limited'}[r.status])||'';return TOF.err[c]||rwhy(r)};
 const launchOf=b=>{try{if(/^BR-/.test(b.ref)){const p=b.payload&&typeof b.payload==='object'?b.payload:{};return p.project&&p.project.launch}
@@ -474,10 +500,11 @@ else if(ask&&ask.act==='omk')h+=`<p class="note" role="alert">${esc(ask.v==='acc
 else h+=`<p>${vis?`<button class="btn" type="button" data-tm="omk" data-v="accepted" data-id="${i}" data-ref="${r}">${esc(TOF.markAcc)}</button> <button class="btn" type="button" data-tm="omk" data-v="declined" data-id="${i}" data-ref="${r}">${esc(TOF.markDec)}</button> `:''}${canResendO(o)?`<button class="btn" type="button" data-tm="ores" data-id="${i}" data-ref="${r}">${esc(TOF.resend)}</button> `:''}<button class="btn" type="button" data-tm="owd" data-id="${i}" data-ref="${r}">${esc(TOF.withdraw)}</button></p>`}
 return h+`</article>`}).join('')}
 function paintOffers(ref){if(!REFOK.test(ref))return;const el=document.querySelector('[data-ofbox="'+ref+'"]'),b=briefByRef(ref);if(el&&b)el.innerHTML=offerRows(ref,clientMax(b));return el}
+function pkgBox(){return `<div class="pkgs"><h3>${esc(TOF.pk.h)}</h3><p class="note">${esc(TOF.pk.lead)}</p><div class="pkgrow">${PKG.map((p,i)=>`<button type="button" class="pkgchip" data-tm="pkg" data-v="${i}" aria-pressed="false"><b dir="auto">${esc(p.n)}</b><span class="note" dir="ltr">${esc(money(p.price))}</span></button>`).join('')}</div></div>`}
 function offerSection(b,vis){const ref=b.ref;let h=`<h2 class="h2s">${esc(TOF.h)}</h2>`;
 if(!D.ex||!D.ex.offers)return h+`<p class="note">${esc(TOF.noTable)}</p>`;
 const open=(D.oref.get(ref)||[]).some(o=>o.status==='sent'),mx=clientMax(b);
-h+=`<p class="note">${esc(TOF.lead)}</p><form class="cform tmform ofform" novalidate data-form="${vis?'voffer':'offer'}" data-ref="${esc(ref)}" data-max="${mx||''}">${vis?`<p class="note">${esc(TOF.visNote)}</p>`:''}${open?`<p class="note" role="status">${esc(TOF.openNote)}</p>`:''}
+h+=`<p class="note">${esc(TOF.lead)}</p><form class="cform tmform ofform" novalidate data-form="${vis?'voffer':'offer'}" data-ref="${esc(ref)}" data-max="${mx||''}">${pkgBox()}${vis?`<p class="note">${esc(TOF.visNote)}</p>`:''}${open?`<p class="note" role="status">${esc(TOF.openNote)}</p>`:''}
 <label>${esc(TOF.priceL)}<input name="op" type="text" inputmode="decimal" dir="ltr" autocomplete="off" maxlength="12"></label><p class="note">${esc(TOF.priceHint)}</p>
 <div class="three"><label><span>${esc(TOF.durFrom)}</span><input name="of" type="text" inputmode="numeric" dir="ltr" autocomplete="off" maxlength="4"></label><label><span>${esc(TOF.durTo)}</span><input name="ot" type="text" inputmode="numeric" dir="ltr" autocomplete="off" maxlength="4"></label><label><span>${esc(TOF.durUnit)}</span><select name="ou">${Object.keys(UD).map(u=>`<option value="${u}"${u==='weeks'?' selected':''}>${esc(TOF.u[u])}</option>`).join('')}</select></label></div>
 <p class="note">${esc(TOF.durHint)}</p><p class="note ofwarn" data-warn role="status" hidden></p>
@@ -537,6 +564,7 @@ if(a==='tab'){S.tab=v;S.open=null;S.ask=null;S.lim=100;say('');paint();const t=$
 else if(a==='signout'){await AU().signOut();location.hash='#/signin';location.reload()}
 else if(a==='openc'&&isF()){S.ctab=null;if(UUID.test(v||''))(S.bsel||(S.bsel={}))[id]=v;else if(S.bsel)delete S.bsel[id];await openClient(id,UUID.test(v||''))}
 else if(a==='bpick'&&isF()&&UUID.test(v||'')){(S.bsel||(S.bsel={}))[id]=v;await openClient(id,true)}
+else if(a==='pkg'){const f=el.closest('form'),p=PKG[Number(v)];if(f&&p&&f.elements.op){const e=f.elements;e.op.value=String(p.price);e.of.value=String(p.from);e.ot.value=String(p.to);e.ou.value=p.unit;e.os.value=p.scope;e.oterms.value='';warnUpdate(f);f.querySelectorAll('.pkgchip').forEach(x=>{const on=x===el;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});say(TOF.pk.filled,true)}}
 else if(a==='stpick'){const f=el.closest('form'),hi=f&&f.querySelector('#st');if(hi){hi.value=v;f.querySelectorAll('.stchip').forEach(x=>{const on=x===el;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});const w=f.querySelector('#pjw');if(w)w.hidden=v!=='delivered'}}
 else if(a==='ctab'&&v){S.ctab=v;paintBody();const t=$('#ct-'+v);if(t)t.focus({preventScroll:true});const br=$('.ct-tabs');if(br&&br.getBoundingClientRect().top<0)br.scrollIntoView({block:'start'})}
 else if(a==='openu'&&isF()){S.open={k:'user',id};S.ask=null;say('');paintBody();const h=$('#tmh');if(h)h.focus()}

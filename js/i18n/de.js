@@ -1048,6 +1048,7 @@ window.I18N_PACK={
    ]
   },
   "tof": {
+    "pk": {"h": "Fertige Pakete", "lead": "Wählen Sie eines: Preis, Dauer und Leistungsumfang werden ausgefüllt. Ändern Sie vor dem Senden alles, was nötig ist.", "filled": "Paket eingetragen. Prüfen und senden."}, "fn": {"h": "Ihre Zahlen", "m": "Dieser Monat", "pm": "Letzter Monat", "all": "Gesamt", "agreed": "Angenommene Angebote", "booked": "Angenommene Angebote (USD)", "deliv": "Gelieferte Projekte", "income": "Einnahmen gelieferter Projekte (USD)", "comm": "Provisionen für gelieferte Projekte (USD)", "net": "Einnahmen nach Provisionen (USD)", "goal": "Gelieferte Projekte von {n}", "note": "Einnahmen zählen nur gelieferte Projekte mit angenommenem Angebot; ohne ein solches zählt ein Projekt 0. Provisionen sind die Beträge, die Sie bei gelieferten Projekten gespeichert haben. Ob sie bezahlt wurden, erfasst die Seite nicht. Das Lieferdatum ist der Zeitpunkt der letzten Speicherung des Projekts.", "noOffers": "Angebote sind noch nicht verfügbar, daher stehen die Einnahmen auf 0."}, 
    "h": "Schriftliches Angebot",
    "lead": "Der Kunde sieht Preis, Dauer und Leistungsumfang im Konto und per E-Mail. Sie schreiben jede Angabe selbst: Die Website ergänzt nichts.",
    "priceL": "Preis in US-Dollar (USD)",
