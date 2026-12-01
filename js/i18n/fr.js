@@ -1688,7 +1688,7 @@ window.I18N_PACK={
    "none": "Rien à afficher.",
    "more": "Afficher plus",
    "system": "Système",
-   "unknown": "Inconnu",
+   "unnamedP": "Partenaire sans nom", "unknown": "Inconnu",
    "deleted": "Compte supprimé",
    "direct": "Direct",
    "noMatch": "Aucun client ne correspond à ces filtres.",
@@ -1747,7 +1747,7 @@ window.I18N_PACK={
    "answersH": "Réponses",
    "answersLoad": "Chargement des réponses…",
    "answersNone": "Aucune réponse enregistrée pour l’instant.",
-   "ans": {
+   "ans": {"overview": "Aperçu du projet",
     "custom": "Demande sur mesure (hors services prêts à l’emploi)",
     "intent": "Objectif",
     "launch": "Calendrier",

@@ -1688,7 +1688,7 @@ window.I18N_PACK={
    "none": "Nichts anzuzeigen.",
    "more": "Mehr anzeigen",
    "system": "System",
-   "unknown": "Unbekannt",
+   "unnamedP": "Partner ohne Namen", "unknown": "Unbekannt",
    "deleted": "Gelöschtes Konto",
    "direct": "Direkt",
    "noMatch": "Keine Kunden entsprechen diesen Filtern.",
@@ -1747,7 +1747,7 @@ window.I18N_PACK={
    "answersH": "Antworten",
    "answersLoad": "Antworten werden geladen…",
    "answersNone": "Noch keine Antworten gespeichert.",
-   "ans": {
+   "ans": {"overview": "Projektüberblick",
     "custom": "Individuelle Anfrage (keine fertige Leistung)",
     "intent": "Ziel",
     "launch": "Zeitplan",

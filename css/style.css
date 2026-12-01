@@ -625,3 +625,18 @@ table.tm .btn{white-space:nowrap;min-inline-size:4.2rem}
 table.tm td:last-child{white-space:nowrap}
 table.tm:has(tbody.pjg-multi){min-inline-size:58rem}
 table.tm .pill{white-space:nowrap}
+
+/* Phase 6: the client's brief answers: read first (right under the client's details), laid out as cards */
+.ans-box{padding:1.1rem 1.2rem}
+.ans-wrap{display:grid;gap:1.2rem}
+.ans-sec>h3,.ans-quote>h3{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:0 0 .6rem;font-family:inherit;font-weight:600}
+.ans-quote{border-inline-start:3px solid var(--gold);background:rgba(201,164,92,.06);padding:.9rem 1.1rem}
+.ans-quote p{margin:0;line-height:1.75;font-size:1.02rem}
+.ans-dl{gap:0 1.4rem}
+.ans-dl dt,.ans-dl dd{padding-block:.55rem;border-block-end:1px solid var(--line)}
+.ans-dl dt{font-size:.84rem;align-self:start}
+.ans-dl dd{line-height:1.65}
+.ans-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.9rem}
+.ans-card{border:1px solid var(--line2);padding:.9rem 1rem;background:rgba(255,255,255,.02)}
+.ans-card h4{margin:0 0 .5rem;font-size:1.02rem;padding-block-end:.5rem;border-block-end:2px solid var(--gold)}
+.pj-open{margin-block-start:.45rem;padding:.25rem .7rem;font-size:.8rem}

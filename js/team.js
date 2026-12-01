@@ -35,7 +35,8 @@ const bpill=s=>pill(s,A.st[s]||s),mpill=s=>pill(s,M.mst[s]||s);
 /* project status of a client (update 09): pending / building / delivered, plus the amount in USD once delivered */
 const usd=n=>{try{return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n)}catch(e){return '$'+n}};
 const pstPill=s=>pill('p-'+s,(T.pjs&&T.pjs[s])||(T.pst&&T.pst[s])||s);
-const nm=p=>p?(p.full_name||p.email||'—'):T.unknown;
+/* a person with no name and no visible email (a Director sees names only): "Partner without a name · CODE" instead of a bare dash */
+const nm=p=>{if(!p)return T.unknown;if(p.full_name||p.email)return p.full_name||p.email;if(p.role==='partner'){const x=typeof D!=='undefined'&&D&&D.pa&&D.pa.get(p.id);return T.unnamedP+(x&&x.code?' · '+x.code:'')}return '—'};
 const site=()=>C().siteUrl.replace(/\/$/,'');
 const adminUrl=()=>String(C().api||'').replace(/\/brief\/?$/,'/admin');
 const replyUrl=()=>String(C().api||'').replace(/\/brief\/?$/,'/reply');
@@ -93,7 +94,7 @@ if(![p1,tm,c1,b1,m1].every(x=>x.ok)){if(!$('#tm'))return;S.state='err';paint();r
 /* Phase 5: one row per project with the Director's own commission. null when migration 016 is not applied (the page then shows the old per-client stage). */
 pjv=await rd('director_projects?select=profile_id,partner_id,brief_id,n,selected_types,project_status,amount_usd,created_at&order=n.asc&limit='+CAP);
 people=[...pr.rows,...named(tm.rows,'partner'),...named(c1.rows,'client')];
-pa={ok:true,rows:[...p1.rows,...tm.rows.map(x=>({profile_id:x.profile_id,code:'',director_id:x.director_id,active:x.active}))]};
+pa={ok:true,rows:[...new Map([...tm.rows.map(x=>({profile_id:x.profile_id,code:'',director_id:x.director_id,active:x.active})),...p1.rows].map(x=>[x.profile_id,x])).values()]};
 cl={ok:true,rows:c1.rows.map(x=>({profile_id:x.profile_id,partner_id:x.partner_id,code_used:null,company:'',country:'',phone:null,created_at:x.created_at,stage:stg(x),amt:amtOf(x)}))};
 br=b1;ms=m1;iv=EMPTY;pb=pb1;rq=EMPTY}
 else{
@@ -206,7 +207,7 @@ const pjItems=c=>{const l=pjList(c);if(!l||l.length<2)return null;const bl=sentO
 const pjTag=x=>`<span class="pj-tag">${esc(fill(T.pjN,{n:x.n}))}</span>`;
 const itemAmt=x=>x.status==='delivered'&&x.amt!=null?`<b dir="ltr" class="tm-amt">${esc(usd(x.amt))}</b><span class="note pj-mailnote">${esc(T.amtToYou)}</span>`:'—';
 const itemFAmt=x=>x.status==='delivered'&&(x.pa!=null||x.da!=null)?`<div class="pj-cm">${x.pa!=null?`<div><span class="note">${esc(T.cmP)}</span> <b dir="ltr" class="tm-amt">${esc(usd(x.pa))}</b></div>`:''}${x.da!=null?`<div><span class="note">${esc(T.cmD)}</span> <b dir="ltr" class="tm-amt">${esc(usd(x.da))}</b></div>`:''}</div>`:'';
-const itemBrief=it=>it.b?`<span dir="ltr">${esc(it.b.ref)}</span><br>${bpill(it.b.status)}${newTag(it.b)}`:(it.x.ref?`<span dir="ltr">${esc(it.x.ref)}</span>`:'—');
+const itemBrief=it=>it.b?`<span dir="ltr">${esc(it.b.ref)}</span><br>${bpill(it.b.status)}${newTag(it.b)}<br><button class="btn pj-open" type="button" data-tm="openc" data-id="${esc(it.b.client_id)}" data-v="${esc(it.b.id)}">${esc(T.open)}</button>`:(it.x.ref?`<span dir="ltr">${esc(it.x.ref)}</span>`:'—');
 const itemCall=it=>{const m=it.b?callOf(it.b.client_id,it.b.id):null;return m?`${mpill(m.status)}<br><span class="note">${esc(when(m.starts_at,tz(),true))}</span>`:'—'};
 function clientRows(c){const p=D.pm.get(c.profile_id),b=D.lb.get(c.profile_id),its=pjItems(c);
 const nameTh=rs=>`<th scope="row"${rs}><b>${esc(nm(p))}</b><br>${isF()?`<br><span class="note">${esc(c.company)}</span>`:''}</th>`;
@@ -230,9 +231,9 @@ h+=`</div><div><h2>${esc(T.briefH)}</h2>`;
 if(!b)h+=`<p>${esc(T.briefNone)}</p>`;else{h+=`<p>${D.num.has(b.id)&&sentOf(id).length>1?`<b>${esc(fill(T.pjOf,{n:D.num.get(b.id),m:sentOf(id).length}))}</b> · `:''}<span dir="ltr">${esc(b.ref)}</span> ${bpill(b.status)}${newTag(b)}</p>`+(D.prevClosed.has(b.id)?`<p class="note">${esc(fill(T.pjNewNote,{p:reqN(D.prevClosed.get(b.id)),st:A.st[D.prevClosed.get(b.id).status]||D.prevClosed.get(b.id).status}))}</p>`:'')+(bl.length>1?`<h3>${esc(PJ.projectsH)}</h3><p class="note">${esc(fill(T.pjMany,{n:sentOf(id).length}))}</p><ul class="pj-list">${bl.map(x=>`<li><button type="button" class="btn${x.id===b.id?' p':''}" data-tm="bpick" data-id="${esc(id)}" data-v="${esc(x.id)}"${x.id===b.id?' aria-current="true"':''}>${D.num.has(x.id)?`${esc(reqN(x))} · `:''}<span dir="ltr">${esc(x.ref)}</span></button> ${bpill(x.status)}${newTag(x)}</li>`).join('')}</ul>`:'');
 if(canManage()){h+=b.status==='draft'?`<p class="note">${esc(T.draftNote)}</p>`:`<form class="cform tmform" novalidate data-form="bstatus" data-id="${esc(b.id)}"><label>${esc(T.statusH)}<select id="bs">${BST.map(k=>`<option value="${k}"${b.status===k?' selected':''}>${esc(A.st[k])}</option>`).join('')}</select></label><p><button class="btn" type="submit">${esc(T.saveStatus)}</button></p>${D.ex&&D.ex.proj?`<p class="note">${esc(T.projReset)}</p>`:''}</form>`}}
 h+=`</div><div><h2>${esc(T.callsH)}</h2>`+(ml.length?ml.map(m=>meetCard(m)).join(''):`<p>${esc(T.callNone)}</p>`)+`</div></div>`;
+if(b)h+=`<h2 class="h2s" id="tmbrief" tabindex="-1">${esc(T.answersH)}${D.num.has(b.id)&&sentOf(id).length>1?` · ${esc(fill(T.pjOf,{n:D.num.get(b.id),m:sentOf(id).length}))}`:''} · <span dir="ltr">${esc(b.ref)}</span></h2>${docBar(b.ref,'client')}<div class="tm-box ans-box" id="tmans">${dt&&dt.answers!==undefined?answers(dt.answers,b):`<p class="note">${esc(T.answersLoad)}</p>`}</div>`;
 if(isF())h+=projBlock(id,c,b);
 if(isF()&&b&&b.status!=='draft')h+=convBlock(b);
-if(b)h+=`<h2 class="h2s">${esc(T.answersH)}</h2>${docBar(b.ref,'client')}<div class="tm-box" id="tmans">${dt&&dt.answers!==undefined?answers(dt.answers,b):`<p class="note">${esc(T.answersLoad)}</p>`}</div>`;
 if(isF()&&b)h+=clientFiles(bl,b);
 if(isF())h+=`<h2 class="h2s">${esc(T.notesH)}</h2><p class="note">${esc(T.notesHint)}</p><form class="cform tmform" novalidate data-form="note" data-id="${esc(id)}"><label>${esc(T.noteLabel)}<textarea id="nb" rows="3" maxlength="4000"></textarea></label><p><button class="btn p" type="submit">${esc(T.noteAdd)}</button></p></form><div id="tmnotes">${dt&&dt.notes?notes(dt.notes):''}</div>`;
 return h}
@@ -318,12 +319,12 @@ const lab=k=>T.ans[k]||k;
 function val(v){if(Array.isArray(v))return v.map(val).filter(Boolean).join(', ');if(v===true)return T.ans.yes;if(v&&typeof v==='object')return Object.entries(v).map(([k,x])=>(x===1||x===2?lab(k):lab(k)+': '+val(x))).join(', ');return String(v??'')}
 function answers(a,b){if(!a||typeof a!=='object'||!Object.keys(a).length)return `<p>${esc(T.answersNone)}</p>`;
 const kv=o=>Object.entries(o||{}).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>`<dt>${esc(lab(k))}</dt><dd class="tm-pre">${esc(val(v))}</dd>`).join('');
-const items=Object.entries(a.items||{}).map(([s,i])=>{const t=G().S[s];return `<div class="tm-item"><h3>${esc(t?t.name:s)}</h3><dl class="tm-dl">${kv(i)}</dl></div>`}).join('');
-const pj={...(a.project||{})},cu=typeof pj.custom==='string'?pj.custom:'';delete pj.custom;
-return `${cu?`<div class="tm-item tm-cust"><h3>${esc(lab('custom'))}</h3><p class="tm-pre">${esc(cu)}</p></div>`:''}<dl class="tm-dl">${kv(pj)}${kv(a.refine)}</dl>${items?`<h3>${esc(T.ans.packs)}</h3>${items}`:''}`}
+const items=Object.entries(a.items||{}).map(([s,i])=>{const t=G().S[s];return `<div class="ans-card"><h4>${esc(t?t.name:s)}</h4><dl class="tm-dl ans-dl">${kv(i)}</dl></div>`}).join('');
+const pj={...(a.project||{})},cu=typeof pj.custom==='string'?pj.custom:'';delete pj.custom;const ov=kv(pj)+kv(a.refine);
+return `<div class="ans-wrap">${cu?`<div class="ans-quote"><h3>${esc(lab('custom'))}</h3><p class="tm-pre">${esc(cu)}</p></div>`:''}${ov?`<section class="ans-sec"><h3>${esc(T.ans.overview||T.briefH)}</h3><dl class="tm-dl ans-dl">${ov}</dl></section>`:''}${items?`<section class="ans-sec"><h3>${esc(T.ans.packs)}</h3><div class="ans-cards">${items}</div></section>`:''}</div>`}
 function notes(list){if(!list.length)return `<p class="note">${esc(T.noteNone)}</p>`;
 return `<ul class="tm-list">${list.map(n=>{const a=D.pm.get(n.author_id),b=n.brief_id?D.briefs.find(x=>x.id===n.brief_id):null;return `<li><span class="note">${esc(n.author_id===S.me.id?T.you:(a?nm(a):T.teamMember))} · ${esc(when(n.created_at,tz(),false))}${b?` · ${sentOf(b.client_id).length>1&&reqN(b)?`${esc(reqN(b))} · `:''}${esc(fill(T.noteBrief,{ref:b.ref}))}`:''}</span><span class="tm-pre">${esc(n.body)}</span></li>`}).join('')}</ul>`}
-async function openClient(id){S.open={k:'client',id};S.ask=null;S.det={id};say('');paintBody();const h=$('#tmh');if(h)h.focus();
+async function openClient(id,toBrief){S.open={k:'client',id};S.ask=null;S.det={id};say('');paintBody();const h=$(toBrief?'#tmbrief':'#tmh');if(h){h.focus({preventScroll:true});h.scrollIntoView({block:'start'})}
 const b=pickB(id),[an,nt]=await Promise.all([b?rd((isF()?'client_briefs':'director_briefs')+'?select=answers&id=eq.'+enc(b.id)):{ok:true,rows:[]},isF()?rd('notes?select=id,author_id,body,brief_id,created_at&client_id=eq.'+enc(id)+'&order=created_at.desc&limit=200'):{ok:true,rows:[]}]);
 if(!S.open||S.open.id!==id)return;S.det={id,answers:an.ok&&an.rows[0]?an.rows[0].answers||{}:(an.ok?{}:null),notes:nt.ok?nt.rows:[]};
 const a=$('#tmans');if(a)a.innerHTML=S.det.answers===null?`<p role="alert">${esc(T.err.generic)}</p>`:answers(S.det.answers,b);const n=$('#tmnotes');if(n)n.innerHTML=notes(S.det.notes);
@@ -514,8 +515,8 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-tm]
 const lock=async fn=>{el.disabled=true;try{await fn()}finally{el.disabled=false}};
 if(a==='tab'){S.tab=v;S.open=null;S.ask=null;S.lim=100;say('');paint();const t=$('#tt-'+v);if(t)t.focus()}
 else if(a==='signout'){await AU().signOut();location.hash='#/signin';location.reload()}
-else if(a==='openc'&&!isP()){if(UUID.test(v||''))(S.bsel||(S.bsel={}))[id]=v;else if(S.bsel)delete S.bsel[id];await openClient(id)}
-else if(a==='bpick'&&!isP()&&UUID.test(v||'')){(S.bsel||(S.bsel={}))[id]=v;await openClient(id)}
+else if(a==='openc'&&!isP()){if(UUID.test(v||''))(S.bsel||(S.bsel={}))[id]=v;else if(S.bsel)delete S.bsel[id];await openClient(id,UUID.test(v||''))}
+else if(a==='bpick'&&!isP()&&UUID.test(v||'')){(S.bsel||(S.bsel={}))[id]=v;await openClient(id,true)}
 else if(a==='openu'&&isF()){S.open={k:'user',id};S.ask=null;say('');paintBody();const h=$('#tmh');if(h)h.focus()}
 else if(a==='openp'&&isF()){S.open={k:'pub',id};S.ask=null;say('');paintBody();const h=$('#tmh');if(h)h.focus()}
 else if(a==='resend'&&isF())await lock(async()=>{const rid=uuid();if(!rid)return say(T.err.generic);const r=await rpl('resend',{ref:el.dataset.ref,id,req_id:rid});if(!r.ok)return say(rwhy(r));const sent=r.data&&r.data.email==='sent';say(sent?T.rp.resentOk:T.rp.resentFail,sent);await refresh()});
