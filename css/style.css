@@ -622,7 +622,6 @@ table.tm tbody.pjg-multi>tr>th[rowspan],table.tm tbody.pjg-multi>tr>td[rowspan]{
 .pj-list .pj-n{font-weight:600;color:var(--gold);min-inline-size:5.5rem}
 /* the "Open" button never breaks into single letters; the table keeps a width where every column stays readable and scrolls sideways on a phone */
 table.tm .btn{white-space:nowrap;min-inline-size:4.2rem}
-table.tm td:last-child{white-space:nowrap}
 table.tm:has(tbody.pjg-multi){min-inline-size:58rem}
 table.tm .pill{white-space:nowrap}
 

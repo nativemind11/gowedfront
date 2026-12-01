@@ -479,7 +479,7 @@ if(!r.ok)return say(owhy(r));const d=r.data||{};say(d.already?TOF.stage.already:
 /* Phase 6: the commission email. The back end sends ONE email to each person who has a commission (the Partner and the Director), with only his own amount, the client's name, the
    request to reply with a payment method, and the official statement attached. Safe to repeat: the same amounts send nothing twice. */
 async function commMail(ref,pre){if(!/^CB-[A-Z0-9]{8}$/.test(ref))return;const r=await rpl('commission_mail',{ref}),C=TOF.comm,p=pre?T.saved+' ':'';
-if(!r.ok){const c=(r.data||{}).code;return say(p+(c==='no_beneficiary'?C.none:c==='not_delivered'?owhy(r):owhy(r)),c==='no_beneficiary'&&!!pre)}
+if(!r.ok){const c=(r.data||{}).code;return say(p+(c==='no_beneficiary'?C.none:owhy(r)),c==='no_beneficiary'&&!!pre)}
 const l=(r.data&&r.data.results)||[],em=l.map(x=>x.email);
 if(!em.length)return say(p+C.none,!!pre);
 if(em.some(x=>x==='failed'||x==='skipped'))return say(p+C.failed,false);
