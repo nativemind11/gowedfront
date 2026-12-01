@@ -1117,7 +1117,7 @@ window.I18N_PACK={
    "marked": "La réponse a été enregistrée.",
    "resentOk": "L’e-mail a été envoyé.",
    "resentFail": "L’e-mail n’est pas parti. Vous pouvez réessayer.",
-   "stage": {
+   "comm": {"btn": "Envoyer l’e-mail de commission maintenant", "hint": "Chaque personne reçoit un e-mail avec uniquement sa propre commission, le nom du client, la demande de répondre avec le mode de paiement qui lui convient, et le relevé officiel de commission en pièce jointe.", "auto": "Quand vous enregistrez un projet livré, cet e-mail part automatiquement à chaque personne qui a une commission. Enregistrer les mêmes montants ne renvoie rien.", "sent": "L’e-mail de commission a été envoyé avec le relevé officiel.", "failed": "Au moins un e-mail n’est pas parti. Vous pouvez appuyer à nouveau sur le bouton.", "already": "L’e-mail de commission pour ces montants a déjà été envoyé.", "none": "Personne n’a de commission sur ce projet, rien n’a donc été envoyé."}, "stage": {
     "btn": "Prévenir le client par e-mail",
     "hint": "Envoie un e-mail sur la nouvelle étape du projet. Il ne contient ni montant ni date.",
     "sent": "Le client a été prévenu par e-mail.",
@@ -1740,7 +1740,7 @@ window.I18N_PACK={
    "colProj": "Statut du projet",
    "colAmt": "Montant (USD)",
    "amtToDir": "Ce montant sera transféré à votre directeur, qui le recevra.",
-   "amtToYou": "Ce montant vous sera transféré.",
+   "amtToYou": "Un e-mail vous sera envoyé. Merci d’y indiquer le mode de paiement qui vous convient.",
    "amtErr": "Saisissez le montant sous forme de nombre, 0 ou plus (par exemple 450 ou 450.50).",
    "projNoTable": "Le statut du projet n’est pas encore disponible.",
    "draftNote": "Le client rédige encore ce brief. Vous pourrez changer le statut une fois qu’il sera envoyé.",

@@ -1,3 +1,11 @@
+# Phase 6 (front): commission email in the Founder page, "one row per project" tables, clearer client project list  [CODE DONE; partly browser-checked]
+**Deploy with the Phase 6 back end.** Files: js/team.js, js/auth.js, css/style.css, js/i18n/{en,ar,de,fr}.js.
+- **Founder** (`team.js`): the two commission fields (Partner / Director) already existed and still show only when the stage is "delivered". NEW: saving a delivered project with an amount calls `commission_mail` automatically (`commMail`), a note under the fields says so, and a "Send the commission email now" box (`commBox`, `data-tm=ocomm`) lets him press it again. Texts: `tof.comm.*` in 4 languages.
+- **Partner / Director**: the line next to the amount now says an email will be sent and to write the payment method in it (`amtToYou`, 4 languages).
+- **Tables** (Founder, Director, Partner): a client with 2+ projects gets one ROW per project (`pjItems`, `clientRows`, one `<tbody class="pjg">` per client; client, owner, join date and button span the rows). One project / no migration 016 = the old row. Each project is tagged "Project n". Fixed: the "Open" button no longer breaks into single letters.
+- **Client account page** (`auth.js`): each project is a small card with "Project n", the reference, status, and "you are here".
+- RAN: `node --check`; roles-test same 2 old failures as the original front (baseline); screenshots en/ar at 1280 and ar at 420 (Founder, Director, Partner) looked at.
+- NOT RUN: saving a delivered project in a browser (auto email, the box), de/fr screenshots, client account page screenshot, real email.
 # Phase 5, Phase 3 (front): the assistant handles a custom request  [CODE DONE; NO TESTS WRITTEN OR RUN ON PURPOSE (owner's order)]
 **Deploy with the back end** (it accepts and mails the new field). No migration: `client_briefs.answers` only has a size check (200000), no key check.
 **Files:** js/assistant.js, js/brief.js, js/team.js, js/i18n/{en,ar,de,fr}.js (plus the Phase 2 files already listed below).

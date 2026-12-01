@@ -603,3 +603,25 @@ details.grp[open]>summary{border-block-end:1px solid var(--line)}
 .ntst{max-inline-size:20rem;text-align:start;background:var(--ink);color:var(--ivory);border:1px solid var(--gold);padding:.7rem .9rem;cursor:pointer;font:inherit}
 /* Phase 5 part 2: "new request" tag (a brief sent after an earlier one was closed) */
 .pill.p-new{border-color:var(--gold);color:var(--gold);white-space:nowrap}.pj-list li{min-inline-size:0}.pj-list .pill{white-space:normal}
+
+/* Phase 6: projects laid out clearly. (1) the Partner / Director / Project Manager tables: one tbody per client, one ROW per project, each project tagged "Project n" and clearly apart from the next. */
+table.tm tbody.pjg>tr>th,table.tm tbody.pjg>tr>td{border-block-end:1px solid var(--line)}
+table.tm tbody.pjg:not(:last-child)>tr:last-child>*,table.tm tbody.pjg>tr:only-child>*{border-block-end-color:var(--line2)}
+table.tm tbody.pjg-multi{background:rgba(201,164,92,.045)}
+table.tm tbody.pjg-multi>tr.pj-first>td:not([rowspan]),table.tm tbody.pjg-multi>tr.pj-more>td:not([rowspan]){border-inline-start:1px solid var(--line)}
+table.tm tbody.pjg-multi>tr:not(:last-child)>td:not([rowspan]){border-block-end:1px dashed var(--line2)}
+table.tm tbody.pjg-multi>tr:last-child>*{border-block-end:1px solid var(--line2)}
+table.tm tbody.pjg-multi>tr>th[rowspan],table.tm tbody.pjg-multi>tr>td[rowspan]{vertical-align:middle}
+.pj-tag{display:inline-block;margin-block-end:.4rem;padding:.12rem .6rem;border:1px solid var(--gold);color:var(--gold);font-size:.74rem;letter-spacing:.04em;white-space:nowrap}
+.pj-cm{margin-block-start:.45rem;display:grid;gap:.15rem}
+.pj-mailnote{display:block;margin-block-start:.35rem;max-inline-size:17rem;line-height:1.5}
+/* (2) the client's own project list: each project is its own small card */
+.pj-list{gap:.6rem}
+.pj-list li{border:1px solid var(--line2);padding:.7rem .9rem;gap:.5rem .8rem}
+.pj-list li[aria-current=true]{border-color:var(--gold);background:rgba(201,164,92,.06)}
+.pj-list .pj-n{font-weight:600;color:var(--gold);min-inline-size:5.5rem}
+/* the "Open" button never breaks into single letters; the table keeps a width where every column stays readable and scrolls sideways on a phone */
+table.tm .btn{white-space:nowrap;min-inline-size:4.2rem}
+table.tm td:last-child{white-space:nowrap}
+table.tm:has(tbody.pjg-multi){min-inline-size:58rem}
+table.tm .pill{white-space:nowrap}

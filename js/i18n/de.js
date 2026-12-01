@@ -1117,7 +1117,7 @@ window.I18N_PACK={
    "marked": "Die Antwort wurde eingetragen.",
    "resentOk": "Die E-Mail wurde gesendet.",
    "resentFail": "Die E-Mail wurde nicht gesendet. Sie können es erneut versuchen.",
-   "stage": {
+   "comm": {"btn": "Provisions-E-Mail jetzt senden", "hint": "Jede Person erhält eine E-Mail mit nur ihrer eigenen Provision, dem Namen des Kunden, der Bitte um Antwort mit der passenden Zahlungsart und der offiziellen Provisionsabrechnung im Anhang.", "auto": "Beim Speichern eines übergebenen Projekts geht diese E-Mail automatisch an jede Person mit Provision. Dieselben Beträge erneut zu speichern sendet nichts doppelt.", "sent": "Die Provisions-E-Mail wurde mit der offiziellen Abrechnung gesendet.", "failed": "Mindestens eine E-Mail wurde nicht gesendet. Sie können die Schaltfläche erneut drücken.", "already": "Die Provisions-E-Mail für diese Beträge wurde schon gesendet.", "none": "Niemand hat eine Provision für dieses Projekt, es wurde also nichts gesendet."}, "stage": {
     "btn": "Kunden per E-Mail informieren",
     "hint": "Sendet eine E-Mail zur neuen Projektphase. Sie enthält weder Betrag noch Datum.",
     "sent": "Der Kunde wurde per E-Mail informiert.",
@@ -1740,7 +1740,7 @@ window.I18N_PACK={
    "colProj": "Projektstatus",
    "colAmt": "Betrag (USD)",
    "amtToDir": "Dieser Betrag wird an Ihren Direktor überwiesen, der ihn entgegennimmt.",
-   "amtToYou": "Dieser Betrag wird an Sie überwiesen.",
+   "amtToYou": "Wir senden Ihnen eine E-Mail. Bitte nennen Sie darin die Zahlungsart, die Ihnen passt.",
    "amtErr": "Geben Sie den Betrag als Zahl ein, 0 oder mehr (zum Beispiel 450 oder 450.50).",
    "projNoTable": "Der Projektstatus ist noch nicht verfügbar.",
    "draftNote": "Der Kunde schreibt dieses Briefing noch. Sie können den Status ändern, sobald es abgesendet ist.",
