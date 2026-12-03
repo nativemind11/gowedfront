@@ -147,7 +147,7 @@ const durUI=()=>{const o=parseL(val('project.launch')),d=o.none?' disabled':'';r
 function durSync(){const g=k=>document.querySelector('[data-dur="'+k+'"]'),none=g('none').checked;for(const k of ['from','to','unit'])g(k).disabled=none;const v=mkL({none,from:g('from').value,to:g('to').value,unit:g('unit').value});setP('project.launch',v);return v}
 /* ---------- step 2: what you need ---------- */
 const FQG={pay:['Payments','Payment gateways','Cart & checkout','Checkout screen','Local payments','Multi-currency','Online ordering','Subscription plans'],book:['Booking','Booking engine','Reservations','Appointments','Service booking','Class booking','Availability calendar'],acc:['Customer accounts','Accounts','Sign-up','Single sign-on']};
-const CURS=['USD','EUR','GBP','SAR','AED','EGP'],DURS=[15,30,45,60],LBL={cur:'Payment currencies',meth:'Payment methods',dur:'Booking duration',rem:'Booking reminders',sign:'Sign-in methods'};
+const CURS=['USD','EGP'],DURS=[15,30,45,60],LBL={cur:'Payment currencies',meth:'Payment methods',dur:'Booking duration',rem:'Booking reminders',sign:'Sign-in methods'};
 /* each follow-up question group appears ONCE for the whole page, under the first feature the client marked */
 function fqFirst(){const r={};for(const s of Object.keys(B().items)){const t=G().S[s];if(!t)continue;const md=B().items[s].mods||{};for(const m of [...t.core,...t.extra]){if(!md[m])continue;for(const g in FQG)if(!r[g]&&FQG[g].includes(m))r[g]=s+'|'+m}}return r}
 const spVal=label=>{const x=GP().specs.find(s=>s.t.indexOf(label+':')===0);return x?x.t.slice(label.length+1).split(',').map(v=>v.trim()).filter(Boolean):[]};

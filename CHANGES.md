@@ -1,3 +1,33 @@
+# Brief v2, Batch 2 (front), PART 2 OF 3 (updated): smart layer tested, 7 fixes/changes  [NOT FINISHED: see the end]
+CHANGED: js/brief.js, css/style.css, tools/brief-v2-smart-test.py (new), tools/brief-test.py (rewritten for the wizard). Back end NOT changed (api/spec.js from the step 2 zip is the only new back file, not yet deployed).
+FIXED / CHANGED in this part:
+- Next pressed while a faint suggestion was visible could be lost (the Add button vanished on mousedown and moved the page): the button now keeps its place (css .gaddp, visibility).
+- The ghost mirror (#spg) now wraps like the box (overflow-wrap anywhere) and adds the scrollbar width as padding (code written, NOT seen with a visible scrollbar).
+- An Arabic line among English lines: the box drew it on the right, the mirror on the left, so the faint text landed in the wrong place. Both now use unicode-bidi:plaintext (line by line). Seen in a screenshot and covered by a test.
+- Complete requests carry mode:'complete'.
+- A signed-in client who sent the brief and came back from the account page opened at step 3: now step 1.
+- Payment currencies in the brief: USD and EGP only (was USD, EUR, GBP, SAR, AED, EGP).
+- Site header at 360 / 320 px: in French and German the page scrolled sideways (CTA too wide); the CTA may now wrap to two lines (css, max-width 600). Checked in en, ar, fr, de at 360 and 320.
+RAN: node --check all JS ok. brief-v2-test.py 55 / 0 (first run, before the last edits). brief-test.py (rewritten): 74 / 0. brief-v2-smart-test.py: full run 179 / 0; FAST run 174 / 0; after adding currency, header and bidi tests one run gave 185 pass and 1 fail that was a wrong sign in the new assertion (fixed); the last clean rerun did NOT finish, so the final number is not confirmed.
+SEEN BY EYE: steps 1 to 3 in en and ar at 360; steps 1 and 2 in en and ar at 1280; the faint suggestion in en, ar, fr, de at 360; the header in fr at 360.
+NOT SEEN: steps in fr and de (full), step 3 at 1280, fr/de at 1280, real Supabase, real email, real phone, real model.
+OLD / NOT OURS: roles-test stops after 31 pass at "#tmans dl" (same on the batch 1 front); onepage-test and assistant-ui-test are for the old brief; convo-test 15 pass / 2 fail (meeting_id), not compared with batch 1; i18n-test: the old "8 languages" failures (LANGS is 4); the fr/de sideways-scroll failures should now be gone (not rerun); validate.js old failures not compared one by one.
+OBSERVATION: the review (step 3) shows the goal the assistant filled silently on Next ("Improve internal operations" for a clinic that wants booking and payment). It is the old analyze() behaviour, not changed.
+DECISIONS DONE: smart ghost only after the first good draft; empty ok:true answer keeps the privacy sentence; features explained by service description; smart draft in the site language, local template English; currencies USD + EGP; header fix yes.
+STILL OPEN: offer and commission in USD + EGP (separate batch, see PROMPT-CURRENCY-BATCH.md).
+
+# Brief v2, Batch 1 (front): 3-step wizard + local assistant + feature cards + Specs box  [browser-checked with a mock, en + ar, 360 and 1280]
+CHANGED: js/brief.js (most of the work), js/assistant.js (en(slug)), js/i18n/{en,ar,fr,de}.js (new key `bw`), css/style.css (section at the end), tools/brief-v2-test.py (new). Back end NOT changed (api/spec.js is not called yet). No migration.
+- 3 screens (Your project / What you need / Review and send) over the same B() data, with Back/Next, progress bar, validation per step, and a jump back to the first step with an error on send.
+- project.goal now holds: client text + "— Client specs —" + "• " points + assistant note (last). gparts()/gjoin(). Tails " [drafted by assistant]" / " [completed by suggestion]" are stored but hidden in the box and dropped when the client edits the point. clean() cap for goal raised 2000 -> 3300.
+- Assistant card (local, no API, hideable, remembered on the device): step 1 "I understood..." + service chips + 3 quick questions + "Not sure, suggest for me"; step 2 one sentence; step 3 quick review (up to 3 gentle notes).
+- Step 2: one card per service with Essential / Extra / Not needed per feature (nothing pre-marked, "Use the recommended features" is a button), follow-up questions for payments / booking / accounts (once per page, written into Specs), Specs box with Enter-to-bullet, "Write my specs" (local English template), "You may want to mention" chips, "Add another service" (packages + search), "More details" (time range, pictures, refine, industry etc., per-type details without the old modules block).
+- Goal chosen by tile only: Next writes a note ("Chosen goal: ...") because the back end refuses an empty goal (fixGoal()). Next from step 1 without the assistant having run: runs it quietly and adds "Suggested automatically: ..." to the note.
+- sumText / textFrom / pdfDoc show text, then Specs, then the note (note only in the Founder PDF). Old goals without markers show as plain text. team.js NOT touched.
+RAN: node --check on all JS; tools/brief-v2-test.py 55 pass / 0 fail (en+ar at 360 and 1280: steps, errors, silent assistant, recommended, draft, specs order, send body, tile-only, pack); screenshots ar@360 looked at.
+NOT RUN: old tests (brief-test, onepage-test, roles-test, convo-test, assistant-ui-test, i18n-test) - they expect the one-page brief and #asx, so they will fail as OLD; signed-in client flow; de/fr in a browser; Tab-ghost completion and the smart layer (Batch 2); real Supabase / phone.
+HONEST NOTES: (1) step 2 explains each service with its description, not each feature (no per-feature text exists). (2) "EGP" is one of the currency chips: you decide. (3) after a draft, the "You may want to mention" chips can lag until you leave the box. (4) old CSS for the removed assistant box is still in style.css, unused.
+
 # Phase 8 (front): Project Manager numbers + 5 ready offer packages  [browser-checked with a mock, en + ar]
 CHANGED: js/team.js, css/style.css, js/i18n/{en,ar,de,fr}.js (new keys tof.pk and tof.fn), tools/numbers-pkg-test.py (new). Back end NOT changed. No migration.
 - **Numbers** (Project Manager overview, top): a table with This month | Last month | All time: offers accepted, accepted offers in USD, projects delivered, delivered income, commissions on delivered projects (Partner + Director), income after commissions, and "delivered projects toward 1000" with a progress bar (GOAL in team.js). Read only. brief_projects now also reads updated_at.

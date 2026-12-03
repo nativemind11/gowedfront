@@ -787,3 +787,9 @@ progress{inline-size:100%;block-size:.6rem;accent-color:var(--gold);margin-block
 .spg .gs{color:var(--steel);opacity:.9}
 .gaddp{margin:.3rem 0 0}.gaddp .btn[hidden]{display:inline-block;visibility:hidden}
 .bwpriv{margin:.6rem 0 0;font-size:.82rem;color:var(--steel)}
+
+/* Header on narrow phones (fr / de): the call-to-action may wrap onto two lines so the page never scrolls sideways */
+@media(max-width:600px){.nav .btn{white-space:normal;text-align:center;line-height:1.15;min-inline-size:0;flex:0 1 auto}.nav .logo{flex:0 0 auto}.nav .mnu{flex:0 0 auto}}
+
+/* Specs box and its ghost mirror: the direction is decided line by line in BOTH, so an Arabic line among English lines is drawn in the same place */
+.spw .spt,.spg{unicode-bidi:plaintext}
