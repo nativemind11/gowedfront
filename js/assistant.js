@@ -4,7 +4,7 @@
    It reads the visitor's own words, finds the closest services in the catalogue, picks out the details that were mentioned
    (payments, accounts, mobile, languages ...) and writes a short English note for the team into the brief.
    MUST load right after js/catalog.js and BEFORE js/lang-apply.js (it keeps the English service names for the team note).
-   Public: window.CulmeraAssist = { norm, rank, analyze, strings, noteBlock, stripNote, intentOf } */
+   Public: window.CulmeraAssist = { norm, rank, analyze, strings, noteBlock, stripNote, intentOf, en } */
 (function(){
 'use strict';
 var CAT=window.CATALOG,EN={};
@@ -304,5 +304,5 @@ var S={
 };
 function strings(){return S[lang()]||S.en}
 
-window.CulmeraAssist={cuMin:CUMIN,norm:norm,rank:rank,analyze:analyze,strings:strings,noteBlock:noteBlock,stripNote:stripNote,intentOf:function(cat){return INTENT[cat]||''},lang:lang,_lev:lev,_stoks:stoks};
+window.CulmeraAssist={cuMin:CUMIN,en:function(slug){return EN[slug]||slug},norm:norm,rank:rank,analyze:analyze,strings:strings,noteBlock:noteBlock,stripNote:stripNote,intentOf:function(cat){return INTENT[cat]||''},lang:lang,_lev:lev,_stoks:stoks};
 })();

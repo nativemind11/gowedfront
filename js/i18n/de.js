@@ -628,6 +628,129 @@ window.I18N_PACK={
    "searchLabel": "Durchsuchen, was wir bauen",
    "menu": "Menü"
   },
+  "bw": {
+   "open": "Drei Schritte, etwa zwei Minuten. Erzählen Sie uns Ihre Idee, wählen Sie, was Sie brauchen, und senden Sie ab. Wir melden uns mit einem schriftlichen Angebot.",
+   "steps": [
+    "Ihr Projekt",
+    "Was Sie brauchen",
+    "Prüfen und senden"
+   ],
+   "tilesH": "Oder wählen Sie das passendste Ziel",
+   "needSvc": "Fügen Sie mindestens eine Leistung hinzu, um fortzufahren.",
+   "aName": "Briefing-Assistent",
+   "aHide": "Ausblenden",
+   "aShow": "Assistent anzeigen",
+   "a1empty": "Schreiben Sie ein bis zwei Sätze zu Ihrem Projekt, dann schlage ich die passendsten Leistungen vor.",
+   "a1got": "Ich habe verstanden, dass Sie Folgendes möchten: {x}.",
+   "a1custom": "Das weicht von unseren fertigen Leistungen ab. Wir halten es genau so fest, wie Sie es beschreiben.",
+   "sugH": "Vorgeschlagene Leistungen. Zum Hinzufügen antippen.",
+   "qH": "Ein paar kurze Fragen (optional)",
+   "unsureBtn": "Unsicher, schlagt mir etwas vor",
+   "unsureNeed": "Schreiben Sie eine Zeile zu Ihrem Projekt oder wählen Sie ein Ziel, dann kann ich etwas vorschlagen.",
+   "unsureDone": "Erledigt. Ich habe die gängigsten Antworten eingetragen. Sie können alle ändern.",
+   "a2": "Starten Sie mit den empfohlenen Funktionen jeder Leistung oder wählen Sie selbst. Nichts wird für Sie vorausgewählt.",
+   "rvH": "Kurze Prüfung",
+   "rvOk": "Alles wirkt vollständig. Sie können Ihr Briefing senden.",
+   "rvWho": "Sie haben nicht angegeben, wer es nutzen wird.",
+   "rvLang": "Es sind noch keine Sprachen genannt.",
+   "rvSpecs": "Das Specs-Feld ist leer. Ein paar kurze Punkte helfen unserem Team sehr.",
+   "rvCore": "Noch keine Funktion ist als wesentlich markiert.",
+   "rvShort": "Ihre Beschreibung ist recht kurz. Ein bis zwei Sätze mehr würden helfen.",
+   "svcH": "Ihre Leistungen",
+   "svcRemove": "Entfernen",
+   "useRec": "Empfohlene Funktionen verwenden",
+   "recBadge": "Empfohlen",
+   "fEss": "Wesentlich",
+   "fExt": "Zusätzlich",
+   "fNo": "Nicht nötig",
+   "moreFeat": "Weitere Optionen ({n})",
+   "addSvc": "Weitere Leistung hinzufügen",
+   "packsH": "Fertige Ausgangspunkte",
+   "fqPayT": "Zahlungen",
+   "fqCur": "Währungen",
+   "fqMeth": "Zahlungsarten",
+   "fqMethods": [
+    [
+     "Cards",
+     "Karten"
+    ],
+    [
+     "Mobile wallets",
+     "Mobile Wallets"
+    ],
+    [
+     "Bank transfer",
+     "Banküberweisung"
+    ],
+    [
+     "Cash on delivery",
+     "Nachnahme"
+    ]
+   ],
+   "fqBookT": "Buchung",
+   "fqDur": "Dauer der Sitzung",
+   "fqMin": "{n} Min.",
+   "fqRem": "Erinnerungen",
+   "fqRemOpts": [
+    [
+     "Email",
+     "E-Mail"
+    ],
+    [
+     "SMS",
+     "SMS"
+    ],
+    [
+     "WhatsApp",
+     "WhatsApp"
+    ]
+   ],
+   "fqAccT": "Konten",
+   "fqSign": "Wie melden sich Nutzer an?",
+   "fqSignOpts": [
+    [
+     "Email and password",
+     "E-Mail und Passwort"
+    ],
+    [
+     "Phone number (code)",
+     "Telefonnummer (Code)"
+    ],
+    [
+     "Google",
+     "Google"
+    ],
+    [
+     "Apple",
+     "Apple"
+    ]
+   ],
+   "specsH": "Specs",
+   "specsP": "Schreiben Sie in kurzen Punkten, was Sie brauchen. Nur ein Ausgangspunkt, ohne Verpflichtung.",
+   "specsPh": "Zum Beispiel: Patienten können online buchen und bezahlen",
+   "draft": "Specs für mich schreiben",
+   "drafted": "{n} Punkte hinzugefügt. Ändern oder löschen Sie, was Sie möchten.",
+   "draftNone": "Noch nichts Neues hinzuzufügen. Wählen Sie zuerst eine Leistung oder Funktionen.",
+   "topicsH": "Vielleicht möchten Sie erwähnen:",
+   "topLang": "Sprachen",
+   "topPay": "Zahlungen",
+   "topRef": "Design-Referenz",
+   "topInteg": "Integrationen",
+   "specsFull": "Das Specs-Feld ist voll. Entfernen Sie einen Punkt, um einen weiteren hinzuzufügen.",
+   "moreD": "＋ Weitere Details (optional)",
+   "sProject": "Ihr Projekt",
+   "sSvc": "Leistungen",
+   "sSpecs": "Specs",
+   "sEssExt": "{a} wesentlich, {b} zusätzlich",
+   "sNone": "Noch nichts.",
+   "sumSpecs": "Specs des Kunden:",
+   "sumNote": "Hinweis des Assistenten:",
+   "tagAsst": "vom Assistenten verfasst",
+   "privAI": "Für einen umfangreicheren Text werden Ihre Worte an unseren Dienst und an einen Anbieter eines KI-Modells gesendet. Wir speichern sie nicht.",
+   "drafting": "Ihre Specs werden verfasst …",
+   "ghostSay": "Vorschlag: {s}. Mit Tab übernehmen, mit Esc ausblenden.",
+   "gAdd": "Vorschlag übernehmen"
+  },
   "brief": {
    "title": "Ihr Projekt-Briefing",
    "steps": [

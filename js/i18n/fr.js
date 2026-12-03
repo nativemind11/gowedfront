@@ -628,6 +628,129 @@ window.I18N_PACK={
    "searchLabel": "Rechercher ce que nous construisons",
    "menu": "Menu"
   },
+  "bw": {
+   "open": "Trois étapes, environ deux minutes. Racontez-nous votre idée, choisissez ce dont vous avez besoin, puis envoyez. Nous revenons vers vous avec une offre écrite.",
+   "steps": [
+    "Votre projet",
+    "Ce dont vous avez besoin",
+    "Vérifier et envoyer"
+   ],
+   "tilesH": "Ou choisissez l’objectif le plus proche",
+   "needSvc": "Ajoutez au moins un service pour continuer.",
+   "aName": "Assistant du brief",
+   "aHide": "Masquer",
+   "aShow": "Afficher l’assistant",
+   "a1empty": "Écrivez une ou deux phrases sur votre projet et je vous proposerai les services les plus proches.",
+   "a1got": "J’ai compris que vous souhaitez : {x}.",
+   "a1custom": "Cela semble différent de nos services prêts à l’emploi. Nous le noterons exactement comme vous le décrivez.",
+   "sugH": "Services suggérés. Touchez pour ajouter.",
+   "qH": "Quelques questions rapides (facultatif)",
+   "unsureBtn": "Pas sûr, proposez-moi",
+   "unsureNeed": "Écrivez une ligne sur votre projet ou choisissez un objectif, puis je pourrai vous proposer.",
+   "unsureDone": "C’est fait. J’ai rempli les réponses les plus courantes. Vous pouvez toutes les modifier.",
+   "a2": "Partez des fonctions recommandées de chaque service, ou choisissez les vôtres. Rien n’est coché à votre place.",
+   "rvH": "Vérification rapide",
+   "rvOk": "Tout semble complet. Vous pouvez envoyer votre brief.",
+   "rvWho": "Vous n’avez pas indiqué qui l’utilisera.",
+   "rvLang": "Aucune langue n’est encore mentionnée.",
+   "rvSpecs": "La zone Specs est vide. Quelques points courts aident beaucoup notre équipe.",
+   "rvCore": "Aucune fonction n’est encore marquée comme essentielle.",
+   "rvShort": "Votre description est assez courte. Une ou deux phrases de plus aideraient.",
+   "svcH": "Vos services",
+   "svcRemove": "Retirer",
+   "useRec": "Utiliser les fonctions recommandées",
+   "recBadge": "Recommandée",
+   "fEss": "Essentiel",
+   "fExt": "En plus",
+   "fNo": "Pas nécessaire",
+   "moreFeat": "Plus d’options ({n})",
+   "addSvc": "Ajouter un autre service",
+   "packsH": "Points de départ prêts à l’emploi",
+   "fqPayT": "Paiements",
+   "fqCur": "Devises",
+   "fqMeth": "Moyens de paiement",
+   "fqMethods": [
+    [
+     "Cards",
+     "Cartes"
+    ],
+    [
+     "Mobile wallets",
+     "Portefeuilles mobiles"
+    ],
+    [
+     "Bank transfer",
+     "Virement bancaire"
+    ],
+    [
+     "Cash on delivery",
+     "Paiement à la livraison"
+    ]
+   ],
+   "fqBookT": "Réservation",
+   "fqDur": "Durée de la séance",
+   "fqMin": "{n} min",
+   "fqRem": "Rappels",
+   "fqRemOpts": [
+    [
+     "Email",
+     "E-mail"
+    ],
+    [
+     "SMS",
+     "SMS"
+    ],
+    [
+     "WhatsApp",
+     "WhatsApp"
+    ]
+   ],
+   "fqAccT": "Comptes",
+   "fqSign": "Comment les utilisateurs se connectent-ils ?",
+   "fqSignOpts": [
+    [
+     "Email and password",
+     "E-mail et mot de passe"
+    ],
+    [
+     "Phone number (code)",
+     "Numéro de téléphone (code)"
+    ],
+    [
+     "Google",
+     "Google"
+    ],
+    [
+     "Apple",
+     "Apple"
+    ]
+   ],
+   "specsH": "Specs",
+   "specsP": "Écrivez ce dont vous avez besoin en points courts. Un simple point de départ, sans engagement.",
+   "specsPh": "Par exemple : les patients peuvent réserver et payer en ligne",
+   "draft": "Rédiger mes specs",
+   "drafted": "{n} points ajoutés. Modifiez ou supprimez ce que vous voulez.",
+   "draftNone": "Rien de nouveau à ajouter pour l’instant. Choisissez d’abord un service ou des fonctions.",
+   "topicsH": "Vous pouvez aussi mentionner :",
+   "topLang": "Langues",
+   "topPay": "Paiements",
+   "topRef": "Référence de design",
+   "topInteg": "Intégrations",
+   "specsFull": "La zone Specs est pleine. Supprimez un point pour en ajouter un autre.",
+   "moreD": "＋ Plus de détails (facultatif)",
+   "sProject": "Votre projet",
+   "sSvc": "Services",
+   "sSpecs": "Specs",
+   "sEssExt": "{a} essentielles, {b} en plus",
+   "sNone": "Rien pour l’instant.",
+   "sumSpecs": "Specs du client :",
+   "sumNote": "Note de l’assistant :",
+   "tagAsst": "rédigé par l’assistant",
+   "privAI": "Pour rédiger un texte plus riche, vos mots sont envoyés à notre service et à un fournisseur de modèle d’IA. Nous ne les conservons pas.",
+   "drafting": "Rédaction de vos specs…",
+   "ghostSay": "Suggestion : {s}. Appuyez sur Tab pour l’ajouter, sur Échap pour la masquer.",
+   "gAdd": "Ajouter la suggestion"
+  },
   "brief": {
    "title": "Votre brief de projet",
    "steps": [
