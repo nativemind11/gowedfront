@@ -48,6 +48,8 @@ const replyUrl=()=>String(C().api||'').replace(/\/brief\/?$/,'/reply');
 const uuid=()=>{try{if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/,'$1-$2-$3-$4-$5')}catch(e){return null}};
 const HTTPS=/^https:\/\/[^\s]+$/;
 const say=(t,ok)=>{S.msg=t||'';S.ok=!!ok;const e=$('#tmmsg');if(e){e.textContent=S.msg;e.style.color=ok?'':'#f0a3a3'}};
+/* the message of a button that sits inside a box: shown right under that button (not at the top of the page) */
+const sayAt=(id,t,ok)=>{const b=$('#'+id);if(!b)return say(t,ok);say('');let p=b.querySelector('.tm-local');if(!p){p=document.createElement('p');p.className='note tm-local';p.setAttribute('role','status');p.setAttribute('aria-live','polite');b.appendChild(p)}p.textContent=t||'';p.style.color=ok?'':'#f0a3a3'};
 const role=()=>S.me&&S.me.role;
 const isF=()=>role()==='founder',isDir=()=>role()==='director',isP=()=>role()==='partner',canManage=()=>isF(),seesOwner=()=>isF()||isDir();
 /* ---------- data ---------- */
@@ -521,16 +523,16 @@ async function offerResend(ref,id){if(!REFOK.test(ref)||!UUID.test(id))return;co
 const r=await rpl('offer_resend',{ref,id,req_id:rid});
 if(!r.ok){say(owhy(r));if(OFT_BAD.includes((r.data||{}).code))await refresh();return}
 const e=r.data&&r.data.email;say(e==='sent'?TOF.resentOk:e==='skipped'?TOF.mail.skipped:TOF.resentFail,e==='sent');await refresh()}
-async function stageMail(ref){if(!/^CB-[A-Z0-9]{8}$/.test(ref))return;const r=await rpl('stage_mail',{ref});
-if(!r.ok)return say(owhy(r));const d=r.data||{};say(d.already?TOF.stage.already:(TOF.stage[d.email]||TOF.stage.failed),!!d.already||d.email==='sent')}
+async function stageMail(ref){if(!/^CB-[A-Z0-9]{8}$/.test(ref))return;const r=await rpl('stage_mail',{ref}),sy=(t,ok)=>sayAt('tmstage',t,ok);
+if(!r.ok)return sy(owhy(r));const d=r.data||{};sy(d.already?TOF.stage.already:(TOF.stage[d.email]||TOF.stage.failed),!!d.already||d.email==='sent')}
 /* Phase 6: the commission email. The back end sends ONE email to each person who has a commission (the Partner and the Director), with only his own amount, the client's name, the
    request to reply with a payment method, and the official statement attached. Safe to repeat: the same amounts send nothing twice. */
-async function commMail(ref,pre){if(!/^CB-[A-Z0-9]{8}$/.test(ref))return;const r=await rpl('commission_mail',{ref}),C=TOF.comm,p=pre?T.saved+' ':'';
-if(!r.ok){const c=(r.data||{}).code;return say(p+(c==='no_beneficiary'?C.none:owhy(r)),c==='no_beneficiary'&&!!pre)}
+async function commMail(ref,pre){if(!/^CB-[A-Z0-9]{8}$/.test(ref))return;const r=await rpl('commission_mail',{ref}),C=TOF.comm,p=pre?T.saved+' ':'',say2=pre?say:(t,ok)=>sayAt('tmcomm',t,ok);
+if(!r.ok){const c=(r.data||{}).code;return say2(p+(c==='no_beneficiary'?C.none:owhy(r)),c==='no_beneficiary'&&!!pre)}
 const l=(r.data&&r.data.results)||[],em=l.map(x=>x.email);
-if(!em.length)return say(p+C.none,!!pre);
-if(em.some(x=>x==='failed'||x==='skipped'))return say(p+C.failed,false);
-say(p+(em.includes('sent')?C.sent:C.already),true)}
+if(!em.length)return say2(p+C.none,!!pre);
+if(em.some(x=>x==='failed'||x==='skipped'))return say2(p+C.failed,false);
+say2(p+(em.includes('sent')?C.sent:C.already),true)}
 function commBox(id,c){const b=pickB(id);if(!isF()||!b||!/^CB-/.test(b.ref)||!D.ex||!D.ex.proj)return '';
 const x=D.bp.get(b.id)||{};if(x.stage!=='delivered'||(x.partner_amount_usd==null&&x.director_amount_usd==null))return '';
 return `<div class="tm-box" id="tmcomm"><p class="note">${esc(TOF.comm.hint)}</p><p><button class="btn" type="button" data-tm="ocomm" data-ref="${esc(b.ref)}">${esc(TOF.comm.btn)}</button></p></div>`}
