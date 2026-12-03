@@ -9,7 +9,7 @@ const st={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 const EM=/^[^@\s]+@[^@\s]+\.[^@\s]+$/,SB=()=>C().supabase||{};
 /* ---------- boot: ?ref=CODE (pre-fills sign-up) and ?code= (PKCE return from an email link) ---------- */
 const q=new URLSearchParams(location.search);let pending=null,notice='';
-const rf=(q.get('ref')||'').trim().toUpperCase();if(/^[A-Z0-9-]{3,20}$/.test(rf))try{sessionStorage.setItem(RK,rf)}catch(e){}
+const rf=(q.get('ref')||'').trim().toUpperCase();if(/^[A-Z0-9-]{3,20}$/.test(rf)){try{sessionStorage.setItem(RK,rf)}catch(e){}st.set(RK,rf)}
 if(q.get('code')||q.get('error'))pending={code:q.get('code'),mode:q.get('auth')||'confirm',err:q.get('error_description')||q.get('error')};
 else if(/^#error=/.test(location.hash)){const h=new URLSearchParams(location.hash.slice(1));pending={code:null,mode:'confirm',err:h.get('error_description')||h.get('error')}}
 if(pending||q.has('ref')||q.has('auth')||q.has('code')){let h=location.hash;if(pending)h=pending.err?'#/signin':pending.mode==='recovery'?'#/new-password':'#/account';if(pending&&pending.err)notice=A.err.expired;history.replaceState(null,'',location.pathname+h)}
@@ -78,7 +78,7 @@ const say=(t,ok)=>{const e=$('#am');if(e){e.textContent=t;e.style.color=ok?'':'#
 const lnk=(h,t)=>`<a href="${h}">${esc(t)}</a>`;
 const fld=(id,l,o={})=>`<label>${esc(l)}<input id="${id}" type="${o.t||'text'}" ${o.ltr?'dir="ltr"':''} autocomplete="${o.ac||'off'}" maxlength="${o.max||200}" ${o.v?`value="${esc(o.v)}"`:''}></label>${o.h?`<span class="help">${esc(o.h)}</span>`:''}`;
 const g=i=>(($('#'+i)||{}).value||'').trim();
-const signup=()=>{setTimeout(()=>ts('#ats'),0);let rv='';try{rv=sessionStorage.getItem(RK)||''}catch(e){}
+const signup=()=>{setTimeout(()=>ts('#ats'),0);let rv='';try{rv=sessionStorage.getItem(RK)||''}catch(e){}rv=rv||st.get(RK)||'';
 return page(A.upH,`<p class="lead-p">${esc(A.upLead)}</p><form class="cform aform" id="fup" novalidate>${fld('un',A.name,{ac:'name',max:120})}${fld('ue',A.email,{t:'email',ltr:1,ac:'email'})}${fld('up',A.password,{t:'password',ac:'new-password',max:72,h:A.pwHelp})}<div class="two">${fld('uc',rv?L.brief.company:A.company,{ac:'organization',max:160})}${fld('uk',A.country,{ac:'country-name',max:100})}</div><div class="two">${fld('uh',A.phone,{t:'tel',ltr:1,ac:'tel',max:40})}${fld('ur',A.code,{ltr:1,max:20,v:rv})}</div><span class="help">${esc(A.codeHelp)}</span><label class="chk"><input id="ux" type="checkbox"><span>${esc(A.consent)}</span></label>${C().turnstileSiteKey?'<div id="ats"></div>':''}${msg()}<p><button class="btn p" type="submit" id="ub">${esc(A.create)}</button></p></form><p>${esc(A.haveAcct)} ${lnk('#/signin',A.signIn)}</p>`)};
 const signin=()=>{setTimeout(()=>ts('#ats'),0);const n=notice;notice='';
 return page(A.signIn,`<p class="lead-p">${esc(A.inLead)}</p><form class="cform aform" id="fin" novalidate>${fld('ie',A.email,{t:'email',ltr:1,ac:'email'})}${fld('ip',A.password,{t:'password',ac:'current-password',max:72})}${C().turnstileSiteKey?'<div id="ats"></div>':''}<p id="am" role="alert" aria-live="polite" class="note" style="color:#f0a3a3">${esc(n)}</p><p><button class="btn p" type="submit" id="ib">${esc(A.signIn)}</button></p></form><p>${lnk('#/reset',A.forgot)}</p><p>${esc(A.noAcct)} ${lnk('#/signup',A.upH)}</p>`)};

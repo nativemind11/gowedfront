@@ -1,3 +1,7 @@
+# Guest clients (briefs sent WITHOUT an account) in the dashboards (front)  [NOT browser tested]
+CHANGED: js/auth.js, js/brief.js (partner code travels with the public brief), js/team.js (separate "clients without an account" sections; Founder: status, commission, stage email, owner), js/i18n/{en,ar,de,fr}.js (`tm.g`), css/style.css, tools/guest-test.py (new, DRAFT). Needs back migration 018.
+RAN: node --check on the changed JS. NOT RUN: any browser test (tools/guest-test.py was written but its run was stopped, no result), old tests, screenshots. See PROMPT-NEXT-GUESTS.md.
+
 # Brief v2, Batch 2 (front), PART 2 OF 3 (updated): smart layer tested, 7 fixes/changes  [NOT FINISHED: see the end]
 CHANGED: js/brief.js, css/style.css, tools/brief-v2-smart-test.py (new), tools/brief-test.py (rewritten for the wizard). Back end NOT changed (api/spec.js from the step 2 zip is the only new back file, not yet deployed).
 FIXED / CHANGED in this part:

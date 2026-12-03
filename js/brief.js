@@ -414,12 +414,14 @@ try{const r=await fetch(C().api,{method:'POST',headers:{'Content-Type':'applicat
 if(r.ok&&j&&j.ok===true&&j.saved===true&&/^(BR|CT)-[A-Z0-9]{6}$/.test(String(j.ref||'')))return{ok:true,j};
 const fixable=r.status===400||r.status===429||r.status===413;return{ok:false,reason:fixable?'fixable':'server',error:j&&typeof j.error==='string'?j.error:''}}
 catch(e){return{ok:false,reason:'offline'}}finally{clearTimeout(t)}}
+/* the Partner / Director whose link brought this visitor (js/auth.js stores it): sent with the brief, the database decides who it is */
+const refCode=()=>{let v='';try{v=sessionStorage.getItem('culmera.ref')||''}catch(e){}try{v=v||localStorage.getItem('culmera.ref')||''}catch(e){}return /^[A-Z0-9-]{3,20}$/.test(v)?v:''};
 async function send(btn){fixGoal();errs=[];ferr=need();
 if(Object.keys(ferr).length){errs=[L.x.e.step];jumpErr();showErrs();return}
 const tk=tsToken();if(C().turnstileSiteKey&&!tk){errs=[BL.tsMissing];errShow();return}
 busy=true;btn.disabled=true;btn.textContent=BL.sending;
 const b=B(),y=b.you,items=Object.entries(b.items).map(([slug,i])=>({slug,...i,refs:[i.r0,i.r1,i.r2].filter(Boolean)}));
-const res=await postApi({type:'brief',website:y.website||'',elapsed:Math.round((Date.now()-T0)/1000),turnstile:tk,name:y.name,email:y.email,company:y.company||'',role:y.role,country:y.country||'',phone:y.phone,timezone:tz(),locale:L.lang,project:{...b.project,company:b.project.company||y.company||''},items});
+const res=await postApi({type:'brief',...(refCode()?{partner_code:refCode()}:{}),website:y.website||'',elapsed:Math.round((Date.now()-T0)/1000),turnstile:tk,name:y.name,email:y.email,company:y.company||'',role:y.role,country:y.country||'',phone:y.phone,timezone:tz(),locale:L.lang,project:{...b.project,company:b.project.company||y.company||''},items});
 busy=false;
 if(res.ok){const n=(res.j.notifications||{});sent={saved:true,ref:res.j.ref,client:n.client,up:res.j.upload&&/^[0-9a-f]{64}$/.test(String(res.j.upload.token||''))?res.j.upload.token:null};rr();afterSend();return}
 if(res.reason==='fixable'){btn.disabled=false;btn.textContent=BL.send;errs=[res.error||BL.serverErr];tsReset();errShow();return}

@@ -60,13 +60,16 @@ catch(e){return{ok:false,data:{code:'offline'}}}finally{clearTimeout(t)}}
 const why=r=>T.err[(r.data&&r.data.code)||'']||T.err.generic;
 /* the reply API: Project Manager only, every press carries its own req_id (a double click can never send twice) */
 const rpl=(action,body)=>admin(action,body,replyUrl());
-const rwhy=r=>{const c=(r.data&&r.data.code)||'';return T.rp.err[c]||T.err[c]||T.err.generic};
+const rwhy=r=>{const c=(r.data&&r.data.code)||'';if(c==='claimed')return T.g.claimed;return T.rp.err[c]||T.err[c]||T.err.generic};
 async function rd(path){const s=await AU().session();if(!s)return{ok:false,auth:true};const r=await AU().rest(path,s);return r.ok&&Array.isArray(r.data)?{ok:true,rows:r.data}:{ok:false,status:r.status}}
 /* write with the user's token; n = number of rows really changed (zero rows means access rules refused it) */
 async function mut(path,body,method,prefer){const s=await AU().session();if(!s)return{ok:false,n:0};const r=await AU().restW(path,s,{method:method||'PATCH',body,prefer:prefer||'return=representation'});
 return{ok:r.ok,n:r.ok&&Array.isArray(r.data)?r.data.length:0,status:r.status,rows:Array.isArray(r.data)?r.data:[]}}
 /* a view with the update 09 columns; if update 09 is not applied yet the old columns are read, so nothing breaks */
 async function rdv(view,base,extra){const r=await rd(view+'?select='+base+','+extra+'&limit='+CAP);return r.ok?r:rd(view+'?select='+base+'&limit='+CAP)}
+/* 018: visitor briefs with their owner, stage and commissions; if update 018 is not applied yet the old columns are read, so nothing breaks */
+async function rdPub(){const base='briefs?select=ref,created_at,name,email,company,country,timezone,items_count,payload,status',tail='&order=created_at.desc&limit=300';
+const r=await rd(base+',partner_id,code_used,stage,partner_amount_usd,director_amount_usd,updated_at,claimed_at,claimed_brief_id'+tail);return r.ok?{...r,g:true}:rd(base+tail)}
 const stg=x=>PST.includes(x.project_stage)?x.project_stage:'pending',amtOf=x=>x.amount_usd==null||x.amount_usd===''?null:Number(x.amount_usd);
 async function load(){const s=await AU().session();if(!$('#tm'))return;if(!s){location.hash='#/signin';return}
 const pr=await rd('profiles?select=id,full_name,email,role,status,locale,created_at&order=created_at.desc&limit='+CAP);if(!$('#tm'))return;
@@ -75,7 +78,7 @@ const me=pr.rows.find(x=>x.id===s.user.id);
 if(!me){S.state='paused';paint();return}
 if(me.status!=='active'){await AU().signOut();location.hash='#/signin';location.reload();return}
 if(me.role==='client'){location.hash='#/account';return}
-const EMPTY={ok:true,rows:[]},pbq=()=>rd('playbook?select=key,sort,title,body&order=sort.asc'),named=(rows,r)=>rows.map(x=>({id:x.profile_id,full_name:x.full_name||'',email:'',role:r,status:'active',locale:'en',created_at:x.created_at}));
+const EMPTY={ok:true,rows:[]};let gv=null;const pbq=()=>rd('playbook?select=key,sort,title,body&order=sort.asc'),named=(rows,r)=>rows.map(x=>({id:x.profile_id,full_name:x.full_name||'',email:'',role:r,status:'active',locale:'en',created_at:x.created_at}));
 let people=pr.rows,pa,cl,br,ms,iv,pb,rq,types=null,ex=null,pjv=null;
 if(me.role==='founder'){
 [pa,cl,br,ms,iv,pb,rq]=await Promise.all([rd('partners?select=profile_id,code,director_id,active&limit='+CAP),rd('clients?select=profile_id,partner_id,code_used,company,country,phone,created_at&limit='+CAP),
@@ -84,14 +87,14 @@ rd('invitations?select=id,email,role,director_id,invited_by,expires_at,accepted_
 pbq(),Promise.resolve(EMPTY)]);
 const [xm,xv,xp,xt,xj]=await Promise.all([rd('brief_messages?select=id,brief_id,client_id,sender,kind,body,price_text,proposes_meeting,meeting_id,email_status,email_at,created_at&order=created_at.asc&limit='+CAP),
 rd('visitor_replies?select=id,brief_ref,body,price_text,proposes_meeting,email_status,email_at,created_at&order=created_at.asc&limit='+CAP),
-rd('briefs?select=ref,created_at,name,email,company,country,timezone,items_count,payload,status&order=created_at.desc&limit=300'),
+rdPub(),
 rd('meetings?select=id,teams_url&teams_url=not.is.null&limit='+CAP),rd('brief_projects?select=brief_id,client_id,stage,partner_amount_usd,director_amount_usd,updated_at&limit='+CAP)]);
 const xa=await rd('announcements?select=id,title,body,starts_at,expires_at,created_at&order=created_at.desc&limit=200');
 /* Phase 4B: written offers (Project Manager only: Partner and Director never read this table). null when migration 014 is not applied. */
 const xo=await rd('brief_offers?select=id,brief_id,client_id,brief_ref,price_usd,duration_text,dur_unit,dur_min_days,dur_max_days,scope,terms,status,answer_note,answered_at,email_status,email_at,created_at&order=created_at.desc&limit='+CAP);
 /* Phase 2: which briefs have a logo or pictures (metadata only: no path, no link). null when migration 012 is not applied. */
 const xf=await rd('brief_files?select=id,public_ref,client_brief_id,client_id,kind,mime,bytes,width,height,created_at&order=created_at.asc&limit='+CAP);
-ex={files:xf.ok?xf.rows:null,offers:xo.ok?xo.rows:null,ann:xa.ok?xa.rows:null,msgs:xm.ok?xm.rows:null,vis:xv.ok?xv.rows:null,pub:xp.ok?xp.rows:null,tu:xt.ok?xt.rows:null,proj:xj.ok?xj.rows:null}}
+ex={g018:!!xp.g,files:xf.ok?xf.rows:null,offers:xo.ok?xo.rows:null,ann:xa.ok?xa.rows:null,msgs:xm.ok?xm.rows:null,vis:xv.ok?xv.rows:null,pub:xp.ok?xp.rows:null,tu:xt.ok?xt.rows:null,proj:xj.ok?xj.rows:null}}
 else if(me.role==='director'){
 /* read-only views of update 07: names only, no contact details, no notes */
 const [p1,tm,c1,b1,m1,pb1]=await Promise.all([rd('partners?select=profile_id,code,director_id,active&limit='+CAP),rd('director_team?select=profile_id,full_name,director_id,active,created_at&limit='+CAP),
@@ -100,6 +103,7 @@ Promise.resolve(EMPTY),pbq()]);
 if(![p1,tm,c1,b1,m1].every(x=>x.ok)){if(!$('#tm'))return;S.state='err';paint();return}
 /* Phase 5: one row per project with the Director's own commission. null when migration 016 is not applied (the page then shows the old per-client stage). */
 pjv=await rd('director_projects?select=profile_id,partner_id,brief_id,n,selected_types,created_at&order=n.asc&limit='+CAP);
+gv=await rd('director_guests?select=id,partner_id,full_name,selected_types,created_at&order=created_at.desc&limit='+CAP);
 people=[...pr.rows,...named(tm.rows,'partner'),...named(c1.rows,'client')];
 pa={ok:true,rows:[...new Map([...tm.rows.map(x=>({profile_id:x.profile_id,code:'',director_id:x.director_id,active:x.active})),...p1.rows].map(x=>[x.profile_id,x])).values()]};
 cl={ok:true,rows:c1.rows.map(x=>({profile_id:x.profile_id,partner_id:x.partner_id,code_used:null,company:'',country:'',phone:null,created_at:x.created_at,stage:stg(x),amt:amtOf(x)}))};
@@ -110,11 +114,12 @@ const [p1,c1,pb1]=await Promise.all([rd('partners?select=profile_id,code,directo
 if(![p1,c1].every(x=>x.ok)){if(!$('#tm'))return;S.state='err';paint();return}
 /* Phase 5: one row per project with the Partner's own commission (no brief id, no Director amount). null when migration 016 is not applied. */
 pjv=await rd('partner_projects?select=profile_id,n,selected_types,created_at&order=n.asc&limit='+CAP);
+gv=await rd('partner_guests?select=id,full_name,selected_types,created_at&order=created_at.desc&limit='+CAP);
 people=[...pr.rows,...named(c1.rows,'client')];types=new Map(c1.rows.map(x=>[x.profile_id,x.selected_types||[]]));
 pa=p1;cl={ok:true,rows:c1.rows.map(x=>({profile_id:x.profile_id,partner_id:me.id,code_used:null,company:'',country:'',phone:null,created_at:x.created_at,stage:stg(x),amt:amtOf(x)}))};
 br=EMPTY;ms=EMPTY;iv=EMPTY;pb=pb1;rq=EMPTY}
 if(!$('#tm'))return;if(![pa,cl,br,ms,iv].every(x=>x.ok)){S.state='err';paint();return}
-S.me=me;D={profiles:people,pm:new Map(people.map(x=>[x.id,x])),partners:pa.rows,pa:new Map(pa.rows.map(x=>[x.profile_id,x])),clients:cl.rows,briefs:br.rows,meetings:ms.rows,inv:iv.rows,pb:pb.ok?pb.rows:null,req:rq.ok?rq.rows:[],types,ex,pjrows:pjv&&pjv.ok?pjv.rows:null};
+S.me=me;D={guests:gv&&gv.ok?gv.rows:[],profiles:people,pm:new Map(people.map(x=>[x.id,x])),partners:pa.rows,pa:new Map(pa.rows.map(x=>[x.profile_id,x])),clients:cl.rows,briefs:br.rows,meetings:ms.rows,inv:iv.rows,pb:pb.ok?pb.rows:null,req:rq.ok?rq.rows:[],types,ex,pjrows:pjv&&pjv.ok?pjv.rows:null};
 D.cap=[pr,pa,cl,br,ms].some(x=>x.rows.length>=CAP);index();S.state='ok';paint();{const g=window.CulmeraGo&&window.CulmeraGo.take('team');if(g)goTo(g)}}
 
 /* Phase 5 (part 2): a client can have several briefs. Each non-draft brief gets a number by CREATION date (Project 1, 2, ...), the same number as in the Partner / Director lists.
@@ -165,6 +170,31 @@ const ownerLabel=c=>{if(!c.partner_id)return T.direct;if(c.partner_id===S.me.id)
 const dirLabel=c=>{if(!c.partner_id)return T.direct;const o=D.pm.get(c.partner_id);if(o&&o.role==='director')return nm(o);const x=D.pa.get(c.partner_id);return x&&x.director_id?nm(D.pm.get(x.director_id)):T.direct};
 const myCode=()=>{const p=D.pa.get(S.me.id);return p&&p.code||''};
 const linkFor=()=>{const c=myCode(),b=site()+'/'+(c?'?ref='+enc(c):'');return S.f.lk==='signup'?b+'#/signup':b};
+/* ---------- 018: clients WITHOUT an account (guests): their own section everywhere account clients are listed ---------- */
+const gStat=g=>g.status==='new'?'submitted':g.status,gKey=g=>curSt({status:gStat(g)},{stage:g.stage});
+const gPill=g=>pill('u-'+gKey(g),stLabel(gKey(g))),gTag=()=>` <span class="pill g-tag">${esc(T.g.tag)}</span>`;
+const gTypes=g=>((g.payload&&Array.isArray(g.payload.items)&&g.payload.items)||[]).map(i=>i&&i.slug).filter(Boolean);
+/* every guest this person may see. Founder: the visitor briefs (a guest who made an account has moved to the accounts). Partner / Director: the rows of their own view (name and services only). */
+const guests=()=>isF()?((D.ex&&D.ex.pub)||[]).filter(g=>!g.claimed_at&&g.status!=='spam').map(g=>({...g,types:gTypes(g),owner:g.partner_id||null,full:g.name}))
+:(D.guests||[]).map(g=>({...g,types:g.selected_types||[],owner:g.partner_id||(isP()?S.me.id:null),full:g.full_name}));
+const guestsOf=id=>guests().filter(g=>g.owner===id);
+function guestsShown(){const q=S.f.q.trim().toLowerCase();return guests().filter(g=>{if(q&&!((g.full||'')+' '+(g.email||'')+' '+(g.company||'')).toLowerCase().includes(q))return false;
+if(isF()&&S.f.st&&(S.f.st==='none'||gKey(g)!==S.f.st))return false;if(seesOwner()&&S.f.p&&(S.f.p==='direct'?(isF()?!!g.owner:g.owner!==S.me.id):g.owner!==S.f.p))return false;return true})}
+const gAmts=g=>isF()&&g.stage==='delivered'?itemFAmt({status:'delivered',pa:g.partner_amount_usd!=null?Number(g.partner_amount_usd):null,da:g.director_amount_usd!=null?Number(g.director_amount_usd):null}):'';
+function guestSection(){const rows=guestsShown();if(!rows.length)return '';
+const head=`<h2 class="h2s g-h">${esc(T.g.h)} <span class="note">(${rows.length})</span></h2><p class="note">${esc(isF()?T.g.lead:T.g.leadStaff)}</p>`;
+if(!isF())return head+`<div class="tw"><table class="tm slim g-list"><caption class="sr">${esc(T.g.h)}</caption><thead><tr><th scope="col">${esc(T.colClient)}</th><th scope="col">${esc(PJ.projectsH)}</th></tr></thead><tbody>${rows.slice(0,S.lim).map(g=>`<tr><th scope="row"><b>${esc(g.full)}</b>${gTag()}</th><td>${esc(projText(g.types)||'—')}</td></tr>`).join('')}</tbody></table></div>`;
+return head+`<div class="tw"><table class="tm fl g-list"><caption class="sr">${esc(T.g.h)}</caption><thead><tr><th scope="col">${esc(T.colClient)}</th><th scope="col">${esc(PJ.projectsH)}</th><th scope="col">${esc(T.colOwner)}</th></tr></thead><tbody>${rows.slice(0,S.lim).map(g=>{const o={partner_id:g.owner};return `<tr><th scope="row"><b>${esc(g.full)}</b>${gTag()}${g.company?`<br><span class="note">${esc(g.company)}</span>`:''}<br><span class="note">${esc(when(g.created_at,undefined,true))}</span></th><td class="pjs"><div class="pjrow pc0"><div class="pjmain"><b>${esc(projText(g.types)||'—')}</b><span class="note" dir="ltr">${esc(g.ref)}</span></div><div class="pjmeta">${gPill(g)}</div>${gAmts(g)}<button class="btn" type="button" data-tm="openp" data-id="${esc(g.ref)}">${esc(T.open)}</button></div></td><td>${esc(ownerLabel(o))}<br><span class="note">${esc(T.rp.directorH)}: ${esc(dirLabel(o))}</span></td></tr>`}).join('')}</tbody></table></div>`}
+/* the accounts list and, under it, the guests. With guests on screen the accounts get their own heading. */
+function bothLists(acc,n){const g=guestSection();if(!g)return acc;return (n?`<h2 class="h2s g-h">${esc(T.g.acc)} <span class="note">(${n})</span></h2>`+acc:'')+g}
+/* the Project Manager's page of one guest: status, commissions, emails and owner, as for an account client (answers go by email only) */
+function guestAdmin(g){if(!D.ex.g018)return `<p class="note" role="status">${esc(T.g.noDb)}</p>`;
+if(g.claimed_at){const cb=D.briefs.find(x=>x.id===g.claimed_brief_id);return `<div class="tm-box"><p role="status">${esc(T.g.claimed)}</p>${cb?`<p><button class="btn p" type="button" data-tm="openc" data-id="${esc(cb.client_id)}" data-v="${esc(cb.id)}">${esc(T.open)}</button></p>`:''}</div>`}
+const c={partner_id:g.partner_id},x={stage:g.stage,partner_amount_usd:g.partner_amount_usd,director_amount_usd:g.director_amount_usd},st=g.stage||'pending';
+let h=`<h2 class="h2s">${esc(T.ct.status)} ${gPill(g)}</h2>`+statusBlock(g.ref,c,{id:g.ref,status:gStat(g)},x);
+if(g.status==='won'||g.status==='archived'){h+=`<div class="tm-box" id="tmstage"><p class="note">${esc(TOF.stage.hint)}</p>${st==='pending'?`<p class="note">${esc(TOF.stage.pending)}</p>`:`<p><button class="btn" type="button" data-tm="ostage" data-ref="${esc(g.ref)}">${esc(TOF.stage.btn)}</button></p>`}</div>`;
+if(st==='delivered'&&(g.partner_amount_usd!=null||g.director_amount_usd!=null))h+=`<div class="tm-box" id="tmcomm"><p class="note">${esc(TOF.comm.hint)}</p><p><button class="btn" type="button" data-tm="ocomm" data-ref="${esc(g.ref)}">${esc(TOF.comm.btn)}</button></p></div>`}
+return h+`<form class="cform tmform" novalidate data-form="greassign" data-ref="${esc(g.ref)}"><p class="note">${esc(T.ownerH)}: <b>${esc(ownerLabel(c))}</b> · ${esc(T.rp.directorH)}: ${esc(dirLabel(c))}${g.code_used?` · ${esc(T.usedCode)}: <span dir="ltr">${esc(g.code_used)}</span>`:''}</p><label>${esc(T.reassign)}<select id="gro">${ownerOpts(g.partner_id||'',false)}</select></label><p><button class="btn" type="submit">${esc(T.reassign)}</button></p></form>`}
 /* ---------- shell ---------- */
 const page=()=>`<section class="wrap pad tight hdrline" style="max-inline-size:1180px"><h1 class="h1s">${esc(T.title)}</h1><div id="tm"><p>${esc(T.loading)}</p></div></section>`;
 function paint(){const box=$('#tm');if(!box)return;
@@ -187,8 +217,8 @@ return({overview,clients:clientsTab,meetings:meetingsTab,team:teamTab,requests:r
 const GOAL=1000;
 const mkey=d=>{const x=new Date(d);return isNaN(x.getTime())?'':x.getFullYear()+'-'+x.getMonth()};
 function fNums(){if(!isF()||!D.bp)return '';const F=TOF.fn,now=new Date(),cur=now.getFullYear()+'-'+now.getMonth(),pv=new Date(now.getFullYear(),now.getMonth()-1,1),prev=pv.getFullYear()+'-'+pv.getMonth();
-const offers=(D.ex&&D.ex.offers)||[],acc=offers.filter(o=>o.status==='accepted'),by=new Map();for(const o of acc){if(o.brief_id&&!by.has(o.brief_id))by.set(o.brief_id,o)}
-const dl=[...D.bp.values()].filter(x=>x.stage==='delivered');
+const offers=(D.ex&&D.ex.offers)||[],acc=offers.filter(o=>o.status==='accepted'),by=new Map();for(const o of acc){const k=o.brief_id||o.brief_ref;if(k&&!by.has(k))by.set(k,o)}
+const dl=[...D.bp.values(),...guests().map(g=>({brief_id:g.ref,stage:g.stage,partner_amount_usd:g.partner_amount_usd,director_amount_usd:g.director_amount_usd,updated_at:g.updated_at}))].filter(x=>x.stage==='delivered');
 const col=k=>{const ia=acc.filter(o=>!k||mkey(o.answered_at||o.created_at)===k),id=dl.filter(x=>!k||mkey(x.updated_at)===k);
 let inc=0,cm=0;for(const x of id){const o=by.get(x.brief_id);if(o)inc+=Number(o.price_usd)||0;cm+=(Number(x.partner_amount_usd)||0)+(Number(x.director_amount_usd)||0)}
 return{ag:ia.length,bk:ia.reduce((t,o)=>t+(Number(o.price_usd)||0),0),dv:id.length,inc,cm,net:inc-cm}};
@@ -203,14 +233,16 @@ function overview(){const cl=D.clients;let h='';
 if(D.pa.has(S.me.id)){const c=myCode();h+=`<div class="tm-box"><h2>${esc(T.codeH)}</h2><p class="note">${esc(T.codeP)}</p><p>${esc(T.code)}: <b dir="ltr" class="tm-code" id="tmcode">${esc(c)}</b> <button class="btn" type="button" data-tm="copy" data-v="${esc(c)}">${esc(T.copy)}</button></p>
 <div class="cform" style="max-inline-size:none"><label>${esc(T.linkTo)}<select id="lnkp"><option value="home"${S.f.lk==='home'?' selected':''}>${esc(T.toHome)}</option><option value="signup"${S.f.lk==='signup'?' selected':''}>${esc(T.toSignup)}</option></select></label>
 <label>${esc(T.link)}<input id="lnk" readonly dir="ltr" value="${esc(linkFor())}"></label><p><button class="btn p" type="button" data-tm="copylink">${esc(T.copy)}</button></p></div></div>`}
-if(!isF()){h+=`<h2 class="h2s">${esc(T.tabs.clients)}</h2><div class="tm-cards">${stat(cl.length,T.stClients)}${isDir()?stat(D.partners.filter(p=>p.profile_id!==S.me.id).length,T.stPartners):''}</div>`;return h}
+if(!isF()){h+=`<h2 class="h2s">${esc(T.tabs.clients)}</h2><div class="tm-cards">${stat(cl.length,T.stClients)}${stat(guests().length,T.g.h)}${isDir()?stat(D.partners.filter(p=>p.profile_id!==S.me.id).length,T.stPartners):''}</div>`;return h}
 const bs={};let nb=0;for(const c of cl){if(!(D.bb.get(c.profile_id)||[]).length)nb++}for(const b of D.briefs)if(D.cm.has(b.client_id))bs[b.status]=(bs[b.status]||0)+1
 const week=cl.filter(c=>Date.now()-new Date(c.created_at).getTime()<WEEK).length;
 h+=fNums();
-h+=`<h2 class="h2s">${esc(T.statsH)}</h2><div class="tm-cards">${stat(cl.length,T.stClients)}${stat(week,T.stNew)}${stat(nb,T.stNoBrief)}${['draft',...BST].map(k=>stat(bs[k]||0,A.st[k])).join('')}</div>`;
+h+=`<h2 class="h2s">${esc(T.statsH)}</h2><div class="tm-cards">${stat(cl.length,T.stClients)}${stat(week,T.stNew)}${stat(nb,T.stNoBrief)}${stat(guests().length,T.g.h)}${['draft',...BST].map(k=>stat(bs[k]||0,A.st[k])).join('')}</div>`;
 if(isDir())h+=`<div class="tm-cards">${stat(D.partners.filter(p=>p.profile_id!==S.me.id).length,T.stPartners)}</div>`;
 if(canManage()){const parts=D.partners.filter(p=>p.profile_id!==S.me.id);h+=`<div class="tm-cards">${stat(parts.length,T.stPartners)}${stat(D.inv.length,T.stInv)}</div>`;
 const sub=D.briefs.filter(b=>b.status==='submitted'&&D.cm.has(b.client_id)).sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at)));
+const gn=guests().filter(g=>g.status==='new').slice(0,6);
+if(gn.length)h+=`<h2 class="h2s">${esc(T.g.todoH)}</h2><ul class="tm-list">${gn.map(g=>`<li>${esc(T.todoBrief)}: <b>${esc(g.full)}</b>${gTag()} <button class="btn" type="button" data-tm="openp" data-id="${esc(g.ref)}">${esc(T.open)}</button></li>`).join('')}</ul>`;
 h+=`<h2 class="h2s">${esc(T.todoH)}</h2>`+(sub.length?`<ul class="tm-list">${sub.slice(0,6).map(b=>`<li>${esc(T.todoBrief)}: <b>${esc(nm(D.pm.get(b.client_id)))}</b>${sentOf(b.client_id).length>1?` <span class="note">${esc(reqN(b))}</span>${newTag(b)}`:''} <button class="btn" type="button" data-tm="openc" data-id="${esc(b.client_id)}" data-v="${esc(b.id)}">${esc(T.open)}</button></li>`).join('')}</ul>`:`<p>${esc(T.todoNone)}</p>`)}
 return h}
 /* ---------- clients ---------- */
@@ -228,9 +260,9 @@ function slimList(){const q=S.f.q.trim().toLowerCase(),nmOf=c=>nm(D.pm.get(c.pro
 let rows=D.clients.filter(c=>!q||nmOf(c).toLowerCase().includes(q));
 if(isDir()&&S.f.p)rows=rows.filter(c=>S.f.p==='direct'?!c.partner_id:c.partner_id===S.f.p);
 rows.sort((a,b)=>nmOf(a).localeCompare(nmOf(b)));
-if(!rows.length)return `<p>${esc(T.noMatch)}</p>`;
+if(!rows.length)return guestSection()||`<p>${esc(T.noMatch)}</p>`;
 const projCell=c=>{const l=pjList(c);if(l&&l.length>1)return l.map(x=>`<div class="pj-line pc${(x.n-1)%6}"><span class="pjn">${x.n}</span> ${esc(projText(x.types)||'—')}</div>`).join('');return esc(projText(l&&l.length?l[0].types:projOf(c.profile_id))||'—')};
-return `<p class="note">${esc(T.stClients)}: ${rows.length}</p><div class="tw"><table class="tm slim"><caption class="sr">${esc(T.tabs.clients)}</caption><thead><tr><th scope="col">${esc(T.colClient)}</th><th scope="col">${esc(PJ.projectsH)}</th></tr></thead><tbody>${rows.slice(0,S.lim).map(c=>`<tr data-cid="${esc(c.profile_id)}"><th scope="row"><b>${esc(nmOf(c))}</b></th><td>${projCell(c)}</td></tr>`).join('')}</tbody></table></div>${rows.length>S.lim?`<p><button class="btn" type="button" data-tm="more">${esc(T.more)} (${rows.length-S.lim})</button></p>`:''}`}
+return bothLists(`<p class="note">${esc(T.stClients)}: ${rows.length}</p><div class="tw"><table class="tm slim"><caption class="sr">${esc(T.tabs.clients)}</caption><thead><tr><th scope="col">${esc(T.colClient)}</th><th scope="col">${esc(PJ.projectsH)}</th></tr></thead><tbody>${rows.slice(0,S.lim).map(c=>`<tr data-cid="${esc(c.profile_id)}"><th scope="row"><b>${esc(nmOf(c))}</b></th><td>${projCell(c)}</td></tr>`).join('')}</tbody></table></div>${rows.length>S.lim?`<p><button class="btn" type="button" data-tm="more">${esc(T.more)} (${rows.length-S.lim})</button></p>`:''}`,rows.length)}
 /* Phase 6: ONE ROW PER PROJECT. A client with 2 or more projects gets one table row for each project, so the status, the amount, the brief, the services and the call of a project sit on ONE line
    and each project is clearly separate from the next. The client, the owner, the join date and the button span all the rows of that client (rowspan). One project or an old database (no migration 016): the old single row. */
 const pjItems=c=>{const l=pjList(c);if(!l||l.length<2)return null;const bl=sentOf(c.profile_id);return l.map(x=>({x,b:(x.bid&&bl.find(y=>y.id===x.bid))||null}))};
@@ -244,8 +276,8 @@ const line=b=>{const x=pl&&pl.find(y=>y.bid===b.id),m=callOf(c.profile_id,b.id),
 return `<div class="pjrow ${pcC(b)}">${pcN(b)}<div class="pjmain"><b>${esc(projText(b.selected_types)||'—')}</b><span class="note">${l.length>1?esc(reqN(b))+' · ':''}<span dir="ltr">${esc(b.ref)}</span></span></div><div class="pjmeta">${uPill(b)}${newTag(b)}${act?` ${mpill(m.status)}`:''}</div>${x?itemFAmt(x):''}<button class="btn" type="button" data-tm="openc" data-id="${esc(c.profile_id)}" data-v="${esc(b.id)}">${esc(T.open)}</button></div>`};
 const body=l.length?l.map(line).join(''):`<div class="pjrow"><div class="pjmain"><span class="note">${esc(T.fNoBrief)}</span></div><button class="btn" type="button" data-tm="openc" data-id="${esc(c.profile_id)}">${esc(T.open)}</button></div>`;
 return `<tr data-cid="${esc(c.profile_id)}"><th scope="row"><b>${esc(nm(p))}</b>${c.company?`<br><span class="note">${esc(c.company)}</span>`:''}<br><span class="note">${esc(when(c.created_at,undefined,true))}</span></th><td class="pjs">${body}</td><td>${esc(ownerLabel(c))}<br><span class="note">${esc(T.rp.directorH)}: ${esc(dirLabel(c))}</span></td></tr>`}
-function clientList(){if(!isF())return slimList();const rows=filtered();if(!rows.length)return `<p>${esc(T.noMatch)}</p>`;const shown=rows.slice(0,S.lim);
-return `<div class="tw"><table class="tm fl"><caption class="sr">${esc(T.tabs.clients)}</caption><thead><tr><th scope="col">${esc(T.colClient)}</th><th scope="col">${esc(PJ.projectsH)}</th><th scope="col">${esc(T.colOwner)}</th></tr></thead><tbody>${shown.map(clientRows).join('')}</tbody></table></div>${rows.length>S.lim?`<p><button class="btn" type="button" data-tm="more">${esc(T.more)} (${rows.length-S.lim})</button></p>`:''}`}
+function clientList(){if(!isF())return slimList();const rows=filtered();if(!rows.length)return guestSection()||`<p>${esc(T.noMatch)}</p>`;const shown=rows.slice(0,S.lim);
+return bothLists(`<div class="tw"><table class="tm fl"><caption class="sr">${esc(T.tabs.clients)}</caption><thead><tr><th scope="col">${esc(T.colClient)}</th><th scope="col">${esc(PJ.projectsH)}</th><th scope="col">${esc(T.colOwner)}</th></tr></thead><tbody>${shown.map(clientRows).join('')}</tbody></table></div>${rows.length>S.lim?`<p><button class="btn" type="button" data-tm="more">${esc(T.more)} (${rows.length-S.lim})</button></p>`:''}`,rows.length)}
 const paintList=()=>{const l=$('#tmlist');if(l)l.innerHTML=S.tab==='meetings'?meetList():S.tab==='public'?publicList():clientList()};
 /* ---------- client detail ---------- */
 /* Phase 7: every project has its own colour (by its number for that client). The same colour is on its card, its panel, its answers and its row in the list. */
@@ -253,11 +285,11 @@ const pcC=b=>'pc'+((((b&&D.num.get(b.id))||1)-1)%6);
 const uKey=b=>curSt(b,D.bp&&D.bp.get(b.id));
 const uPill=b=>b.status==='draft'?bpill('draft'):pill('u-'+uKey(b),stLabel(uKey(b)));
 const pcN=b=>`<span class="pjn" aria-hidden="true">${(b&&D.num.get(b.id))||'·'}</span>`;
-function statusBlock(id,c,b){if(b.status==='draft')return `<p class="note">${esc(T.draftNote)}</p>`;
-const hasP=!!(D.ex&&D.ex.proj),x=(D.bp&&D.bp.get(b.id))||{},cur=curSt(b,x),hp=hasPartner(c),hd=hasDirector(c);
+function statusBlock(id,c,b,gx){if(b.status==='draft')return `<p class="note">${esc(T.draftNote)}</p>`;
+const hasP=gx?true:!!(D.ex&&D.ex.proj),x=gx||(D.bp&&D.bp.get(b.id))||{},cur=curSt(b,x),hp=hasPartner(c),hd=hasDirector(c);
 const grp=[[T.sg.a,['submitted','in_review','scheduled','in_discussion']],[T.sg.b,hasP?U3:['agreed']],[T.sg.c,['rejected','cancelled','archived',...(cur==='lost'?['lost']:[])]]];
 const chips=grp.map(([l,ks])=>`<div class="stgrp"><span class="stgl">${esc(l)}</span><div class="stchips">${ks.map(k=>`<button type="button" class="stchip u-${k}${k===cur?' on':''}" data-tm="stpick" data-v="${k}" aria-pressed="${k===cur}">${esc(stLabel(k))}</button>`).join('')}</div></div>`).join('');
-return `<form class="cform tmform stform" novalidate data-form="status" data-id="${esc(b.id)}" data-cid="${esc(id)}"><fieldset class="stpick"><legend>${esc(T.stOneL)}</legend><input type="hidden" id="st" value="${cur}">${chips}</fieldset><div id="pjw"${cur==='delivered'?'':' hidden'}>`
+return `<form class="cform tmform stform" novalidate data-form="${gx?'gstatus':'status'}" data-id="${esc(b.id)}" data-cid="${esc(id)}"><fieldset class="stpick"><legend>${esc(T.stOneL)}</legend><input type="hidden" id="st" value="${cur}">${chips}</fieldset><div id="pjw"${cur==='delivered'?'':' hidden'}>`
 +`<div class="amts">`+(hp?`<div class="amt"><label>${esc(T.amtPL)}<input id="pja" type="text" inputmode="decimal" dir="ltr" autocomplete="off" maxlength="14" value="${amtVal(x.partner_amount_usd)}"></label><p class="note">${esc(T.amtPHint)}</p></div>`:'')
 +(hd?`<div class="amt"><label>${esc(T.amtDL)}<input id="pjd" type="text" inputmode="decimal" dir="ltr" autocomplete="off" maxlength="14" value="${amtVal(x.director_amount_usd)}"></label><p class="note">${esc(T.amtDHint)}</p></div>`:'')+`</div>`
 +(!hp&&!hd?`<p class="note">${esc(T.amtNone)}</p>`:'')
@@ -338,8 +370,8 @@ return `<details class="tm-cf"><summary>${esc(cf?T.rp.updateCall:T.rp.confirmCal
 <p><button class="btn p" type="submit">${esc(cf?T.rp.updateBtn:T.rp.confirmBtn)}</button></p></form></details>`}
 /* public (visitor) briefs: read with the Project Manager's own token, answered by email only */
 function publicList(){const P=(D.ex&&D.ex.pub)||[];if(!P.length)return `<p>${esc(T.rp.pubNone)}</p>`;
-return `<div class="tw"><table class="tm"><caption class="sr">${esc(T.rp.tabPublic)}</caption><thead><tr><th scope="col">${esc(T.rp.colRef)}</th><th scope="col">${esc(T.colName)}</th><th scope="col">${esc(T.rp.colCompany)}</th><th scope="col">${esc(T.rp.colReplies)}</th><th scope="col">${esc(T.colWhen)}</th><th scope="col"><span class="sr">${esc(T.colAction)}</span></th></tr></thead><tbody>${P.slice(0,S.lim).map(b=>`<tr><th scope="row" dir="ltr">${esc(b.ref)}</th><td>${esc(b.name)}</td><td>${esc(b.company)}</td><td>${(D.vm.get(b.ref)||[]).length}</td><td>${esc(when(b.created_at,undefined,true))}</td><td><button class="btn" type="button" data-tm="openp" data-id="${esc(b.ref)}">${esc(T.open)}</button></td></tr>`).join('')}</tbody></table></div>${P.length>S.lim?`<p><button class="btn" type="button" data-tm="more">${esc(T.more)} (${P.length-S.lim})</button></p>`:''}`}
-function publicTab(){if(!isF())return '';if(!D.ex||!D.ex.pub)return `<p role="alert">${esc(T.rp.pubErr)}</p>`;return `<p class="note">${esc(T.rp.pubLead)}</p><div id="tmlist">${publicList()}</div>${exportBar(['files','offers'])}`}
+return `<div class="tw"><table class="tm"><caption class="sr">${esc(T.rp.tabPublic)}</caption><thead><tr><th scope="col">${esc(T.rp.colRef)}</th><th scope="col">${esc(T.colName)}</th><th scope="col">${esc(T.rp.colCompany)}</th><th scope="col">${esc(T.rp.colReplies)}</th><th scope="col">${esc(T.ct.status)}</th><th scope="col">${esc(T.colWhen)}</th><th scope="col"><span class="sr">${esc(T.colAction)}</span></th></tr></thead><tbody>${P.slice(0,S.lim).map(b=>`<tr><th scope="row" dir="ltr">${esc(b.ref)}</th><td>${esc(b.name)}</td><td>${esc(b.company)}</td><td>${(D.vm.get(b.ref)||[]).length}</td><td>${b.claimed_at?pill('active',T.g.hasAcct):gPill(b)}</td><td>${esc(when(b.created_at,undefined,true))}</td><td><button class="btn" type="button" data-tm="openp" data-id="${esc(b.ref)}">${esc(T.open)}</button></td></tr>`).join('')}</tbody></table></div>${P.length>S.lim?`<p><button class="btn" type="button" data-tm="more">${esc(T.more)} (${P.length-S.lim})</button></p>`:''}`}
+function publicTab(){if(!isF())return '';if(!D.ex||!D.ex.pub)return `<p role="alert">${esc(T.rp.pubErr)}</p>`;return `<p class="note">${esc(T.rp.pubLead)}</p><div id="tmlist">${publicList()}</div>${exportBar(['guests','files','offers'])}`}
 /* Founder only: the brief as the same PDF / text the client gets (js/brief.js CulmeraBriefDoc). Partner and Director never get these buttons. */
 const docBar=(ref,kind)=>isF()&&window.CulmeraBriefDoc?`<p class="tm-docbar"><button class="btn" type="button" data-tm="bpdf" data-v="${kind}" data-ref="${esc(ref)}">${esc(L.brief.pdf)}</button> <button class="btn" type="button" data-tm="btxt" data-v="${kind}" data-ref="${esc(ref)}">${esc(L.brief.copy)}</button></p>`:'';
 function docModel(kind,ref){const BD=window.CulmeraBriefDoc;if(!isF()||!BD)return null;
@@ -350,10 +382,10 @@ const p=b.payload&&typeof b.payload==='object'?b.payload:{},pr=p.project&&typeof
 const kv=o=>Object.entries(o||{}).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>`<dt>${esc(lab(k))}</dt><dd class="tm-pre">${esc(val(v))}</dd>`).join('');
 const items=(Array.isArray(p.items)?p.items:[]).filter(i=>i&&typeof i==='object').map(i=>{const t=G().S[i.slug],o={...i};delete o.slug;return `<div class="tm-item"><h3>${esc(t?t.name:String(i.slug||''))}</h3><dl class="tm-dl">${kv(o)}</dl></div>`}).join('');
 const rl=D.vm.get(b.ref)||[];
-return back+`<h2 class="h2s" id="tmh" tabindex="-1">${esc(b.name)} <span class="note" dir="ltr">${esc(b.ref)}</span></h2><div class="acct"><div><h2>${esc(T.infoH)}</h2><dl class="tm-dl"><dt>${esc(T.email)}</dt><dd dir="ltr"><a href="mailto:${esc(b.email)}">${esc(b.email)}</a></dd><dt>${esc(T.company)}</dt><dd>${esc(b.company||'—')}</dd><dt>${esc(T.country)}</dt><dd>${esc(b.country||'—')}</dd><dt>${esc(T.phone)}</dt><dd dir="ltr">${esc(p.phone||'—')}</dd><dt>${esc(T.rp.roleL)}</dt><dd>${esc(p.role||'—')}</dd><dt>${esc(T.rp.tzL)}</dt><dd dir="ltr">${esc(b.timezone||'—')}</dd><dt>${esc(T.lang)}</dt><dd>${esc(p.locale||'—')}</dd><dt>${esc(T.joined)}</dt><dd>${esc(when(b.created_at,undefined,true))}</dd></dl></div></div>`
-+`<h2 class="h2s">${esc(T.answersH)}</h2>${docBar(b.ref,'pub')}<div class="tm-box">${typeof pr.custom==='string'&&pr.custom?`<div class="tm-item tm-cust"><h3>${esc(lab('custom'))}</h3><p class="tm-pre">${esc(pr.custom)}</p></div>`:''}<dl class="tm-dl">${kv(Object.fromEntries(Object.entries(pr).filter(([k])=>k!=='custom')))}</dl>${items?`<h3>${esc(T.ans.packs)}</h3>${items}`:''}</div>`
+return back+`<h2 class="h2s" id="tmh" tabindex="-1">${esc(b.name)} <span class="note" dir="ltr">${esc(b.ref)}</span>${b.claimed_at?'':gTag()}</h2><div class="acct"><div><h2>${esc(T.infoH)}</h2><dl class="tm-dl"><dt>${esc(T.email)}</dt><dd dir="ltr"><a href="mailto:${esc(b.email)}">${esc(b.email)}</a></dd><dt>${esc(T.company)}</dt><dd>${esc(b.company||'—')}</dd><dt>${esc(T.country)}</dt><dd>${esc(b.country||'—')}</dd><dt>${esc(T.phone)}</dt><dd dir="ltr">${esc(p.phone||'—')}</dd><dt>${esc(T.rp.roleL)}</dt><dd>${esc(p.role||'—')}</dd><dt>${esc(T.rp.tzL)}</dt><dd dir="ltr">${esc(b.timezone||'—')}</dd><dt>${esc(T.lang)}</dt><dd>${esc(p.locale||'—')}</dd><dt>${esc(T.joined)}</dt><dd>${esc(when(b.created_at,undefined,true))}</dd></dl></div></div>`
++guestAdmin(b)+`<h2 class="h2s">${esc(T.answersH)}</h2>${docBar(b.ref,'pub')}<div class="tm-box">${typeof pr.custom==='string'&&pr.custom?`<div class="tm-item tm-cust"><h3>${esc(lab('custom'))}</h3><p class="tm-pre">${esc(pr.custom)}</p></div>`:''}<dl class="tm-dl">${kv(Object.fromEntries(Object.entries(pr).filter(([k])=>k!=='custom')))}</dl>${items?`<h3>${esc(T.ans.packs)}</h3>${items}`:''}</div>`
 +`<h2 class="h2s">${esc(T.fl.h)}</h2><div class="tm-box" data-flbox="${esc(b.ref)}">${fBox(b.ref)}</div>`
-+`<h2 class="h2s">${esc(T.rp.repliesH)}</h2>`+(D.ex.vis?`<div class="cvl">${rl.length?window.CulmeraChat.list(rl.map(v=>({...v,sender:'founder',kind:'reply'})),tz(),m=>msgLine(m,b.ref)):`<p class="note">${esc(T.rp.convNone)}</p>`}</div>`+replyForm(b.ref,b.ref,'vreply')+offerSection(b,true):`<p role="alert">${esc(T.rp.msgsErr)}</p>`)}
++`<h2 class="h2s">${esc(T.rp.repliesH)}</h2>`+(b.claimed_at?'':D.ex.vis?`<div class="cvl">${rl.length?window.CulmeraChat.list(rl.map(v=>({...v,sender:'founder',kind:'reply'})),tz(),m=>msgLine(m,b.ref)):`<p class="note">${esc(T.rp.convNone)}</p>`}</div>`+replyForm(b.ref,b.ref,'vreply')+offerSection(b,true):`<p role="alert">${esc(T.rp.msgsErr)}</p>`)}
 /* answers are untrusted text: everything is escaped, nothing is rendered as HTML */
 const lab=k=>T.ans[k]||k;
 function val(v){if(Array.isArray(v))return v.map(val).filter(Boolean).join(', ');if(v===true)return T.ans.yes;if(v&&typeof v==='object')return Object.entries(v).map(([k,x])=>(x===1||x===2?lab(k):lab(k)+': '+val(x))).join(', ');return String(v??'')}
@@ -375,11 +407,11 @@ return rows.length?rows.slice(0,S.lim).map(m=>meetCard(m,true)).join('')+(rows.l
 function meetingsTab(){return `<div class="tmf"><label>${esc(T.meetFilter)}<select data-f="ms"><option value="active"${S.f.ms==='active'?' selected':''}>${esc(T.meetActive)}</option><option value="all"${S.f.ms==='all'?' selected':''}>${esc(T.meetAll)}</option></select></label></div>${isF()?exportBar('meetings'):''}<div id="tmlist">${meetList()}</div>`}
 /* ---------- team: people and invitations ---------- */
 function teamRO(){const byName=(a,b)=>nm(D.pm.get(a.profile_id)).localeCompare(nm(D.pm.get(b.profile_id))),mine=id=>D.clients.filter(c=>c.partner_id===id).sort(byName);
-const blk=(title,list,tag)=>`<section class="tm-box"><h2>${esc(title)} <span class="note">(${list.length})</span>${tag||''}</h2>${list.length?`<ul class="tm-list">${list.map(c=>`<li><b>${esc(nm(D.pm.get(c.profile_id)))}</b> — ${esc(projText(projOf(c.profile_id))||'—')}</li>`).join('')}</ul>`:`<p class="note">${esc(T.none)}</p>`}</section>`;
+const blk=(title,list,tag,gs)=>`<section class="tm-box"><h2>${esc(title)} <span class="note">(${list.length+gs.length})</span>${tag||''}</h2>${list.length||gs.length?`<ul class="tm-list">${list.map(c=>`<li><b>${esc(nm(D.pm.get(c.profile_id)))}</b> — ${esc(projText(projOf(c.profile_id))||'—')}</li>`).join('')}${gs.map(g=>`<li><b>${esc(g.full)}</b>${gTag()} — ${esc(projText(g.types)||'—')}</li>`).join('')}</ul>`:`<p class="note">${esc(T.none)}</p>`}</section>`;
 const ppl=D.partners.filter(x=>x.profile_id!==S.me.id&&D.pm.get(x.profile_id)).sort((a,b)=>nm(D.pm.get(a.profile_id)).localeCompare(nm(D.pm.get(b.profile_id))));
-return `<h2 class="h2s" style="margin-block-start:.5rem">${esc(T.teamH)}</h2>`+(ppl.length?ppl.map(x=>blk(nm(D.pm.get(x.profile_id)),mine(x.profile_id),' '+(x.active?pill('active',T.active):pill('lost',T.inactive)))).join(''):`<p>${esc(T.teamNone)}</p>`)+(mine(S.me.id).length?blk(T.fYou,mine(S.me.id)):'')}
+return `<h2 class="h2s" style="margin-block-start:.5rem">${esc(T.teamH)}</h2>`+(ppl.length?ppl.map(x=>blk(nm(D.pm.get(x.profile_id)),mine(x.profile_id),' '+(x.active?pill('active',T.active):pill('lost',T.inactive)),guestsOf(x.profile_id))).join(''):`<p>${esc(T.teamNone)}</p>`)+(mine(S.me.id).length||guestsOf(S.me.id).length?blk(T.fYou,mine(S.me.id),'',guestsOf(S.me.id)):'')}
 function teamTab(){if(!isF())return teamRO();const ppl=D.partners.map(x=>({x,p:D.pm.get(x.profile_id)})).filter(r=>r.p&&r.p.id!==S.me.id).sort((a,b)=>nm(a.p).localeCompare(nm(b.p)));
-const cnt=id=>D.clients.filter(c=>c.partner_id===id).length;
+const cnt=id=>{const a=D.clients.filter(c=>c.partner_id===id).length,g=guestsOf(id).length;return g?`${a} + ${g} ${esc(T.g.tag)}`:a};
 const stat=(p,x)=>p.status==='suspended'?pill('suspended',T.suspended):x.active?pill('active',T.active):pill('lost',T.inactive),pcnt=id=>D.partners.filter(r=>r.director_id===id&&D.pm.get(r.profile_id)).length;
 /* the Founder sees the Directors and the Partners in two separate tables */
 const tbl=(rows,cap,isDir,none)=>rows.length?`<div class="tw"><table class="tm"><caption class="sr">${esc(cap)}</caption><thead><tr><th scope="col">${esc(T.colName)}</th><th scope="col">${esc(isDir?T.partsH:T.colGroup)}</th><th scope="col">${esc(T.colCode)}</th><th scope="col">${esc(T.colClients)}</th><th scope="col">${esc(T.colStatus)}</th><th scope="col"><span class="sr">${esc(T.colAction)}</span></th></tr></thead><tbody>${rows.map(({x,p})=>`<tr><th scope="row"><b>${esc(nm(p))}</b><br><span class="note" dir="ltr">${esc(p.email)}</span></th><td>${isDir?pcnt(p.id):esc(x.director_id?nm(D.pm.get(x.director_id)):'—')}</td><td dir="ltr">${esc(x.code)}</td><td>${cnt(p.id)}</td><td>${stat(p,x)}</td><td><button class="btn" type="button" data-tm="openu" data-id="${esc(p.id)}">${esc(T.open)}</button></td></tr>`).join('')}</tbody></table></div>`:`<p>${esc(none)}</p>`;
@@ -394,7 +426,7 @@ return h}
 const stat2=(p,x)=>p.status==='suspended'?pill('suspended',T.suspended):x.active?pill('active',T.active):pill('lost',T.inactive);
 function userView(id){const p=D.pm.get(id),x=D.pa.get(id);if(!p||!x)return `<p>${esc(T.none)}</p><p><button class="btn" type="button" data-tm="back">${esc(T.back)}</button></p>`;
 const dirs=D.partners.filter(r=>D.pm.get(r.profile_id)&&D.pm.get(r.profile_id).role==='director'&&r.profile_id!==id).map(r=>D.pm.get(r.profile_id));
-let h=`<p><button class="btn" type="button" data-tm="back">${esc(T.back)}</button></p><h2 class="h2s" id="tmh" tabindex="-1">${esc(nm(p))}</h2><div class="acct"><div><h2>${esc(T.infoH)}</h2><dl class="tm-dl"><dt>${esc(T.email)}</dt><dd dir="ltr"><a href="mailto:${esc(p.email)}">${esc(p.email)}</a></dd><dt>${esc(T.colRole)}</dt><dd>${esc(A.roles[p.role]||p.role)}</dd><dt>${esc(T.colCode)}</dt><dd dir="ltr">${esc(x.code)}</dd><dt>${esc(T.colGroup)}</dt><dd>${esc(x.director_id?nm(D.pm.get(x.director_id)):'—')}</dd><dt>${esc(T.colClients)}</dt><dd>${D.clients.filter(c=>c.partner_id===id).length}</dd><dt>${esc(T.colStatus)}</dt><dd>${p.status==='suspended'?pill('suspended',T.suspended):x.active?pill('active',T.active):pill('lost',T.inactive)}</dd><dt>${esc(T.joined)}</dt><dd>${esc(when(p.created_at,undefined,true))}</dd></dl></div>
+let h=`<p><button class="btn" type="button" data-tm="back">${esc(T.back)}</button></p><h2 class="h2s" id="tmh" tabindex="-1">${esc(nm(p))}</h2><div class="acct"><div><h2>${esc(T.infoH)}</h2><dl class="tm-dl"><dt>${esc(T.email)}</dt><dd dir="ltr"><a href="mailto:${esc(p.email)}">${esc(p.email)}</a></dd><dt>${esc(T.colRole)}</dt><dd>${esc(A.roles[p.role]||p.role)}</dd><dt>${esc(T.colCode)}</dt><dd dir="ltr">${esc(x.code)}</dd><dt>${esc(T.colGroup)}</dt><dd>${esc(x.director_id?nm(D.pm.get(x.director_id)):'—')}</dd><dt>${esc(T.colClients)}</dt><dd>${D.clients.filter(c=>c.partner_id===id).length}${guestsOf(id).length?` + ${guestsOf(id).length} ${esc(T.g.tag)}`:''}</dd><dt>${esc(T.colStatus)}</dt><dd>${p.status==='suspended'?pill('suspended',T.suspended):x.active?pill('active',T.active):pill('lost',T.inactive)}</dd><dt>${esc(T.joined)}</dt><dd>${esc(when(p.created_at,undefined,true))}</dd></dl></div>
 <div><h2>${esc(x.active?T.deactivate:T.activate)}</h2><p class="note">${esc(T.deactHint)}</p><p><button class="btn ${x.active?'':'p'}" type="button" data-tm="toggle" data-id="${esc(id)}">${esc(x.active?T.deactivate:T.activate)}</button></p></div>`;
 if(isF()){h+=`<div><h2>${esc(T.roleH)}</h2><form class="cform tmform" novalidate data-form="role" data-id="${esc(id)}"><label>${esc(T.colRole)}<select id="rl"><option value="partner"${p.role==='partner'?' selected':''}>${esc(T.rolePartner)}</option><option value="director"${p.role==='director'?' selected':''}>${esc(T.roleDirector)}</option></select></label><p class="note">${esc(T.roleHint)}</p><p><button class="btn" type="submit">${esc(T.setRole)}</button></p></form>`+(p.role==='partner'?`<form class="cform tmform" novalidate data-form="group" data-id="${esc(id)}"><label>${esc(T.groupH)}<select id="gr"><option value="">${esc(T.invNoGroup)}</option>${dirs.map(d=>`<option value="${esc(d.id)}"${x.director_id===d.id?' selected':''}>${esc(nm(d))}</option>`).join('')}</select></label><p><button class="btn" type="submit">${esc(T.setGroup)}</button></p></form>`:'')+`</div><div><h2>${esc(T.accountH)}</h2>${acctActions(id,p).replace(/<h2[^>]*>.*?<\/h2>/,'')}</div>`}
 h+=`</div>`;
@@ -403,12 +435,14 @@ if(isF()){
   const cliT=(list,cap,by)=>list.length?`<div class="tw"><table class="tm"><caption class="sr">${esc(cap)}</caption><thead><tr><th scope="col">${esc(T.colName)}</th><th scope="col">${esc(T.colEmail)}</th>${by?`<th scope="col">${esc(T.refBy)}</th>`:''}<th scope="col"><span class="sr">${esc(T.colAction)}</span></th></tr></thead><tbody>${list.map(c=>{const q=D.pm.get(c.profile_id)||null;return `<tr><th scope="row"><b>${esc(nm(q))}</b></th><td dir="ltr">${esc(q&&q.email||'')}</td>${by?`<td>${esc(nm(D.pm.get(c.partner_id)))}</td>`:''}<td><button class="btn" type="button" data-tm="openc" data-id="${esc(c.profile_id)}">${esc(T.open)}</button></td></tr>`}).join('')}</tbody></table></div>`:`<p class="note">${esc(T.none)}</p>`;
   if(p.role==='director'){
     const kids=D.partners.filter(r=>r.director_id===id&&D.pm.get(r.profile_id)).sort(byN),ids=new Set(kids.map(r=>r.profile_id)),own=D.clients.filter(c=>c.partner_id===id||ids.has(c.partner_id)).sort(byN);
-    h+=`<h3 style="margin-block-start:1.8rem">${esc(T.partsH)} <span class="note">(${kids.length})</span></h3>`+(kids.length?`<div class="tw"><table class="tm"><caption class="sr">${esc(T.partsH)}</caption><thead><tr><th scope="col">${esc(T.colName)}</th><th scope="col">${esc(T.colEmail)}</th><th scope="col">${esc(T.colClients)}</th><th scope="col">${esc(T.colStatus)}</th><th scope="col"><span class="sr">${esc(T.colAction)}</span></th></tr></thead><tbody>${kids.map(r=>{const q=D.pm.get(r.profile_id);return `<tr><th scope="row"><b>${esc(nm(q))}</b></th><td dir="ltr">${esc(q.email||'')}</td><td>${D.clients.filter(c=>c.partner_id===r.profile_id).length}</td><td>${stat2(q,r)}</td><td><button class="btn" type="button" data-tm="openu" data-id="${esc(r.profile_id)}">${esc(T.open)}</button></td></tr>`}).join('')}</tbody></table></div>`:`<p class="note">${esc(T.teamNone)}</p>`)
+    h+=`<h3 style="margin-block-start:1.8rem">${esc(T.partsH)} <span class="note">(${kids.length})</span></h3>`+(kids.length?`<div class="tw"><table class="tm"><caption class="sr">${esc(T.partsH)}</caption><thead><tr><th scope="col">${esc(T.colName)}</th><th scope="col">${esc(T.colEmail)}</th><th scope="col">${esc(T.colClients)}</th><th scope="col">${esc(T.colStatus)}</th><th scope="col"><span class="sr">${esc(T.colAction)}</span></th></tr></thead><tbody>${kids.map(r=>{const q=D.pm.get(r.profile_id);return `<tr><th scope="row"><b>${esc(nm(q))}</b></th><td dir="ltr">${esc(q.email||'')}</td><td>${D.clients.filter(c=>c.partner_id===r.profile_id).length}${guestsOf(r.profile_id).length?` + ${guestsOf(r.profile_id).length} ${esc(T.g.tag)}`:''}</td><td>${stat2(q,r)}</td><td><button class="btn" type="button" data-tm="openu" data-id="${esc(r.profile_id)}">${esc(T.open)}</button></td></tr>`}).join('')}</tbody></table></div>`:`<p class="note">${esc(T.teamNone)}</p>`)
       +`<h3 style="margin-block-start:1.8rem">${esc(T.colClients)} <span class="note">(${own.length})</span></h3>`+cliT(own,T.colClients,true);
   }else{
     const mine=D.clients.filter(c=>c.partner_id===id).sort(byN);
     h+=`<h3 style="margin-block-start:1.8rem">${esc(T.colClients)} <span class="note">(${mine.length})</span></h3>`+cliT(mine,T.colClients,false);
   }
+  const ids2=new Set([id,...(p.role==='director'?D.partners.filter(r=>r.director_id===id).map(r=>r.profile_id):[])]),gs=guests().filter(g=>ids2.has(g.owner));
+  if(gs.length)h+=`<h3 style="margin-block-start:1.8rem">${esc(T.g.h)} <span class="note">(${gs.length})</span></h3><ul class="tm-list">${gs.map(g=>`<li><b>${esc(g.full)}</b> ${gPill(g)} <span class="note">${esc(ownerLabel({partner_id:g.owner}))}</span> <button class="btn" type="button" data-tm="openp" data-id="${esc(g.ref)}">${esc(T.open)}</button></li>`).join('')}</ul>`;
 }
 return h}
 /* ---------- data requests (Project Manager) ---------- */
@@ -496,7 +530,7 @@ const PKG=[
 {n:'Booking or management system',price:1500,from:4,to:6,unit:'weeks',scope:'A system for bookings or daily management: client accounts, a dashboard, notifications, mobile-friendly design, two rounds of revisions. The exact features are agreed with the client.'},
 {n:'Custom system',price:3000,from:8,to:12,unit:'weeks',scope:'A custom platform or app built around the client\u2019s brief. Starting price: the final scope and price are confirmed after a short discovery call.'}];
 const OFT_BAD=['closed','not_found','open_offer','draft','not_resendable'];
-const owhy=r=>{const d=r.data||{},c=d.code||({404:'not_found',413:'too_large',429:'rate_limited'}[r.status])||'';return TOF.err[c]||rwhy(r)};
+const owhy=r=>{const d=r.data||{},c=d.code||({404:'not_found',413:'too_large',429:'rate_limited'}[r.status])||'';return c==='claimed'?T.g.claimed:TOF.err[c]||rwhy(r)};
 const launchOf=b=>{try{if(/^BR-/.test(b.ref)){const p=b.payload&&typeof b.payload==='object'?b.payload:{};return p.project&&p.project.launch}
 const a=S.det&&S.det.id===b.client_id?S.det.answers:null;return a&&a.project&&a.project.launch}catch(e){return null}};
 const clientMax=b=>lmax(launchOf(b))||0;
@@ -540,11 +574,11 @@ async function offerResend(ref,id){if(!REFOK.test(ref)||!UUID.test(id))return;co
 const r=await rpl('offer_resend',{ref,id,req_id:rid});
 if(!r.ok){say(owhy(r));if(OFT_BAD.includes((r.data||{}).code))await refresh();return}
 const e=r.data&&r.data.email;say(e==='sent'?TOF.resentOk:e==='skipped'?TOF.mail.skipped:TOF.resentFail,e==='sent');await refresh()}
-async function stageMail(ref){if(!/^CB-[A-Z0-9]{8}$/.test(ref))return;const r=await rpl('stage_mail',{ref}),sy=(t,ok)=>sayAt('tmstage',t,ok);
+async function stageMail(ref){if(!REFOK.test(ref))return;const r=await rpl('stage_mail',{ref}),sy=(t,ok)=>sayAt('tmstage',t,ok);
 if(!r.ok)return sy(owhy(r));const d=r.data||{};sy(d.already?TOF.stage.already:(TOF.stage[d.email]||TOF.stage.failed),!!d.already||d.email==='sent')}
 /* Phase 6: the commission email. The back end sends ONE email to each person who has a commission (the Partner and the Director), with only his own amount, the client's name, the
    request to reply with a payment method, and the official statement attached. Safe to repeat: the same amounts send nothing twice. */
-async function commMail(ref,pre){if(!/^CB-[A-Z0-9]{8}$/.test(ref))return;const r=await rpl('commission_mail',{ref}),C=TOF.comm,p=pre?T.saved+' ':'',say2=pre?say:(t,ok)=>sayAt('tmcomm',t,ok);
+async function commMail(ref,pre){if(!REFOK.test(ref))return;const r=await rpl('commission_mail',{ref}),C=TOF.comm,p=pre?T.saved+' ':'',say2=pre?say:(t,ok)=>sayAt('tmcomm',t,ok);
 if(!r.ok){const c=(r.data||{}).code;return say2(p+(c==='no_beneficiary'?C.none:owhy(r)),c==='no_beneficiary'&&!!pre)}
 const l=(r.data&&r.data.results)||[],em=l.map(x=>x.email);
 if(!em.length)return say2(p+C.none,!!pre);
@@ -557,14 +591,15 @@ return `<div class="tm-box" id="tmcomm"><p class="note">${esc(TOF.comm.hint)}</p
 function stageMailBox(id,c){const b=pickB(id);if(!isF()||!b||!/^CB-/.test(b.ref)||!D.ex||!D.ex.proj)return '';
 return `<div class="tm-box" id="tmstage"><p class="note">${esc(TOF.stage.hint)}</p>`+(((D.bp.get(b.id)||{}).stage||'pending')==='pending'?`<p class="note">${esc(TOF.stage.pending)}</p>`:`<p><button class="btn" type="button" data-tm="ostage" data-ref="${esc(b.ref)}">${esc(TOF.stage.btn)}</button></p>`)+`</div>`}
 /* ---------- CSV (Project Manager). Cells that could run as spreadsheet formulas are neutralised. ---------- */
-function exportBar(only){const ks=(only?[].concat(only):['clients','briefs','meetings','files','offers']).filter(k=>k==='files'?(D.ex&&D.ex.files):k==='offers'?(D.ex&&D.ex.offers):true);if(!ks.length)return '';
-const lab=k=>k==='files'?T.fl.csv:k==='offers'?TOF.csv:T['export'+k[0].toUpperCase()+k.slice(1)];
+function exportBar(only){const ks=(only?[].concat(only):['clients','guests','briefs','meetings','files','offers']).filter(k=>k==='guests'?(D.ex&&D.ex.pub):k==='files'?(D.ex&&D.ex.files):k==='offers'?(D.ex&&D.ex.offers):true);if(!ks.length)return '';
+const lab=k=>k==='guests'?T.g.csv:k==='files'?T.fl.csv:k==='offers'?TOF.csv:T['export'+k[0].toUpperCase()+k.slice(1)];
 return `<div class="tm-box"><p class="note">${esc(T.exportH)}: ${ks.map(k=>`<button class="btn" type="button" data-tm="csv" data-v="${k}">${esc(lab(k))}</button>`).join(' ')}</p><p class="note">${esc(T.exportNote)}</p></div>`}
 const cell=v=>{let s=v==null?'':Array.isArray(v)?v.join('; '):String(v);if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
 function csv(kind){let head,rows;
 if(kind==='clients'){head=['name','email','company','country','phone','owner','code_used','project_no','brief_ref','brief_status','briefs_sent','call_status','call_start_utc','joined'];rows=D.clients.map(c=>{const p=D.pm.get(c.profile_id)||{},b=D.lb.get(c.profile_id)||{},m=callOf(c.profile_id,b.id)||{};return [p.full_name,p.email,c.company,c.country,c.phone,c.partner_id?nm(D.pm.get(c.partner_id)):'direct',c.code_used,D.num.get(b.id)||'',b.ref,b.status,sentOf(c.profile_id).length,m.status,m.starts_at,c.created_at]})}
+else if(kind==='guests'){head=['ref','name','email','company','country','phone','owner','code_used','services','status','stage','partner_commission_usd','director_commission_usd','created'];rows=guests().map(g=>[g.ref,g.name,g.email,g.company,g.country,g.payload&&g.payload.phone,g.owner?nm(D.pm.get(g.owner)):'direct',g.code_used,g.types,gStat(g),g.stage,g.partner_amount_usd,g.director_amount_usd,g.created_at])}
 else if(kind==='briefs'){head=['ref','project_no','new_after_closed','client','email','status','language','services','created','submitted','updated'];rows=D.briefs.map(b=>{const p=D.pm.get(b.client_id)||{};return [b.ref,D.num.get(b.id)||'',D.prevClosed.has(b.id)?'yes':'',p.full_name,p.email,b.status,b.locale,b.selected_types,b.created_at,b.submitted_at,b.updated_at]})}
-else if(kind==='offers'){/* no scope, no terms, no client reason: those are read in the console only */head=['ref','status','price_usd','duration_text','email_status','created_utc','answered_utc'];rows=((D.ex&&D.ex.offers)||[]).map(o=>[o.brief_ref,o.status,o.price_usd,o.duration_text,o.email_status,o.created_at,o.answered_at])}
+else if(kind==='offers'){/* no scope, no terms, no client reason: those are read in the console only */head=['ref','status','price_usd','duration_text','email_status','created_utc','answered_utc'];rows=((D.ex&&D.ex.offers)||[]).map(o=>[o.brief_ref||(D.briefs.find(b=>b.id===o.brief_id)||{}).ref,o.status,o.price_usd,o.duration_text,o.email_status,o.created_at,o.answered_at])}
 else if(kind==='files'){/* metadata only: never a path, a link or a picture */head=['brief_ref','kind','bytes','created_utc'];const rb=new Map(D.briefs.map(b=>[b.id,b.ref]));rows=((D.ex&&D.ex.files)||[]).map(x=>[x.public_ref||rb.get(x.client_brief_id)||'',x.kind,x.bytes,x.created_at])}
 else{head=['client','email','project_no','brief_ref','status','start_utc','minutes','client_timezone'];rows=D.meetings.map(m=>{const p=D.pm.get(m.client_id)||{},b=D.briefs.find(x=>x.id===m.brief_id)||{};return [p.full_name,p.email,D.num.get(b.id)||'',b.ref,m.status,m.starts_at,m.duration_min,m.timezone]})}
 const txt='\ufeff'+[head,...rows].map(r=>r.map(cell).join(',')).join('\r\n');
@@ -671,6 +706,13 @@ pjIndex();say(T.saved,true);
 if(bs==='rejected'||bs==='cancelled'){if(S.bsel)delete S.bsel[cid];await refresh();return}
 paintBody();
 if(stage==='delivered'&&(pa!=null||da!=null))await commMail(b.ref,true)});
+else if(k==='gstatus'&&isF())await run(async()=>{const ref=f.dataset.cid,g=((D.ex&&D.ex.pub)||[]).find(y=>y.ref===ref);if(!g||!REFOK.test(ref))return;const v=($('#st')||{}).value,isPj=U3.includes(v);if(!isPj&&!BST.includes(v))return;
+const one=sel=>{const el=$(sel);if(!el)return{ok:true,v:null};const raw=(el.value||'').trim().replace(/,/g,'');if(!raw)return{ok:true,v:null};if(!/^\d{1,9}(\.\d{1,2})?$/.test(raw))return{ok:false};return{ok:true,v:Number(raw)}};
+const stage=isPj&&v!=='agreed'?v:'pending';let pa=null,da=null;if(stage==='delivered'){const a=one('#pja'),d=one('#pjd');if(!a.ok||!d.ok)return say(T.amtErr);pa=a.v;da=d.v}
+const bs=isPj?'won':v,row={status:bs==='submitted'?'new':bs,stage,partner_amount_usd:pa,director_amount_usd:da};
+const r=await mut('briefs?ref=eq.'+enc(ref),row);if(!r.ok)return say(T.err.generic);if(!r.n)return stale();Object.assign(g,row,{updated_at:new Date().toISOString()});say(T.saved,true);paintBody();
+if(stage==='delivered'&&(pa!=null||da!=null))await commMail(ref,true)});
+else if(k==='greassign'&&isF())await run(async()=>{const ref=f.dataset.ref,v=($('#gro')||{}).value||null,g=((D.ex&&D.ex.pub)||[]).find(y=>y.ref===ref);if(!g||!REFOK.test(ref)||(v&&!UUID.test(v)))return;const r=await mut('briefs?ref=eq.'+enc(ref),{partner_id:v});if(!r.ok)return say(T.err.generic);if(!r.n)return stale();g.partner_id=v;say(T.saved,true);paintBody()});
 else if(k==='reassign'&&isF())await run(async()=>{const v=($('#ro')||{}).value||null;if(v&&!UUID.test(v))return;const cid=S.open.id,r=await mut('clients?profile_id=eq.'+enc(cid),{partner_id:v});if(!r.ok)return say(T.err.generic);if(!r.n)return stale();const c=D.cm.get(cid);if(c)c.partner_id=v;say(T.saved,true);paintBody()});
 else if(k==='invite'&&canManage())await run(async()=>{const em=(($('#ive')||{}).value||'').trim(),rl=isF()?($('#ivr')||{}).value:'partner',gr=isF()&&rl==='partner'?($('#ivg')||{}).value:'';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return say(T.err.email);await invite(em,rl,gr)});
 else if(k==='role'&&isF())await run(async()=>{const v=($('#rl')||{}).value,p=D.pm.get(id),x=D.pa.get(id);if(!p||!x||p.role===v||!['partner','director'].includes(v))return;

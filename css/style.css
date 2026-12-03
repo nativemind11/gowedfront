@@ -793,3 +793,7 @@ progress{inline-size:100%;block-size:.6rem;accent-color:var(--gold);margin-block
 
 /* Specs box and its ghost mirror: the direction is decided line by line in BOTH, so an Arabic line among English lines is drawn in the same place */
 .spw .spt,.spg{unicode-bidi:plaintext}
+
+/* 018: clients without an account */
+.pill.g-tag{border-style:dashed;margin-inline-start:.4rem;font-weight:400}
+.g-h{margin-block-start:1.8rem}
