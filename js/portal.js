@@ -224,7 +224,38 @@ DR.busy=false;DR.ask=false;
 if(r.ok&&Array.isArray(r.data)&&r.data[0]){DR.good=true;DR.msg=R.sent;DR.list=[r.data[0],...DR.list];drPaint();return}
 DR.good=false;if(r.data&&r.data.code==='23505'){DR.msg=R.dup;await pull()}else DR.msg=fill(R.err,{email:C().email});
 if(!$('#dr'))return;drPaint()}
+/* ---------- #/my-projects: the client's page of projects and price offers (read only) ----------
+   One card per sent project: what he asked for (services + his own summary), status, work stage, and EVERY offer written for it (latest first).
+   Reads only his own rows (client_briefs, brief_offers, my_project_stage). Answering an offer stays on the account page (one place, one set of rules). */
+const MP=L.mp;
+const mpSummary=a=>{let g=a&&a.project&&typeof a.project.goal==='string'?a.project.goal:'';g=g.replace(/\n*\u2014 Assistant note[\s\S]*$/,'').replace(/(?:^|\n)\u2014 Client specs \u2014[\s\S]*$/,'').replace(/ \[(?:drafted by assistant|completed by suggestion)\]/g,'').trim();return g.length>700?g.slice(0,700)+'…':g};
+const mpDate=s=>{try{return new Intl.DateTimeFormat(L.locale,{dateStyle:'medium'}).format(new Date(s))}catch(e){return ''}};
+function mpOffer(o,cur){let h=`<article class="ofc-card o-${esc(o.status)}"><p class="ofc-top">${ofPill(o.status)} <span class="note">${esc(MP.sentOn)} ${esc(mpDate(o.created_at))}${o.status==='accepted'||o.status==='declined'?' · '+esc(MP.answeredOn)+' '+esc(mpDate(o.updated_at||o.created_at)):''}</span></p><dl class="ofc-dl"><div><dt>${esc(OFT.price)}</dt><dd dir="ltr">${esc(money(o.price_usd))}</dd></div><div><dt>${esc(OFT.dur)}</dt><dd dir="auto">${esc(durOf(o))}</dd></div></dl>`;
+h+=`<h4 class="ofc-h">${esc(OFT.scope)}</h4><p class="ofc-tx" dir="auto">${esc(o.scope)}</p>`;
+if(o.terms&&String(o.terms).trim())h+=`<h4 class="ofc-h">${esc(OFT.terms)}</h4><p class="ofc-tx" dir="auto">${esc(o.terms)}</p>`;
+if(o.status==='declined'&&o.answer_note&&String(o.answer_note).trim())h+=`<h4 class="ofc-h">${esc(OFT.reason)}</h4><p class="ofc-tx" dir="auto">${esc(o.answer_note)}</p>`;
+if(o.status==='sent')h+=`<p class="note">${esc(MP.waiting)}</p><p><a class="btn p" href="#/account">${esc(MP.answer)}</a></p>`;
+return h+'</article>'}
+function mpProject(b,n,offers,stage){const types=(b.selected_types||[]).map(t=>{const z=window.GW&&window.GW.S&&window.GW.S[t];return {name:z&&z.name?z.name:t,desc:z&&z.desc?z.desc:''}});
+const sum=mpSummary(b.answers),st=A.st[b.status]||b.status,ol=offers.filter(x=>x.brief_id===b.id).sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)));
+const shown=ol.filter(x=>x.status!=='replaced'||true),first=shown[0]||null,rest=shown.slice(1);
+return `<section class="pcur mpc pc${(n-1)%6}" aria-labelledby="mp${n}"><h2 id="mp${n}">${esc(fill(L.pj.projN,{n}))} · ${esc(types.map(x=>x.name).join(', ')||'—')}</h2>
+<p class="note"><span dir="ltr">${esc(b.ref)}</span> · <span class="pill ${esc(b.status)}">${esc(st)}</span>${stage?` · <span class="pill">${esc(MP.stage[stage]||stage)}</span>`:''}</p>
+<h3 class="ofc-h">${esc(MP.about)}</h3>
+${types.length?`<ul class="mpsv">${types.map(x=>`<li><b>${esc(x.name)}</b>${x.desc?`<span class="note"> — ${esc(x.desc)}</span>`:''}</li>`).join('')}</ul>`:''}
+<p class="ofc-tx" dir="auto">${sum?esc(sum):`<span class="note">${esc(MP.noSummary)}</span>`}</p>
+<h3 class="ofc-h">${esc(MP.offersH)}</h3>
+${first?`<p class="note">${esc(MP.current)}</p>${mpOffer(first)}${rest.length?`<details class="acd"><summary>${esc(MP.older)} (${rest.length})</summary>${rest.map(x=>mpOffer(x)).join('')}</details>`:''}`:`<p class="note">${esc(MP.noOffer)}</p>`}</section>`}
+async function mpLoad(){const box=$('#mp');if(!box)return;const s=await AU().session();if(!s){location.hash='#/signin';return}
+const [b,o,p]=await Promise.all([AU().rest('client_briefs?select=id,ref,status,created_at,selected_types,answers&status=neq.draft&order=created_at.asc&limit=50',s),AU().rest('brief_offers?select=id,brief_id,price_usd,duration_text,dur_unit,dur_min_days,dur_max_days,scope,terms,status,answer_note,created_at,updated_at&order=created_at.desc&limit=200',s),AU().rest('my_project_stage?select=stage,brief_id&limit=50',s)]);
+if(!$('#mp'))return;
+if(!b.ok||!Array.isArray(b.data)){box.innerHTML=`<p role="alert">${esc(MP.loadErr)}</p><p><button type="button" class="btn p" data-mp="retry">${esc(M.tryAgain)}</button></p>`;return}
+if(!b.data.length){box.innerHTML=`<p>${esc(MP.none)}</p><p><a class="btn p" href="#/brief">${esc(MP.start)}</a></p>`;return}
+const offers=o.ok&&Array.isArray(o.data)?o.data:[],stg=new Map((p.ok&&Array.isArray(p.data)?p.data:[]).map(x=>[x.brief_id,x.stage]));
+box.innerHTML=b.data.map((x,i)=>mpProject(x,i+1,offers,stg.get(x.id)==='building'||stg.get(x.id)==='delivered'?stg.get(x.id):'')).reverse().join('')+`<details class="acd" open><summary>${esc(MP.howH)}</summary><ul>${MP.how.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`}
+document.addEventListener('click',e=>{const x=e.target.closest('button[data-mp]');if(x&&$('#mp')&&x.dataset.mp==='retry')mpLoad()});
+const myProjects=()=>{setTimeout(mpLoad,0);return `<section class="wrap pad tight hdrline" style="max-inline-size:980px"><h1 class="h1s">${esc(MP.title)}</h1><p class="lead-p">${esc(MP.lead)}</p><p><a class="btn" href="#/account">${esc(MP.back)}</a></p><div id="mp" aria-live="polite"><p>${esc(MP.loading)}</p></div></section>`};
 /* ---------- registration ---------- */
-window.PAGES=window.PAGES||{};window.PAGES.meeting=meeting;window.PAGES.title=Object.assign(window.PAGES.title||{},{meeting:M.title});
+window.PAGES=window.PAGES||{};window.PAGES.meeting=meeting;window.PAGES['my-projects']=myProjects;window.PAGES.title=Object.assign(window.PAGES.title||{},{meeting:M.title,'my-projects':MP.title});
 window.CulmeraPortal={card,extras,rights,convo,fmt,tz,query:MQ};
 })();

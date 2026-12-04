@@ -2023,7 +2023,8 @@ window.I18N_PACK={
     "noApi": "Der Verwaltungsdienst ist nicht konfiguriert."
    }
   },
-  "pj": {
+  "mp": {"title": "Meine Projekte und Preisangebote", "lead": "Alle Ihre Projekte an einem Ort: was Sie angefragt haben, wie weit jedes Projekt ist und welche Preisangebote unser Team für Sie geschrieben hat.", "loading": "Wird geladen …", "loadErr": "Ihre Projekte konnten nicht geladen werden.", "none": "Es wurde noch kein Projekt gesendet. Senden Sie Ihr Projektbriefing, dann schreiben wir Ihnen ein Angebot.", "start": "Projektbriefing starten", "back": "Zurück zu meinem Konto", "about": "Was Sie angefragt haben", "services": "Angefragte Leistungen", "summary": "Ihre Anfrage in Kürze", "noSummary": "Für dieses Projekt gibt es keine schriftliche Zusammenfassung.", "statusL": "Projektstatus", "stageL": "Arbeitsstand", "stage": {"building": "In Arbeit", "delivered": "Geliefert"}, "offersH": "Preisangebote", "noOffer": "Für dieses Projekt gibt es noch kein Preisangebot. Unser Team schreibt eines, sobald es Ihre Anfrage geprüft hat.", "waiting": "Dieses Angebot wartet auf Ihre Antwort. Sie können es auf Ihrer Kontoseite annehmen oder ablehnen.", "answer": "Angebot in meinem Konto beantworten", "current": "Neuestes Angebot", "older": "Frühere Angebote", "sentOn": "Gesendet am", "answeredOn": "Beantwortet am", "howH": "So funktionieren Preisangebote", "how": ["Nach der Prüfung Ihres Briefings schreibt unser Team ein Angebot: Preis in USD, Dauer und Leistungsumfang.", "Es beginnt keine Arbeit, bevor Sie das Angebot selbst annehmen.", "Wenn Sie ablehnen oder sich Ihre Anfrage ändert, kann das Team ein neues Angebot schreiben. Frühere Angebote bleiben hier sichtbar."], "open": "Details ansehen"},
+ "pj": {
    "projectsH": "Projekte",
    "add": "Weiteres Projekt hinzufügen",
    "cancel": "Diese Projektanfrage stornieren",

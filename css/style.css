@@ -797,3 +797,6 @@ progress{inline-size:100%;block-size:.6rem;accent-color:var(--gold);margin-block
 /* 018: clients without an account */
 .pill.g-tag{border-style:dashed;margin-inline-start:.4rem;font-weight:400}
 .g-h{margin-block-start:1.8rem}
+
+/* #/my-projects */
+.mpc{margin-block:1.6rem}.mpsv{margin:.3rem 0 .8rem;padding-inline-start:1.2rem}.mpsv li{margin:.3rem 0}.mpc .ofc-card{margin-block:.7rem}.mpc .ofc-h{margin-block-start:1.1rem}

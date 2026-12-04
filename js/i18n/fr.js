@@ -2023,7 +2023,8 @@ window.I18N_PACK={
     "noApi": "Le service de gestion n’est pas configuré."
    }
   },
-  "pj": {
+  "mp": {"title": "Mes projets et offres de prix", "lead": "Tous vos projets au même endroit : ce que vous avez demandé, où en est chaque projet et les offres de prix rédigées pour vous par notre équipe.", "loading": "Chargement…", "loadErr": "Impossible de charger vos projets.", "none": "Aucun projet n’a encore été envoyé. Envoyez votre brief et nous vous rédigerons une offre.", "start": "Commencer votre brief", "back": "Retour à mon compte", "about": "Ce que vous avez demandé", "services": "Services demandés", "summary": "Votre demande en bref", "noSummary": "Il n’y a pas de résumé écrit pour ce projet.", "statusL": "Statut du projet", "stageL": "Avancement du travail", "stage": {"building": "En cours", "delivered": "Livré"}, "offersH": "Offres de prix", "noOffer": "Il n’y a pas encore d’offre de prix pour ce projet. Notre équipe en rédigera une après examen de votre demande.", "waiting": "Cette offre attend votre réponse. Vous pouvez l’accepter ou la refuser depuis la page de votre compte.", "answer": "Répondre à l’offre dans mon compte", "current": "Dernière offre", "older": "Offres précédentes", "sentOn": "Envoyée le", "answeredOn": "Répondue le", "howH": "Comment fonctionnent les offres de prix", "how": ["Après examen de votre brief, notre équipe rédige une offre : le prix en USD, la durée et ce qui est inclus.", "Aucun travail ne commence avant que vous acceptiez vous-même l’offre.", "Si vous refusez ou si votre demande change, l’équipe peut rédiger une nouvelle offre. Les offres précédentes restent visibles ici."], "open": "Voir les détails"},
+ "pj": {
    "projectsH": "Projets",
    "add": "Ajouter un autre projet",
    "cancel": "Annuler cette demande de projet",

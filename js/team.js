@@ -136,7 +136,8 @@ D.mm=new Map();D.vm=new Map();D.tu=new Map();D.oref=new Map();
 if(D.ex){for(const x of D.ex.msgs||[]){(D.mm.get(x.brief_id)||D.mm.set(x.brief_id,[]).get(x.brief_id)).push(x)}
 for(const x of D.ex.vis||[]){(D.vm.get(x.brief_ref)||D.vm.set(x.brief_ref,[]).get(x.brief_ref)).push(x)}
 for(const x of D.ex.tu||[])D.tu.set(x.id,x.teams_url);
-for(const x of D.ex.offers||[]){if(typeof x.brief_ref==='string')(D.oref.get(x.brief_ref)||D.oref.set(x.brief_ref,[]).get(x.brief_ref)).push(x)}}
+const bidRef=new Map(D.briefs.map(b=>[b.id,b.ref]));   /* an account offer has brief_id (brief_ref is null): key it by the brief's ref, like a visitor offer */
+for(const x of D.ex.offers||[]){const k=typeof x.brief_ref==='string'?x.brief_ref:bidRef.get(x.brief_id);if(k)(D.oref.get(k)||D.oref.set(k,[]).get(k)).push(x)}}
 fIndex()}
 /* Phase 5: the projects of each client (one per non-draft brief). Founder: built from the briefs + brief_projects. Partner/Director: the rows of their own view (their own commission only). null = migration 016 not applied. */
 function pjIndex(){D.pj=null;D.bp=new Map();
